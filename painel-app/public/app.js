@@ -302,14 +302,14 @@ function abre(i) {
 
 async function paginaSaude() {
   const [d, al] = await Promise.all([api('saude'), api('alertas')]);
-  const cont = { ok: 0, atrasado: 0, sem_dados: 0, sem_tabela: 0 }; d.fontes.forEach((f) => cont[f.estado]++);
-  const rot = { ok: 'Em dia', atrasado: 'Atrasada', sem_dados: 'Sem dados', sem_tabela: 'Tabela ausente' };
+  const cont = { ok: 0, sem_entrega: 0, atrasado: 0, sem_dados: 0, sem_tabela: 0 }; d.fontes.forEach((f) => cont[f.estado]++);
+  const rot = { ok: 'Em dia', sem_entrega: 'Sem anúncio no ar', atrasado: 'Atrasada', sem_dados: 'Sem dados', sem_tabela: 'Tabela ausente' };
   return h('div', { class: 'conteudo' },
     h('div', { class: 'grade g4' },
-      h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Fontes em dia'), h('div', { class: 'v' }, `${cont.ok} de ${d.fontes.length}`)),
+      h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Fontes em dia'), h('div', { class: 'v' }, `${cont.ok + cont.sem_entrega} de ${d.fontes.length}`)),
       h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Atrasadas'), h('div', { class: 'v' }, num(cont.atrasado))),
       h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Sem dados ainda'), h('div', { class: 'v' }, num(cont.sem_dados + cont.sem_tabela))),
-      h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Cópia do banco'), h('div', { class: 'v', style: 'font-size:24px' }, new Date(d.base.copia).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })), h('div', { class: 'd nota' }, 'renovada a cada 5 min'))),
+      h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Cópia do banco'), h('div', { class: 'v', style: 'font-size:24px;white-space:normal' }, new Date(d.base.copia).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })), h('div', { class: 'd nota' }, 'renovada a cada 5 min'))),
     blocoAlertas(al),
     h('div', { class: 'card' }, h('h3', null, 'Fontes de dados'), h('div', { class: 'sub' }, 'Cada coleta grava uma tabela diária. "Atrasada" quer dizer que o último dia está mais velho do que a coleta deveria entregar.'),
       tabela([{ t: 'Fonte', v: (r) => r.nome, f: (r) => h('span', null, h('i', { class: `dot ${r.estado}` }), r.nome) }, { t: 'Situação', v: (r) => r.estado, f: (r) => rot[r.estado] }, { t: 'Último dia', v: (r) => r.ultimo_dia, f: (r) => dBRfull(r.ultimo_dia) }, { t: 'Atraso (dias)', v: (r) => r.atraso, f: (r) => (r.atraso == null ? '—' : num(r.atraso)) }, { t: 'Gravado em', v: (r) => r.gravado_em, f: (r) => (r.gravado_em ? r.gravado_em.replace('T', ' ').replace('Z', '').slice(0, 16) : '—') }, { t: 'Linhas', v: (r) => r.linhas, f: (r) => num(r.linhas) }], d.fontes)));
@@ -380,8 +380,8 @@ async function paginaOperacao() {
   const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   return h('div', { class: 'conteudo' },
     h('div', { class: 'nota' }, `Dados que cada produto grava por dia no banco: ${dBRfull(d.periodo.de)} a ${dBRfull(d.periodo.ate)}. Onde falta dado, o motivo aparece escrito.`),
-    sec('Disponibilidade (uptime)', 'checagem automática a cada 5 minutos'),
-    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Alvo', v: (r) => r.alvo }, { t: 'Disponibilidade', v: (r) => r.pct, f: (r) => h('span', { class: `pill ${r.pct >= 99 ? 'ok' : r.pct >= 95 ? 'warn' : 'bad'}` }, pct(r.pct, 2)) }, { t: 'Checagens', v: (r) => r.total, f: (r) => `${num(r.ok)} de ${num(r.total)}` }, { t: 'Latência média', v: (r) => r.ms, f: (r) => (r.ms == null ? '—' : `${num(r.ms)} ms`) }], d.uptime, 'Sem checagens no período. IQNorth e H2H ainda não mandam uptime.'),
+    sec('Disponibilidade (uptime)', 'Fytform e PartiuGringa a cada 5 minutos, H2H e IQNorth de hora em hora; Runemoire pela Cloudflare'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Alvo', v: (r) => r.alvo }, { t: 'Disponibilidade', v: (r) => r.pct, f: (r) => h('span', { class: `pill ${r.pct >= 99 ? 'ok' : r.pct >= 95 ? 'warn' : 'bad'}` }, pct(r.pct, 2)) }, { t: 'Checagens', v: (r) => r.total, f: (r) => `${num(r.ok)} de ${num(r.total)}` }, { t: 'Latência média', v: (r) => r.ms, f: (r) => (r.ms == null ? '—' : `${num(r.ms)} ms`) }], d.uptime, 'Sem checagens no período.'),
     sec('Pix', 'gerado contra pago'),
     T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Gerados', v: (r) => r.gerados, f: (r) => num(r.gerados) }, { t: 'Pagos', v: (r) => r.pagos, f: (r) => num(r.pagos) }, { t: 'Expirados', v: (r) => r.expirados, f: (r) => num(r.expirados) }, { t: 'Taxa de pagamento', v: (r) => r.taxa, f: (r) => pct(r.taxa) }], d.pix, 'Sem Pix no período.'),
     sec('E-mail transacional'),
@@ -390,7 +390,9 @@ async function paginaOperacao() {
     sec('Coortes semanais', 'cadastros de cada semana e quantos viraram pagantes'),
     T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Semana', v: (r) => r.semana, f: (r) => dBRfull(r.semana) }, { t: 'Cadastros', v: (r) => r.cadastros, f: (r) => num(r.cadastros) }, { t: 'Pagantes', v: (r) => r.pagantes, f: (r) => num(r.pagantes) }, { t: 'Conversão', v: (r) => r.conversao, f: (r) => pct(r.conversao) }, { t: 'LTV por pagante', v: (r) => r.ltv_pagante, f: (r) => brl(r.ltv_pagante) }, { t: 'Dias até 1ª compra', v: (r) => r.dias_1a_compra, f: (r) => (r.dias_1a_compra == null ? '—' : dec(r.dias_1a_compra, 1)) }, { t: 'Churn', v: (r) => r.churn, f: (r) => pct(r.churn) }], d.coortes, 'Sem coortes.'),
     d.ltv && h('div', { class: 'nota' }, `Fytform: LTV estimado ${brl(d.ltv.ltv)}; tempo mediano até a 1ª compra ${d.ltv.dias_1a_compra ?? '—'} dia(s).`),
-    sec('Vendas por hora, plano e método'),
+    d.ltvH2h && h('div', { class: 'nota' }, `H2H em ${dBRfull(d.ltvH2h.dia)}: ${num(d.ltvH2h.pagantes)} pagantes, ${num(d.ltvH2h.ativos)} ativos, LTV médio ${brl(d.ltvH2h.ltv)}. A coorte do H2H é a semana da 1ª compra, por isso não tem cadastros nem conversão.`),
+    d.ltvIq && h('div', { class: 'nota' }, `IQNorth em ${dBRfull(d.ltvIq.dia)}: LTV estimado ${brl(d.ltvIq.ltv)}; tempo mediano até a 1ª compra ${d.ltvIq.dias == null ? '—' : dec(d.ltvIq.dias, 2)} dia(s). O IQNorth não registra e-mail entregue, só enviado e bounce.`),
+    sec('Vendas por hora, plano e método', 'H2H sem hora: o Asaas só informa o dia'),
     T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Dia da semana', v: (r) => r.dia_semana, f: (r) => (typeof r.dia_semana === 'number' ? dias[r.dia_semana] : r.dia_semana) }, { t: 'Hora', v: (r) => r.hora, f: (r) => (r.hora == null ? '—' : `${r.hora}h`) }, { t: 'Plano', v: (r) => r.plano }, { t: 'Método', v: (r) => r.metodo }, { t: 'Parcelas', v: (r) => r.parcelas, f: (r) => num(r.parcelas) }, { t: 'Pedidos', v: (r) => r.pedidos, f: (r) => num(r.pedidos) }, { t: 'Receita', v: (r) => r.receita, f: (r) => brl(r.receita) }], d.vendasDetalhe, 'Ainda sem vendas detalhadas no período.'),
     sec('Reembolsos por motivo'),
     T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Motivo', v: (r) => r.motivo }, { t: 'Quantidade', v: (r) => r.qtde, f: (r) => num(r.qtde) }, { t: 'Valor', v: (r) => r.valor, f: (r) => brl(r.valor) }], d.reembolsos, 'Nenhum reembolso nem chargeback no período.'),
@@ -398,6 +400,8 @@ async function paginaOperacao() {
     T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Loja', v: (r) => r.loja }, { t: 'Estado', v: (r) => r.estado, f: (r) => (r.estado ? h('span', { class: `pill ${pillEstado(r.estado)}` }, r.estado) : '—') }, { t: 'Instalações', v: (r) => r.instalacoes, f: (r) => (r.instalacoes == null ? '—' : num(r.instalacoes)) }, { t: 'Avaliação', v: (r) => r.avaliacao_media, f: (r) => (r.avaliacao_media == null ? '—' : dec(r.avaliacao_media, 1)) }, { t: 'Detalhe', v: (r) => r.detalhe, f: (r) => r.detalhe || '' }], d.lojas, 'Sem lojas no período.'),
     sec('País e dispositivo dos cadastros'),
     T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'País', v: (r) => r.pais, f: (r) => r.pais || '—' }, { t: 'Dispositivo', v: (r) => r.dispositivo }, { t: 'Cadastros', v: (r) => r.cadastros, f: (r) => num(r.cadastros) }, { t: 'Pagantes', v: (r) => r.pagantes, f: (r) => num(r.pagantes) }], d.dispositivos, 'Sem dados.'),
+    d.testesIq.length > 0 && [sec('Testes do IQNorth por idioma e dispositivo', 'o IQNorth não guarda país'), T([{ t: 'Idioma', v: (r) => r.idioma }, { t: 'Dispositivo', v: (r) => r.dispositivo }, { t: 'Testes iniciados', v: (r) => r.iniciados, f: (r) => num(r.iniciados) }, { t: 'Concluídos', v: (r) => r.concluidos, f: (r) => num(r.concluidos) }, { t: 'Pagantes', v: (r) => r.pagantes, f: (r) => num(r.pagantes) }], d.testesIq, 'Sem dados.')],
+    d.paginasIq.length > 0 && [sec('Páginas mais vistas do IQNorth', 'visitantes somados dia a dia'), T([{ t: 'Página', v: (r) => r.pagina }, { t: 'Visualizações', v: (r) => r.visualizacoes, f: (r) => num(r.visualizacoes) }, { t: 'Visitantes por dia (soma)', v: (r) => r.visitas_dia, f: (r) => num(r.visitas_dia) }], d.paginasIq, 'Sem dados.')],
     sec('Uso dos recursos (PartiuGringa)'),
     T([{ t: 'Recurso', v: (r) => r.recurso }, { t: 'Eventos', v: (r) => r.eventos, f: (r) => num(r.eventos) }, { t: 'Pessoas', v: (r) => r.pessoas, f: (r) => num(r.pessoas) }, { t: 'Concluídos', v: (r) => r.concluidos, f: (r) => num(r.concluidos) }, { t: 'Falhas', v: (r) => r.falhas, f: (r) => num(r.falhas) }, { t: 'Tempo médio (s)', v: (r) => r.tempo_s, f: (r) => dec(r.tempo_s, 1) }], d.uso, 'Sem uso registrado.'),
     sec('Site do Runemoire', 'visitas por país, dispositivo e origem'),
