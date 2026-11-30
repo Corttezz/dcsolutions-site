@@ -28,7 +28,7 @@ function h(tag, attrs, ...kids) {
 const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); return e; };
 const ICON = {
   inicio: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', produtos: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  ads: '<path d="M3 12v-2l16-6v16L3 14z"/><path d="M7 14l1 6h3l-1-5"/>', criativos: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>', saude: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  operacao: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', ads: '<path d="M3 12v-2l16-6v16L3 14z"/><path d="M7 14l1 6h3l-1-5"/>', criativos: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>', midia: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', trafego: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', vendas: '<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>', saude: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
 };
 function icon(n) { const s = svgEl('svg', { viewBox: '0 0 24 24' }); s.innerHTML = ICON[n]; return s; }
 
@@ -144,8 +144,8 @@ const pillEstado = (e) => (e === 'bloqueado' ? 'bad' : e === 'pendente' ? 'warn'
 
 // ---------- páginas ----------
 async function paginaInicio() {
-  const d = await api('inicio'), a = d.atual, p = d.prev;
-  return h('div', { class: 'conteudo' },
+  const [d, al] = await Promise.all([api('inicio'), api('alertas')]), a = d.atual, p = d.prev;
+  return h('div', { class: 'conteudo' }, blocoAlertas(al, 5),
     h('div', { class: 'grade g6' },
       kpi('Receita confirmada', brl0(a.receita), a.receita, p.receita, brl0),
       kpi('Gasto em anúncios', brl0(a.gasto), a.gasto, p.gasto, brl0, { neutro: true }),
@@ -301,7 +301,7 @@ function abre(i) {
 }
 
 async function paginaSaude() {
-  const d = await api('saude');
+  const [d, al] = await Promise.all([api('saude'), api('alertas')]);
   const cont = { ok: 0, atrasado: 0, sem_dados: 0, sem_tabela: 0 }; d.fontes.forEach((f) => cont[f.estado]++);
   const rot = { ok: 'Em dia', atrasado: 'Atrasada', sem_dados: 'Sem dados', sem_tabela: 'Tabela ausente' };
   return h('div', { class: 'conteudo' },
@@ -310,12 +310,103 @@ async function paginaSaude() {
       h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Atrasadas'), h('div', { class: 'v' }, num(cont.atrasado))),
       h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Sem dados ainda'), h('div', { class: 'v' }, num(cont.sem_dados + cont.sem_tabela))),
       h('div', { class: 'card kpi' }, h('div', { class: 'l' }, 'Cópia do banco'), h('div', { class: 'v', style: 'font-size:24px' }, new Date(d.base.copia).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })), h('div', { class: 'd nota' }, 'renovada a cada 5 min'))),
+    blocoAlertas(al),
     h('div', { class: 'card' }, h('h3', null, 'Fontes de dados'), h('div', { class: 'sub' }, 'Cada coleta grava uma tabela diária. "Atrasada" quer dizer que o último dia está mais velho do que a coleta deveria entregar.'),
       tabela([{ t: 'Fonte', v: (r) => r.nome, f: (r) => h('span', null, h('i', { class: `dot ${r.estado}` }), r.nome) }, { t: 'Situação', v: (r) => r.estado, f: (r) => rot[r.estado] }, { t: 'Último dia', v: (r) => r.ultimo_dia, f: (r) => dBRfull(r.ultimo_dia) }, { t: 'Atraso (dias)', v: (r) => r.atraso, f: (r) => (r.atraso == null ? '—' : num(r.atraso)) }, { t: 'Gravado em', v: (r) => r.gravado_em, f: (r) => (r.gravado_em ? r.gravado_em.replace('T', ' ').replace('Z', '').slice(0, 16) : '—') }, { t: 'Linhas', v: (r) => r.linhas, f: (r) => num(r.linhas) }], d.fontes)));
 }
 
+// ---------- v3: alertas, mídia detalhada, tráfego, vendas ----------
+const barra = (v, max, cor = '#1f2d4d') => h('span', { class: 'bar' }, h('i', { style: `width:${max ? Math.max(2, (v / max) * 100) : 0}%;background:${cor}` }));
+const NIVEL = { alto: ['bad', 'Urgente'], medio: ['warn', 'Atenção'], baixo: ['', 'Aviso'] };
+function blocoAlertas(d, limite) {
+  if (!d.alertas.length) return h('div', { class: 'card alertas ok' }, h('h3', null, 'Alertas'), h('div', { class: 'nota' }, 'Nenhum alerta agora. Conversão, gasto, frequência dos anúncios e coletas estão dentro do esperado.'));
+  const itens = limite ? d.alertas.slice(0, limite) : d.alertas;
+  return h('div', { class: 'card alertas' }, h('h3', null, `Alertas (${d.alertas.length})`), h('div', { class: 'sub' }, 'Calculados sobre os últimos 7 dias contra os 7 anteriores, e sobre a frescura de cada coleta.'),
+    itens.map((a) => h('div', { class: `alerta ${NIVEL[a.nivel][0]}` }, h('span', { class: `pill ${NIVEL[a.nivel][0]}` }, NIVEL[a.nivel][1]), h('div', null, h('b', null, a.titulo), h('div', { class: 'nota' }, a.detalhe))) ),
+    limite && d.alertas.length > limite && h('div', { class: 'nota' }, h('a', { href: '#/saude' }, `Ver os outros ${d.alertas.length - limite} na Saúde dos dados`)));
+}
+async function paginaMidia() {
+  const d = await api('midia');
+  const tot = d.posicionamento.reduce((s, x) => s + x.gasto, 0), maxH = Math.max(1, ...d.hora.map((x) => x.gasto)), maxD = Math.max(1, ...d.demografia.map((x) => x.gasto));
+  const rk = (v) => (!v ? '—' : h('span', { class: `pill ${/BELOW/.test(v) ? 'bad' : /ABOVE/.test(v) ? 'ok' : ''}` }, { ABOVE_AVERAGE: 'Acima da média', AVERAGE: 'Na média', BELOW_AVERAGE_35: 'Abaixo (35%)', BELOW_AVERAGE_20: 'Abaixo (20%)', BELOW_AVERAGE_10: 'Abaixo (10%)' }[v] || v));
+  const idades = [...new Set(d.demografia.map((x) => x.idade))];
+  return h('div', { class: 'conteudo' },
+    h('div', { class: 'nota' }, `Meta Ads, ${dBRfull(d.periodo.de)} a ${dBRfull(d.periodo.ate)}. Mostra onde o dinheiro foi e quem respondeu, para decidir onde cortar e onde pôr mais.`),
+    sec('Posicionamento', 'feed, stories, reels… onde o anúncio apareceu'),
+    h('div', { class: 'card' }, tabela([{ t: 'Plataforma', v: (r) => r.plataforma }, { t: 'Posicionamento', v: (r) => r.posicionamento }, { t: 'Gasto', v: (r) => r.gasto, f: (r) => h('span', null, brl(r.gasto), ' ', barra(r.gasto, tot)) }, { t: 'Impressões', v: (r) => r.impressoes, f: (r) => num(r.impressoes) }, { t: 'CPM', v: (r) => r.cpm, f: (r) => brl(r.cpm) }, { t: 'CPC', v: (r) => r.cpc, f: (r) => brl(r.cpc) }, { t: 'CTR', v: (r) => r.ctr, f: (r) => pct(r.ctr) }, { t: 'Resultados', v: (r) => r.resultados, f: (r) => num(r.resultados) }], d.posicionamento, { ordem: 2 })),
+    sec('Idade e gênero'),
+    h('div', { class: 'card' }, tabela([{ t: 'Idade', v: (r) => r.idade }, { t: 'Gênero', v: (r) => r.genero, f: (r) => ({ female: 'Mulheres', male: 'Homens', unknown: 'Não informado' }[r.genero] || r.genero) }, { t: 'Gasto', v: (r) => r.gasto, f: (r) => h('span', null, brl(r.gasto), ' ', barra(r.gasto, maxD, '#ff7a59')) }, { t: 'Impressões', v: (r) => r.impressoes, f: (r) => num(r.impressoes) }, { t: 'CTR', v: (r) => r.ctr, f: (r) => pct(r.ctr) }, { t: 'Resultados', v: (r) => r.resultados, f: (r) => num(r.resultados) }, { t: 'Custo/res.', v: (r) => r.cpa, f: (r) => brl(r.cpa) }], d.demografia, { ordem: 2 })),
+    sec('Hora do dia', 'horário de entrega do anúncio'),
+    h('div', { class: 'card' }, d.hora.length ? h('div', { class: 'horas' }, d.hora.map((x) => h('div', { title: `${x.hora}h: ${brl(x.gasto)}, ${num(x.cliques)} cliques, ${num(x.resultados)} resultados` }, h('i', { style: `height:${Math.max(2, (x.gasto / maxH) * 100)}%` }), h('small', null, x.hora)))) : vazio('Sem dados de hora no período.')),
+    sec('País e dispositivo'),
+    h('div', { class: 'card' }, tabela([{ t: 'País', v: (r) => r.pais }, { t: 'Dispositivo', v: (r) => r.dispositivo }, { t: 'Gasto', v: (r) => r.gasto, f: (r) => brl(r.gasto) }, { t: 'Cliques', v: (r) => r.cliques, f: (r) => num(r.cliques) }, { t: 'Resultados', v: (r) => r.resultados, f: (r) => num(r.resultados) }], d.pais, { vazio: 'A Meta ainda não devolveu a quebra por país e dispositivo para este período.' })),
+    sec('Fadiga e ranking dos anúncios', 'frequência acima de 3 pede troca de criativo'),
+    h('div', { class: 'card' }, tabela([{ t: 'Anúncio', v: (r) => r.nome }, { t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Impressões', v: (r) => r.impressoes, f: (r) => num(r.impressoes) }, { t: 'Frequência média', v: (r) => r.frequencia, f: (r) => h('span', { class: `pill ${r.frequencia >= 3 ? 'bad' : r.frequencia >= 2 ? 'warn' : 'ok'}` }, dec(r.frequencia)) }, { t: 'Qualidade', v: (r) => r.qualidade, f: (r) => rk(r.qualidade) }, { t: 'Engajamento', v: (r) => r.engajamento, f: (r) => rk(r.engajamento) }, { t: 'Conversão', v: (r) => r.conversao, f: (r) => rk(r.conversao) }], d.fadiga, { ordem: 3, vazio: 'Sem dados de frequência no período.' })),
+    d.termosGoogle.length > 0 && [sec('Termos de busca (Google Ads)'), h('div', { class: 'card' }, tabela([{ t: 'Termo', v: (r) => r.termo }, { t: 'Gasto', v: (r) => r.gasto, f: (r) => brl(r.gasto) }, { t: 'Cliques', v: (r) => r.cliques, f: (r) => num(r.cliques) }, { t: 'Conversões', v: (r) => r.resultados, f: (r) => num(r.resultados) }], d.termosGoogle))]);
+}
+async function paginaTrafego() {
+  const d = await api('trafego'), g = d.gsc, sess = d.fonte.reduce((s, x) => s + x.sessoes, 0), maxP = Math.max(1, ...d.paginas.map((x) => x.visualizacoes));
+  return h('div', { class: 'conteudo' },
+    h('div', { class: 'grade g6' },
+      kpi('Sessões (GA4)', num(sess), null, null, num), kpi('Usuários', num(d.fonte.reduce((s, x) => s + x.usuarios, 0)), null, null, num), kpi('Eventos-chave', num(d.fonte.reduce((s, x) => s + x.eventos_chave, 0)), null, null, num),
+      kpi('Cliques no Google', num(g.cliques), null, null, num), kpi('Impressões', num(g.impressoes), null, null, num), kpi('Posição média', g.posicao == null ? '—' : dec(g.posicao, 1), null, null, dec, { dica: 'Média ponderada pelas impressões' })),
+    h('div', { class: 'grade g2' },
+      grafico({ labels: d.serieGa.map((x) => x.dia), series: [{ nome: 'Sessões', cor: '#1f2d4d', valores: d.serieGa.map((x) => x.sessoes) }] }, 'Sessões por dia', 'GA4'),
+      grafico({ labels: d.serieGsc.map((x) => x.dia), series: [{ nome: 'Cliques', cor: '#6aa81a', valores: d.serieGsc.map((x) => x.cliques) }] }, 'Cliques por dia', 'Search Console (atraso de uns 2 dias)')),
+    sec('De onde vem o acesso', 'origem / meio no GA4'),
+    h('div', { class: 'card' }, tabela([{ t: 'Origem / meio', v: (r) => r.origem }, { t: 'Sessões', v: (r) => r.sessoes, f: (r) => num(r.sessoes) }, { t: 'Usuários', v: (r) => r.usuarios, f: (r) => num(r.usuarios) }, { t: 'Novos', v: (r) => r.novos, f: (r) => num(r.novos) }, { t: 'Eventos-chave', v: (r) => r.eventos_chave, f: (r) => num(r.eventos_chave) }], d.fonte, { ordem: 1 })),
+    h('div', { class: 'grade g2' },
+      h('div', null, sec('Países'), h('div', { class: 'card' }, tabela([{ t: 'País', v: (r) => r.pais }, { t: 'Sessões', v: (r) => r.sessoes, f: (r) => num(r.sessoes) }, { t: 'Usuários', v: (r) => r.usuarios, f: (r) => num(r.usuarios) }], d.paises, { ordem: 1 }))),
+      h('div', null, sec('Dispositivos'), h('div', { class: 'card' }, tabela([{ t: 'Dispositivo', v: (r) => r.dispositivo }, { t: 'Sessões', v: (r) => r.sessoes, f: (r) => num(r.sessoes) }, { t: 'Usuários', v: (r) => r.usuarios, f: (r) => num(r.usuarios) }], d.dispositivos, { ordem: 1 })))),
+    sec('Páginas mais vistas'),
+    h('div', { class: 'card' }, tabela([{ t: 'Página', v: (r) => r.pagina }, { t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Visualizações', v: (r) => r.visualizacoes, f: (r) => h('span', null, num(r.visualizacoes), ' ', barra(r.visualizacoes, maxP)) }, { t: 'Usuários', v: (r) => r.usuarios, f: (r) => num(r.usuarios) }, { t: 'Tempo por usuário (s)', v: (r) => r.tempo_medio_s, f: (r) => dec(r.tempo_medio_s, 0) }], d.paginas, { ordem: 2 })),
+    sec('Eventos'), h('div', { class: 'card' }, tabela([{ t: 'Evento', v: (r) => r.evento }, { t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Contagem', v: (r) => r.contagem, f: (r) => num(r.contagem) }], d.eventos, { ordem: 2 })),
+    sec('Termos que levam ao site', 'Search Console'),
+    h('div', { class: 'card' }, tabela([{ t: 'Consulta', v: (r) => r.consulta }, { t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Cliques', v: (r) => r.cliques, f: (r) => num(r.cliques) }, { t: 'Impressões', v: (r) => r.impressoes, f: (r) => num(r.impressoes) }, { t: 'CTR', v: (r) => r.ctr, f: (r) => pct(r.ctr) }, { t: 'Posição', v: (r) => r.posicao, f: (r) => dec(r.posicao, 1) }], d.consultas, { ordem: 2 })),
+    sec('Páginas no Google'), h('div', { class: 'card' }, tabela([{ t: 'Página', v: (r) => r.pagina }, { t: 'Cliques', v: (r) => r.cliques, f: (r) => num(r.cliques) }, { t: 'Impressões', v: (r) => r.impressoes, f: (r) => num(r.impressoes) }, { t: 'CTR', v: (r) => r.ctr, f: (r) => pct(r.ctr) }, { t: 'Posição', v: (r) => r.posicao, f: (r) => dec(r.posicao, 1) }], d.paginasGsc, { ordem: 1 })));
+}
+async function paginaVendas() {
+  const d = await api('vendas'), maxR = Math.max(1, ...d.semana.map((x) => x.receita));
+  return h('div', { class: 'conteudo' },
+    h('div', { class: 'grade g4' }, kpi('Ticket médio', brl(d.ticket_medio), null, null, brl), kpi('Cadastro → pagante', pct(d.conversao_cadastro_pagante), null, null, pct), kpi('Taxa de reembolso', pct(d.taxa_reembolso), null, null, pct), kpi('Pix pendentes', num(d.pix_pendentes), null, null, num)),
+    sec('Por dia da semana', 'quando as vendas acontecem'),
+    h('div', { class: 'card' }, tabela([{ t: 'Dia', v: (r) => r.d, f: (r) => r.dia_semana }, { t: 'Receita', v: (r) => r.receita, f: (r) => h('span', null, brl(r.receita), ' ', barra(r.receita, maxR)) }, { t: 'Pedidos', v: (r) => r.pedidos, f: (r) => num(r.pedidos) }, { t: 'Ticket', v: (r) => r.ticket, f: (r) => brl(r.ticket) }, { t: 'Novos pagantes', v: (r) => r.novos, f: (r) => num(r.novos) }, { t: 'Cadastros', v: (r) => r.cadastros, f: (r) => num(r.cadastros) }], d.semana)),
+    sec('Por produto'),
+    h('div', { class: 'card' }, tabela([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Receita', v: (r) => r.receita, f: (r) => brl(r.receita) }, { t: 'Pedidos', v: (r) => r.pedidos, f: (r) => num(r.pedidos) }, { t: 'Ticket', v: (r) => r.ticket, f: (r) => brl(r.ticket) }, { t: 'Cadastros', v: (r) => r.cadastros, f: (r) => num(r.cadastros) }, { t: 'Novos pagantes', v: (r) => r.novos, f: (r) => num(r.novos) }, { t: 'Conversão', v: (r) => r.conversao, f: (r) => pct(r.conversao) }, { t: 'Reembolsos', v: (r) => r.reembolsos, f: (r) => brl(r.reembolsos) }, { t: 'Pix pendentes', v: (r) => r.pix, f: (r) => num(r.pix) }], d.por_produto, { ordem: 1 })));
+}
+
+async function paginaOperacao() {
+  const d = await api('operacao'), T = (cols, rows, vz) => h('div', { class: 'card' }, tabela(cols, rows, { vazio: vz }));
+  const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  return h('div', { class: 'conteudo' },
+    h('div', { class: 'nota' }, `Dados que cada produto grava por dia no banco: ${dBRfull(d.periodo.de)} a ${dBRfull(d.periodo.ate)}. Onde falta dado, o motivo aparece escrito.`),
+    sec('Disponibilidade (uptime)', 'checagem automática a cada 5 minutos'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Alvo', v: (r) => r.alvo }, { t: 'Disponibilidade', v: (r) => r.pct, f: (r) => h('span', { class: `pill ${r.pct >= 99 ? 'ok' : r.pct >= 95 ? 'warn' : 'bad'}` }, pct(r.pct, 2)) }, { t: 'Checagens', v: (r) => r.total, f: (r) => `${num(r.ok)} de ${num(r.total)}` }, { t: 'Latência média', v: (r) => r.ms, f: (r) => (r.ms == null ? '—' : `${num(r.ms)} ms`) }], d.uptime, 'Sem checagens no período. IQNorth e H2H ainda não mandam uptime.'),
+    sec('Pix', 'gerado contra pago'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Gerados', v: (r) => r.gerados, f: (r) => num(r.gerados) }, { t: 'Pagos', v: (r) => r.pagos, f: (r) => num(r.pagos) }, { t: 'Expirados', v: (r) => r.expirados, f: (r) => num(r.expirados) }, { t: 'Taxa de pagamento', v: (r) => r.taxa, f: (r) => pct(r.taxa) }], d.pix, 'Sem Pix no período.'),
+    sec('E-mail transacional'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Enviados', v: (r) => r.enviados, f: (r) => num(r.enviados) }, { t: 'Entregues', v: (r) => r.entregues, f: (r) => num(r.entregues) }, { t: 'Entrega', v: (r) => r.taxa_entrega, f: (r) => pct(r.taxa_entrega) }, { t: 'Bounces/erros', v: (r) => r.bounces, f: (r) => num(r.bounces) }, { t: 'Abertos', v: (r) => r.abertos, f: (r) => (r.abertos == null ? '—' : num(r.abertos)) }, { t: 'Cliques', v: (r) => r.cliques, f: (r) => (r.cliques == null ? '—' : num(r.cliques)) }], d.email, 'Sem e-mails no período.'),
+    h('div', { class: 'nota' }, 'Aberturas e cliques do Fytform aparecem zerados porque o rastreio parece desligado no domínio do Resend.'),
+    sec('Coortes semanais', 'cadastros de cada semana e quantos viraram pagantes'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Semana', v: (r) => r.semana, f: (r) => dBRfull(r.semana) }, { t: 'Cadastros', v: (r) => r.cadastros, f: (r) => num(r.cadastros) }, { t: 'Pagantes', v: (r) => r.pagantes, f: (r) => num(r.pagantes) }, { t: 'Conversão', v: (r) => r.conversao, f: (r) => pct(r.conversao) }, { t: 'LTV por pagante', v: (r) => r.ltv_pagante, f: (r) => brl(r.ltv_pagante) }, { t: 'Dias até 1ª compra', v: (r) => r.dias_1a_compra, f: (r) => (r.dias_1a_compra == null ? '—' : dec(r.dias_1a_compra, 1)) }, { t: 'Churn', v: (r) => r.churn, f: (r) => pct(r.churn) }], d.coortes, 'Sem coortes.'),
+    d.ltv && h('div', { class: 'nota' }, `Fytform: LTV estimado ${brl(d.ltv.ltv)}; tempo mediano até a 1ª compra ${d.ltv.dias_1a_compra ?? '—'} dia(s).`),
+    sec('Vendas por hora, plano e método'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Dia da semana', v: (r) => r.dia_semana, f: (r) => (typeof r.dia_semana === 'number' ? dias[r.dia_semana] : r.dia_semana) }, { t: 'Hora', v: (r) => r.hora, f: (r) => (r.hora == null ? '—' : `${r.hora}h`) }, { t: 'Plano', v: (r) => r.plano }, { t: 'Método', v: (r) => r.metodo }, { t: 'Parcelas', v: (r) => r.parcelas, f: (r) => num(r.parcelas) }, { t: 'Pedidos', v: (r) => r.pedidos, f: (r) => num(r.pedidos) }, { t: 'Receita', v: (r) => r.receita, f: (r) => brl(r.receita) }], d.vendasDetalhe, 'Ainda sem vendas detalhadas no período.'),
+    sec('Reembolsos por motivo'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Motivo', v: (r) => r.motivo }, { t: 'Quantidade', v: (r) => r.qtde, f: (r) => num(r.qtde) }, { t: 'Valor', v: (r) => r.valor, f: (r) => brl(r.valor) }], d.reembolsos, 'Nenhum reembolso nem chargeback no período.'),
+    sec('Lojas de aplicativo', 'Play Store e App Store'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Loja', v: (r) => r.loja }, { t: 'Estado', v: (r) => r.estado, f: (r) => (r.estado ? h('span', { class: `pill ${pillEstado(r.estado)}` }, r.estado) : '—') }, { t: 'Instalações', v: (r) => r.instalacoes, f: (r) => (r.instalacoes == null ? '—' : num(r.instalacoes)) }, { t: 'Avaliação', v: (r) => r.avaliacao_media, f: (r) => (r.avaliacao_media == null ? '—' : dec(r.avaliacao_media, 1)) }, { t: 'Detalhe', v: (r) => r.detalhe, f: (r) => r.detalhe || '' }], d.lojas, 'Sem lojas no período.'),
+    sec('País e dispositivo dos cadastros'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'País', v: (r) => r.pais, f: (r) => r.pais || '—' }, { t: 'Dispositivo', v: (r) => r.dispositivo }, { t: 'Cadastros', v: (r) => r.cadastros, f: (r) => num(r.cadastros) }, { t: 'Pagantes', v: (r) => r.pagantes, f: (r) => num(r.pagantes) }], d.dispositivos, 'Sem dados.'),
+    sec('Uso dos recursos (PartiuGringa)'),
+    T([{ t: 'Recurso', v: (r) => r.recurso }, { t: 'Eventos', v: (r) => r.eventos, f: (r) => num(r.eventos) }, { t: 'Pessoas', v: (r) => r.pessoas, f: (r) => num(r.pessoas) }, { t: 'Concluídos', v: (r) => r.concluidos, f: (r) => num(r.concluidos) }, { t: 'Falhas', v: (r) => r.falhas, f: (r) => num(r.falhas) }, { t: 'Tempo médio (s)', v: (r) => r.tempo_s, f: (r) => dec(r.tempo_s, 1) }], d.uso, 'Sem uso registrado.'),
+    sec('Site do Runemoire', 'visitas por país, dispositivo e origem'),
+    T([{ t: 'País', v: (r) => r.pais }, { t: 'Dispositivo', v: (r) => r.dispositivo }, { t: 'Origem', v: (r) => r.origem }, { t: 'Visitas', v: (r) => r.visitas, f: (r) => num(r.visitas) }, { t: 'Cadastros', v: (r) => r.cadastros, f: (r) => num(r.cadastros) }], d.siteRune, 'Sem dados.'),
+    d.audiencia.length > 0 && [sec('Audiência do Runemoire', 'último dia gravado'), T([{ t: 'Canal', v: (r) => r.canal }, { t: 'Métrica', v: (r) => r.metrica }, { t: 'Valor', v: (r) => r.valor, f: (r) => (r.valor == null ? '—' : num(r.valor)) }, { t: 'Estado', v: (r) => r.estado }, { t: 'Detalhe', v: (r) => r.detalhe || '' }], d.audiencia)]);
+}
+
 // ---------- casca ----------
-const TITULOS = { inicio: 'Visão geral', produtos: 'Produtos', ads: 'Ads', criativos: 'Criativos', saude: 'Saúde dos dados' };
+const TITULOS = { operacao: 'Operação dos produtos', vendas: 'Vendas', midia: 'Mídia detalhada', trafego: 'Tráfego e SEO', inicio: 'Visão geral', produtos: 'Produtos', ads: 'Ads', criativos: 'Criativos', saude: 'Saúde dos dados' };
 function casca() {
   const { pagina, sub } = rota();
   const link = (href, ic, t, on) => h('a', { href, class: on ? 'on' : '' }, icon(ic), t);
@@ -323,9 +414,9 @@ function casca() {
     h('a', { class: 'marca', href: '#/' }, h('img', { src: '/icon.svg', alt: '' }), h('span', null, h('b', null, 'DC Solutions'), h('small', null, 'Painel interno'))),
     h('nav', { class: 'nav' }, link('#/', 'inicio', 'Visão geral', pagina === 'inicio'), h('h6', null, 'Produtos'),
       LISTA.map((p) => h('a', { class: `pd ${pagina === 'produto' && sub === p ? 'on' : ''}`, href: `#/produto/${p}` }, h('i', { style: `background:${PROD[p].cor}` }), PROD[p].nome)),
-      h('h6', null, 'Marketing'), link('#/ads', 'ads', 'Ads', pagina === 'ads'), link('#/criativos', 'criativos', 'Criativos', pagina === 'criativos'), h('h6', null, 'Sistema'), link('#/saude', 'saude', 'Saúde dos dados', pagina === 'saude')),
+      h('h6', null, 'Marketing'), link('#/ads', 'ads', 'Ads', pagina === 'ads'), link('#/criativos', 'criativos', 'Criativos', pagina === 'criativos'), link('#/midia', 'midia', 'Mídia detalhada', pagina === 'midia'), h('h6', null, 'Análise'), link('#/vendas', 'vendas', 'Vendas', pagina === 'vendas'), link('#/trafego', 'trafego', 'Tráfego e SEO', pagina === 'trafego'), link('#/operacao', 'operacao', 'Operação', pagina === 'operacao'), h('h6', null, 'Sistema'), link('#/saude', 'saude', 'Saúde dos dados', pagina === 'saude')),
     h('div', { class: 'rodape' }, 'contato@dcsolutions.app', h('br'), h('button', { onclick: async () => { await fetch('/api/logout'); location.replace('/login'); } }, 'Sair')));
-  const bnav = h('nav', { class: 'bnav' }, [['#/', 'inicio', 'Início', 'inicio'], ['#/produtos', 'produtos', 'Produtos', 'produtos'], ['#/ads', 'ads', 'Ads', 'ads'], ['#/criativos', 'criativos', 'Criativos', 'criativos'], ['#/saude', 'saude', 'Saúde', 'saude']].map(([hr, ic, t, pg]) => h('a', { href: hr, class: pagina === pg || (pg === 'produtos' && pagina === 'produto') ? 'on' : '' }, icon(ic), t)));
+  const bnav = h('nav', { class: 'bnav' }, [['#/', 'inicio', 'Início', 'inicio'], ['#/produtos', 'produtos', 'Produtos', 'produtos'], ['#/ads', 'ads', 'Ads', 'ads'], ['#/criativos', 'criativos', 'Criativos', 'criativos'], ['#/midia', 'midia', 'Mídia', 'midia'], ['#/vendas', 'vendas', 'Vendas', 'vendas'], ['#/trafego', 'trafego', 'Tráfego', 'trafego'], ['#/operacao', 'operacao', 'Operação', 'operacao'], ['#/saude', 'saude', 'Saúde', 'saude']].map(([hr, ic, t, pg]) => h('a', { href: hr, class: pagina === pg || (pg === 'produtos' && pagina === 'produto') ? 'on' : '' }, icon(ic), t)));
   const titulo = pagina === 'produto' ? PROD[sub]?.nome || 'Produto' : TITULOS[pagina] || 'Visão geral';
   const ativo = pagina === 'produto' ? sub : S.p;
   const chips = h('div', { class: 'chips' }, [['todos', 'Todos'], ...LISTA.map((p) => [p, PROD[p].nome])].map(([p, t]) => h('button', { class: `chip ${ativo === p ? 'on' : ''}`, onclick: () => { S.p = p; salva(); if (pagina === 'produto') location.hash = p === 'todos' ? '#/' : `#/produto/${p}`; else carrega(); } }, p !== 'todos' && h('i', { style: `background:${PROD[p].cor}` }), t)));
@@ -343,7 +434,7 @@ async function carrega() {
   const { shell, bnav, corpo } = casca();
   document.getElementById('app').replaceChildren(shell, bnav);
   corpo.append(h('div', { class: 'conteudo' }, h('div', { class: 'skeleton' }), h('div', { class: 'skeleton' })));
-  const px = pagina === 'produto' ? () => paginaProduto(sub) : { inicio: paginaInicio, produtos: paginaProdutos, ads: paginaAds, criativos: paginaCriativos, saude: paginaSaude }[pagina] || paginaInicio;
+  const px = pagina === 'produto' ? () => paginaProduto(sub) : { inicio: paginaInicio, produtos: paginaProdutos, ads: paginaAds, criativos: paginaCriativos, midia: paginaMidia, trafego: paginaTrafego, vendas: paginaVendas, operacao: paginaOperacao, saude: paginaSaude }[pagina] || paginaInicio;
   try {
     const el = await px();
     if (meu === seq) corpo.replaceChildren(el);

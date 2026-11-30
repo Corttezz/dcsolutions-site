@@ -2,7 +2,7 @@
 import http from 'node:http';
 import { readFileSync, existsSync, statSync, createReadStream } from 'node:fs';
 import { createHmac, scryptSync, timingSafeEqual, randomBytes } from 'node:crypto';
-import { DB, PRODUTOS, withDb, periodo, inicio, produto, ads, criativos, saude } from './dados.mjs';
+import { DB, PRODUTOS, withDb, periodo, inicio, produto, ads, criativos, saude, midiaDetalhe, trafego, perfilVendas, alertas, operacao } from './dados.mjs';
 import { mcpHandler } from './mcp.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -85,6 +85,11 @@ http.createServer(async (req, res) => {
           case '/api/ads': return ads(db, P);
           case '/api/criativos': return criativos(db, P);
           case '/api/saude': return saude(db);
+          case '/api/midia': return midiaDetalhe(db, P);
+          case '/api/trafego': return trafego(db, P);
+          case '/api/vendas': return perfilVendas(db, P);
+          case '/api/operacao': return operacao(db, P);
+          case '/api/alertas': return alertas(db, P.ate);
           default: return null;
         }
       });

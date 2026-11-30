@@ -173,6 +173,22 @@ export const FONTES = [
   ['Recorrência H2H', 'h2h_recorrencia_dia', 'dia', 'atualizado_em', null, 2],
   ['Lojas H2H', 'h2h_lojas_dia', 'dia', 'atualizado_em', null, 2],
   ['Site Runemoire', 'runemoire_site_diario', 'dia', 'atualizado_em', null, 1],
+  ['Vendas detalhe Fytform', 'fytform_vendas_detalhe_dia', 'dia', 'atualizado_em', null, 40],
+  ['Pix Fytform', 'fytform_pix_dia', 'dia', 'atualizado_em', null, 1],
+  ['E-mail Fytform', 'fytform_email_dia', 'dia', 'atualizado_em', null, 1],
+  ['Uptime Fytform', 'fytform_uptime_dia', 'dia', 'atualizado_em', null, 1],
+  ['Churn e LTV Fytform', 'fytform_churn_ltv', 'dia', 'atualizado_em', null, 1],
+  ['Pix PartiuGringa', 'partiugringa_pix_dia', 'dia', 'atualizado_em', null, 1],
+  ['Uso PartiuGringa', 'partiugringa_uso_dia', 'dia', 'atualizado_em', null, 7],
+  ['Uptime PartiuGringa', 'partiugringa_uptime_dia', 'dia', 'atualizado_em', null, 1],
+  ['Site Runemoire (detalhe)', 'runemoire_site_detalhe_dia', 'dia', 'atualizado_em', null, 7],
+  ['Uptime Runemoire', 'runemoire_site_uptime_dia', 'dia', 'atualizado_em', null, 1],
+  ['Gasto Meta por posicionamento', 'midia_meta_posicionamento_dia', 'dia', 'atualizado_em', null, 1],
+  ['Meta por idade e gênero', 'midia_meta_demografia_dia', 'dia', 'atualizado_em', null, 1],
+  ['Meta por hora', 'midia_meta_hora_dia', 'dia', 'atualizado_em', null, 1],
+  ['Meta frequência e rankings', 'midia_meta_anuncio_fadiga_dia', 'dia', 'atualizado_em', null, 1],
+  ['GA4 páginas', 'ga4_paginas_dia', 'dia', null, null, 2],
+  ['Search Console consultas', 'gsc_consultas_dia', 'dia', null, null, 3],
   ['Status dos produtos', 'status_produtos', 'dia', 'atualizado_em', null, 1],
 ];
 export function saude(db) {
@@ -187,3 +203,124 @@ export function saude(db) {
   return { hoje, fontes, base: ultimoDia(db) };
 }
 
+
+// ---------- v3: detalhes de mídia, tráfego, perfil de vendas e alertas ----------
+const tab = (db, t) => has(db, t);
+export function midiaDetalhe(db, P) {
+  const w = `dia between ? and ?${prodSql(P.p)}`, a = [P.de, P.ate];
+  const calc = (x) => ({ ...x, gasto: r2(x.gasto || 0), ctr: r2(div((x.cliques || 0) * 100, x.impressoes)), cpc: r2(div(x.gasto, x.cliques)), cpm: r2(div((x.gasto || 0) * 1000, x.impressoes)), cpa: r2(div(x.gasto, x.resultados)) });
+  const posicionamento = tab(db, 'midia_meta_posicionamento_dia') ? q(db, `select plataforma, posicionamento, sum(gasto_brl) gasto, sum(impressoes) impressoes, sum(cliques_link) cliques, sum(resultados) resultados from midia_meta_posicionamento_dia where ${w} group by 1,2 order by gasto desc`, ...a).map(calc) : [];
+  const demografia = tab(db, 'midia_meta_demografia_dia') ? q(db, `select idade, genero, sum(gasto_brl) gasto, sum(impressoes) impressoes, sum(cliques_link) cliques, sum(resultados) resultados from midia_meta_demografia_dia where ${w} group by 1,2 order by idade, genero`, ...a).map(calc) : [];
+  const hora = tab(db, 'midia_meta_hora_dia') ? q(db, `select hora_0_23 hora, sum(gasto_brl) gasto, sum(impressoes) impressoes, sum(cliques_link) cliques, sum(resultados) resultados from midia_meta_hora_dia where ${w} group by 1 order by 1`, ...a).map(calc) : [];
+  const pais = tab(db, 'midia_meta_pais_dispositivo_dia') ? q(db, `select pais, dispositivo, sum(gasto_brl) gasto, sum(impressoes) impressoes, sum(cliques_link) cliques, sum(resultados) resultados from midia_meta_pais_dispositivo_dia where ${w} group by 1,2 order by gasto desc`, ...a).map(calc) : [];
+  const fadiga = tab(db, 'midia_meta_anuncio_fadiga_dia') ? q(db, `select anuncio_id id, max(anuncio_nome) nome, produto, sum(impressoes) impressoes, max(alcance) alcance, round(avg(frequencia),2) frequencia, max(frequencia) freq_max,
+      (select quality_ranking from midia_meta_anuncio_fadiga_dia f2 where f2.anuncio_id=f.anuncio_id and f2.quality_ranking<>'' order by dia desc limit 1) qualidade,
+      (select engagement_rate_ranking from midia_meta_anuncio_fadiga_dia f2 where f2.anuncio_id=f.anuncio_id and f2.engagement_rate_ranking<>'' order by dia desc limit 1) engajamento,
+      (select conversion_rate_ranking from midia_meta_anuncio_fadiga_dia f2 where f2.anuncio_id=f.anuncio_id and f2.conversion_rate_ranking<>'' order by dia desc limit 1) conversao
+      from midia_meta_anuncio_fadiga_dia f where ${w} group by 1,3 order by freq_max desc`, ...a) : [];
+  const google = tab(db, 'midia_google_termos_dia') ? q(db, `select termo, sum(custo_brl) gasto, sum(impressoes) impressoes, sum(cliques) cliques, sum(conversoes) resultados from midia_google_termos_dia where ${w} group by 1 order by gasto desc limit 30`, ...a).map(calc) : [];
+  return { periodo: P, posicionamento, demografia, hora, pais, fadiga, termosGoogle: google, base: ultimoDia(db) };
+}
+
+export function trafego(db, P) {
+  const w = `dia between ? and ?${prodSql(P.p)}`, a = [P.de, P.ate];
+  const fonte = q(db, `select origem_meio origem, sum(sessoes) sessoes, sum(usuarios) usuarios, sum(usuarios_novos) novos, sum(eventos_chave) eventos_chave from ga4_dia where ${w} group by 1 order by sessoes desc`, ...a);
+  const serieGa = q(db, `select dia, sum(sessoes) sessoes, sum(usuarios) usuarios from ga4_dia where ${w} group by 1 order by 1`, ...a);
+  const paginas = tab(db, 'ga4_paginas_dia') ? q(db, `select produto, pagina, sum(visualizacoes) visualizacoes, sum(usuarios) usuarios, round(sum(tempo_engajado_s)*1.0/nullif(sum(usuarios),0),1) tempo_medio_s from ga4_paginas_dia where ${w} group by 1,2 order by visualizacoes desc limit 25`, ...a) : [];
+  const paises = tab(db, 'ga4_pais_dispositivo_dia') ? q(db, `select pais, sum(sessoes) sessoes, sum(usuarios) usuarios, sum(eventos_chave) eventos_chave from ga4_pais_dispositivo_dia where ${w} group by 1 order by sessoes desc limit 15`, ...a) : [];
+  const dispositivos = tab(db, 'ga4_pais_dispositivo_dia') ? q(db, `select dispositivo, sum(sessoes) sessoes, sum(usuarios) usuarios, sum(eventos_chave) eventos_chave from ga4_pais_dispositivo_dia where ${w} group by 1 order by sessoes desc`, ...a) : [];
+  const eventos = tab(db, 'ga4_eventos_dia') ? q(db, `select produto, evento, sum(contagem) contagem from ga4_eventos_dia where ${w} group by 1,2 order by contagem desc limit 20`, ...a) : [];
+  const gsc = q(db, `select sum(cliques) cliques, sum(impressoes) impressoes, round(sum(posicao_media*impressoes)*1.0/nullif(sum(impressoes),0),1) posicao from gsc_dia where ${w}`, ...a)[0];
+  gsc.ctr = r2(div(gsc.cliques * 100, gsc.impressoes));
+  const serieGsc = q(db, `select dia, sum(cliques) cliques, sum(impressoes) impressoes from gsc_dia where ${w} group by 1 order by 1`, ...a);
+  const consultas = tab(db, 'gsc_consultas_dia') ? q(db, `select produto, consulta, sum(cliques) cliques, sum(impressoes) impressoes, round(sum(posicao_media*impressoes)*1.0/nullif(sum(impressoes),0),1) posicao from gsc_consultas_dia where ${w} group by 1,2 order by cliques desc, impressoes desc limit 30`, ...a).map((x) => ({ ...x, ctr: r2(div(x.cliques * 100, x.impressoes)) })) : [];
+  const paginasGsc = tab(db, 'gsc_paginas_dia') ? q(db, `select produto, pagina, sum(cliques) cliques, sum(impressoes) impressoes, round(sum(posicao*impressoes)*1.0/nullif(sum(impressoes),0),1) posicao from gsc_paginas_dia where ${w} group by 1,2 order by cliques desc, impressoes desc limit 20`, ...a).map((x) => ({ ...x, ctr: r2(div(x.cliques * 100, x.impressoes)) })) : [];
+  return { periodo: P, fonte, serieGa, paginas, paises, dispositivos, eventos, gsc, serieGsc, consultas, paginasGsc, base: ultimoDia(db) };
+}
+
+export function perfilVendas(db, P) {
+  const w = `dia between ? and ?${prodSql(P.p)}`, a = [P.de, P.ate];
+  const nomes = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  const semana = q(db, `select cast(strftime('%w',dia) as int) d, sum(receita_brl) receita, sum(pedidos_pagos) pedidos, sum(novos_pagantes) novos, sum(cadastros) cadastros from v_vendas_dia where ${w} group by 1 order by 1`, ...a)
+    .map((x) => ({ dia_semana: nomes[x.d], ...x, receita: r2(x.receita), ticket: r2(div(x.receita, x.pedidos)) }));
+  const t = q(db, `select sum(receita_brl) r, sum(pedidos_pagos) p, sum(reembolsos_brl) re, sum(pix_pendentes) px, sum(novos_pagantes) n, sum(cadastros) c from v_vendas_dia where ${w}`, ...a)[0];
+  return { periodo: P, semana, ticket_medio: r2(div(t.r, t.p)), taxa_reembolso: r2(div(t.re * 100, t.r)), pix_pendentes: t.px, conversao_cadastro_pagante: r2(div(t.n * 100, t.c)),
+    por_produto: q(db, `select produto, sum(receita_brl) receita, sum(pedidos_pagos) pedidos, sum(novos_pagantes) novos, sum(cadastros) cadastros, sum(reembolsos_brl) reembolsos, sum(pix_pendentes) pix from v_vendas_dia where ${w} group by 1 order by receita desc`, ...a)
+      .map((x) => ({ ...x, receita: r2(x.receita), reembolsos: r2(x.reembolsos), ticket: r2(div(x.receita, x.pedidos)), conversao: r2(div(x.novos * 100, x.cadastros)) })) };
+}
+
+const addDias = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+export function alertas(db, ate) {
+  const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+  const fim = ate || hoje, ini7 = addDias(fim, -6), pfim = addDias(fim, -7), pini = addDias(fim, -13);
+  const out = [];
+  const add = (nivel, tipo, produto, titulo, detalhe) => out.push({ nivel, tipo, produto, titulo, detalhe });
+  const nome = { fytform: 'Fytform', iqnorth: 'IQNorth', partiugringa: 'PartiuGringa', h2h: 'H2H', runemoire: 'Runemoire' };
+  const g7 = gastoPorProduto(db, ini7, fim);
+  for (const p of PRODUTOS) {
+    const a = kpis(db, ini7, fim, p), b = kpis(db, pini, pfim, p);
+    const ca = div(a.novos * 100, a.cadastros), cb = div(b.novos * 100, b.cadastros);
+    if (b.cadastros >= 10 && cb > 0 && ca != null && ca < cb * 0.7) add('alto', 'queda_conversao', p, `${nome[p]}: conversão caiu`, `Cadastro→pagante ${r2(ca)}% nos últimos 7 dias contra ${r2(cb)}% nos 7 anteriores.`);
+    const gasto = g7[p]?.gasto || 0;
+    if (gasto >= 20 && a.novos === 0 && a.receita === 0) add('alto', 'gasto_sem_venda', p, `${nome[p]}: gasto sem venda`, `R$ ${r2(gasto)} em anúncio nos últimos 7 dias e nenhuma venda registrada.`);
+    else if (gasto >= 20 && a.receita > 0 && a.receita < gasto) add('medio', 'roas_baixo', p, `${nome[p]}: receita menor que o gasto`, `Gasto R$ ${r2(gasto)} contra receita R$ ${a.receita} em 7 dias (ROAS ${r2(a.receita / gasto)}).`);
+    if (b.receita > 50 && a.receita < b.receita * 0.5) add('medio', 'queda_receita', p, `${nome[p]}: receita caiu mais da metade`, `R$ ${a.receita} nos últimos 7 dias contra R$ ${b.receita} nos 7 anteriores.`);
+    if (a.pix >= 3) add('baixo', 'pix_pendente', p, `${nome[p]}: Pix pendentes`, `${a.pix} Pix gerados e não pagos nos últimos 7 dias.`);
+  }
+  if (tab(db, 'midia_meta_anuncio_fadiga_dia')) {
+    for (const x of q(db, `select anuncio_nome n, produto, max(frequencia) f from midia_meta_anuncio_fadiga_dia where dia between ? and ? group by 1,2 having f>=3`, ini7, fim)) add('medio', 'frequencia_alta', x.produto, `Anúncio com frequência ${r2(x.f)}`, `${x.n} já foi visto ${r2(x.f)} vezes por pessoa. Risco de fadiga: troque o criativo.`);
+    for (const x of q(db, `select anuncio_nome n, produto from midia_meta_anuncio_fadiga_dia where dia between ? and ? and (quality_ranking like 'BELOW%' or conversion_rate_ranking like 'BELOW%') group by 1,2`, ini7, fim)) add('baixo', 'ranking_baixo', x.produto, 'Anúncio abaixo da média no ranking da Meta', `${x.n}: qualidade ou conversão abaixo da média.`);
+  }
+  const goo = q(db, `select produto, sum(custo_brl) g, sum(impressoes) i from midia_google_campanha_dia where dia between ? and ? group by 1`, ini7, fim);
+  if (goo.length && goo.every((x) => !x.g && !x.i)) add('medio', 'google_zerado', null, 'Google Ads sem entrega', `As ${goo.length} campanhas ativas têm 0 impressões e R$ 0 de custo nos últimos 7 dias.`);
+  for (const f of saude(db).fontes) {
+    if (f.estado === 'atrasado') add(f.atraso > 7 ? 'alto' : 'medio', 'fonte_atrasada', null, `Fonte desatualizada: ${f.nome}`, `Último dia ${f.ultimo_dia} (${f.atraso} dias de atraso). A rotina diária pode ter falhado.`);
+    else if (f.estado === 'sem_dados' || f.estado === 'sem_tabela') add('baixo', 'fonte_vazia', null, `Fonte sem dados: ${f.nome}`, 'Ainda não chegou nenhuma linha. Pedido em aberto com o dono do produto.');
+  }
+  if (tab(db, 'status_produtos')) for (const s of statusProduto(db, 'todos')) if (s.estado === 'bloqueado' || s.estado === 'pendente') add(s.estado === 'bloqueado' ? 'medio' : 'baixo', 'status', s.produto, `${nome[s.produto] || s.produto}: ${s.item.replace(/_/g, ' ')} ${s.estado}`, s.detalhe);
+  try {
+    const op = operacao(db, { de: ini7, ate: fim, p: 'todos' });
+    for (const u of op.uptime) if (u.total >= 6 && u.pct < 99) add(u.pct < 95 ? 'alto' : 'medio', 'uptime', u.produto, `${nome[u.produto]}: ${u.alvo} fora do ar às vezes`, `Disponibilidade ${u.pct}% nos últimos 7 dias (${u.ok} de ${u.total} checagens ok).`);
+    for (const e of op.email) if (e.enviados >= 10 && e.taxa_entrega != null && e.taxa_entrega < 95) add('medio', 'email', e.produto, `${nome[e.produto]}: e-mails não chegando`, `Entrega de ${e.taxa_entrega}% em 7 dias (${e.bounces} bounces).`);
+    for (const x of op.pix) if (x.gerados >= 5 && x.taxa != null && x.taxa < 25) add('baixo', 'pix_taxa', x.produto, `${nome[x.produto]}: poucos Pix pagos`, `${x.pagos} pagos de ${x.gerados} gerados (${x.taxa}%) em 7 dias.`);
+  } catch {}
+  const ordem = { alto: 0, medio: 1, baixo: 2 };
+  return { ate: fim, alertas: out.sort((x, y) => ordem[x.nivel] - ordem[y.nivel]) };
+}
+
+// ---------- v3: operação (Pix, e-mail, uptime, coortes, lojas, uso) vinda dos Leads ----------
+export function operacao(db, P) {
+  const de = P.de, ate = P.ate, W = 'dia between ? and ?';
+  const lista = (sql, ...p) => { try { return q(db, sql, ...p); } catch { return []; } };
+  const pix = [];
+  for (const [prod, t] of [['fytform', 'fytform_pix_dia'], ['partiugringa', 'partiugringa_pix_dia']]) if (tab(db, t) && (P.p === 'todos' || P.p === prod))
+    for (const x of lista(`select sum(gerados) gerados, sum(pagos) pagos, sum(expirados) expirados from ${t} where ${W}`, de, ate)) pix.push({ produto: prod, ...x, taxa: r2(div((x.pagos || 0) * 100, x.gerados)) });
+  const email = [];
+  if (tab(db, 'fytform_email_dia') && (P.p === 'todos' || P.p === 'fytform')) for (const x of lista(`select sum(enviados) enviados, sum(entregues) entregues, sum(abertos) abertos, sum(cliques) cliques, sum(bounces) bounces from fytform_email_dia where ${W}`, de, ate)) email.push({ produto: 'fytform', ...x, taxa_entrega: r2(div((x.entregues || 0) * 100, x.enviados)) });
+  if (tab(db, 'partiugringa_email_dia') && (P.p === 'todos' || P.p === 'partiugringa')) for (const x of lista(`select sum(enviados) enviados, sum(erros) bounces from partiugringa_email_dia where ${W}`, de, ate)) email.push({ produto: 'partiugringa', ...x, entregues: null, abertos: null, cliques: null, taxa_entrega: null });
+  const uptime = [];
+  const incl = (p) => P.p === 'todos' || P.p === p;
+  if (tab(db, 'fytform_uptime_dia') && incl('fytform')) for (const x of lista(`select 'API' alvo, sum(checagens_ok) ok, sum(checagens_total) total, round(avg(latencia_media_ms)) ms, max(dia) ultimo from fytform_uptime_dia where ${W}`, de, ate)) if (x.total) uptime.push({ produto: 'fytform', ...x, pct: r2(div(x.ok * 100, x.total)) });
+  if (tab(db, 'partiugringa_uptime_dia') && incl('partiugringa')) for (const x of lista(`select alvo, sum(ok) ok, sum(checagens) total, round(avg(latencia_media_ms)) ms, max(dia) ultimo from partiugringa_uptime_dia where ${W} group by alvo`, de, ate)) if (x.total) uptime.push({ produto: 'partiugringa', ...x, pct: r2(div(x.ok * 100, x.total)) });
+  if (tab(db, 'runemoire_site_uptime_dia') && incl('runemoire')) for (const x of lista(`select 'site' alvo, sum(sucesso) ok, sum(requisicoes) total, round(avg(checagem_ms)) ms, max(dia) ultimo from runemoire_site_uptime_dia where ${W}`, de, ate)) if (x.total) uptime.push({ produto: 'runemoire', ...x, pct: r2(div(x.ok * 100, x.total)) });
+  const coortes = [];
+  if (tab(db, 'fytform_coortes') && incl('fytform')) for (const x of lista('select semana_cadastro semana, cadastros, retidos, pagantes from fytform_coortes where semana_n=0 order by semana_cadastro desc limit 12')) coortes.push({ produto: 'fytform', semana: x.semana, cadastros: x.cadastros, pagantes: x.pagantes, conversao: r2(div(x.pagantes * 100, x.cadastros)), ltv_pagante: null, dias_1a_compra: null, churn: null });
+  if (tab(db, 'partiugringa_coorte_semana') && incl('partiugringa')) for (const x of lista('select * from partiugringa_coorte_semana order by coorte_semana desc limit 12')) coortes.push({ produto: 'partiugringa', semana: x.coorte_semana, cadastros: x.cadastros, pagantes: x.pagantes, conversao: x.conversao_pct, ltv_pagante: x.ltv_pagante_brl, dias_1a_compra: x.dias_ate_1a_compra_med, churn: x.churn_pct });
+  const ltv = tab(db, 'fytform_churn_ltv') && incl('fytform') ? lista(`select max(ltv_estimado_brl) ltv, max(dias_ate_1a_compra_mediana) dias_1a_compra from fytform_churn_ltv where ${W}`, de, ate)[0] : null;
+  const vendasDetalhe = [];
+  for (const [prod, t, hc] of [['fytform', 'fytform_vendas_detalhe_dia', 'hora_0_23'], ['partiugringa', 'partiugringa_vendas_detalhe_dia', 'hora']]) if (tab(db, t) && incl(prod))
+    for (const x of lista(`select ${hc} hora, dia_semana, plano, parcelas, metodo, sum(pedidos) pedidos, sum(receita_brl) receita from ${t} where ${W} group by 1,2,3,4,5 order by receita desc`, de, ate)) vendasDetalhe.push({ produto: prod, ...x, receita: r2(x.receita) });
+  const lojas = [];
+  if (tab(db, 'fytform_lojas_dia') && incl('fytform')) lojas.push(...lista('select \'fytform\' produto, loja, estado, instalacoes, ativas, avaliacao_media, n_avaliacoes, detalhe from fytform_lojas_dia where dia=(select max(dia) from fytform_lojas_dia)'));
+  if (tab(db, 'h2h_lojas_dia') && incl('h2h')) lojas.push(...lista('select \'h2h\' produto, loja, null estado, instalacoes, instalacoes_ativas ativas, avaliacao_media, null n_avaliacoes, null detalhe from h2h_lojas_dia where dia=(select max(dia) from h2h_lojas_dia)'));
+  const reembolsos = [];
+  if (tab(db, 'fytform_reembolsos_dia') && incl('fytform')) reembolsos.push(...lista(`select 'fytform' produto, motivo_categoria motivo, sum(qtde) qtde, sum(valor_brl) valor from fytform_reembolsos_dia where ${W} group by 2`, de, ate));
+  if (tab(db, 'partiugringa_reembolsos_dia') && incl('partiugringa')) reembolsos.push(...lista(`select 'partiugringa' produto, motivo, sum(qtde) qtde, sum(valor_brl) valor from partiugringa_reembolsos_dia where ${W} group by 2`, de, ate));
+  const dispositivos = [];
+  if (tab(db, 'fytform_pais_dispositivo_dia') && incl('fytform')) dispositivos.push(...lista(`select 'fytform' produto, pais, dispositivo, sum(cadastros) cadastros, sum(pagantes) pagantes from fytform_pais_dispositivo_dia where ${W} group by 2,3 order by cadastros desc`, de, ate));
+  if (tab(db, 'partiugringa_dispositivo_dia') && incl('partiugringa')) dispositivos.push(...lista(`select 'partiugringa' produto, null pais, dispositivo, sum(cadastros) cadastros, sum(pagantes) pagantes from partiugringa_dispositivo_dia where ${W} group by 3 order by cadastros desc`, de, ate));
+  const uso = tab(db, 'partiugringa_uso_dia') && incl('partiugringa') ? lista(`select recurso, sum(eventos) eventos, sum(pessoas) pessoas, sum(concluidos) concluidos, sum(falhas) falhas, round(avg(tempo_medio_s),1) tempo_s from partiugringa_uso_dia where ${W} group by 1 order by eventos desc`, de, ate) : [];
+  const siteRune = tab(db, 'runemoire_site_detalhe_dia') && incl('runemoire') ? lista(`select pais, dispositivo, origem, sum(visitas) visitas, sum(cadastros) cadastros from runemoire_site_detalhe_dia where ${W} group by 1,2,3 order by visitas desc limit 20`, de, ate) : [];
+  const audiencia = tab(db, 'runemoire_audiencia_dia') && incl('runemoire') ? lista('select canal, metrica, valor, estado, detalhe, dia from runemoire_audiencia_dia where dia=(select max(dia) from runemoire_audiencia_dia) order by canal') : [];
+  return { periodo: P, pix, email, uptime, coortes, ltv, vendasDetalhe, lojas, reembolsos, dispositivos, uso, siteRune, audiencia, base: ultimoDia(db) };
+}

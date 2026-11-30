@@ -1,7 +1,7 @@
 import os,sys
 from playwright.sync_api import sync_playwright
 base=sys.argv[1]; out=sys.argv[2]
-pags=[("inicio","#/"),("fytform","#/produto/fytform"),("iqnorth","#/produto/iqnorth"),("partiugringa","#/produto/partiugringa"),("h2h","#/produto/h2h"),("runemoire","#/produto/runemoire"),("ads","#/ads"),("criativos","#/criativos"),("saude","#/saude")]
+pags=[("inicio","#/"),("fytform","#/produto/fytform"),("iqnorth","#/produto/iqnorth"),("partiugringa","#/produto/partiugringa"),("h2h","#/produto/h2h"),("runemoire","#/produto/runemoire"),("ads","#/ads"),("criativos","#/criativos"),("midia","#/midia"),("trafego","#/trafego"),("vendas","#/vendas"),("operacao","#/operacao"),("saude","#/saude")]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/opt/google/chrome/chrome",args=["--no-sandbox"])
     for modo,vp,mob in (("desktop",{"width":1440,"height":900},False),("mobile",{"width":390,"height":844},True)):
