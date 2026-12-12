@@ -1,0 +1,5 @@
+auth.json
+secret
+mcp.json
+*.log
+node_modules/
