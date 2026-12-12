@@ -190,6 +190,8 @@ const llmsBlog = POSTS.length
   : '';
 fs.writeFileSync(path.join(D, 'llms.txt'), fs.readFileSync(path.join(S, 'llms.txt'), 'utf8').trimEnd() + '\n' + llmsBlog);
 fs.writeFileSync(path.join(D, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://dcsolutions.app/sitemap.xml\n');
+// /app-ads.txt (12/12, #1665): linha do AdMob do app Constante; texto puro, sem redirect.
+fs.writeFileSync(path.join(D, 'app-ads.txt'), fs.readFileSync(path.join(S, 'app-ads.txt'), 'utf8'));
 // sitemap.xml é o da v4; o Worker serve sitemap-v3.xml no lugar dele com VITRINE_V4 desligada
 const sitemap = (us, lm = {}) => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   us.map((u) => `<url><loc>https://dcsolutions.app/${u}</loc>${lm[u] ? `<lastmod>${lm[u]}</lastmod>` : ''}</url>`).join('') + '</urlset>\n';
