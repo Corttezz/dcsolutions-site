@@ -104,7 +104,12 @@ const jsonldV4b = JSON.stringify({
   '@context': 'https://schema.org',
   '@id': 'https://dcsolutions.app/#organization',
   ...JSON.parse(jsonldV4),
-  brand: JSON.parse(jsonldV4).brand.map((m) => (m.name === 'Grimoire' ? { ...m, name: 'Runemoire', alternateName: 'Grimoire', url: 'https://runemoire.com/' } : m)),
+  // #1893 (20/12): RepSpin e Constante (sem site próprio, vai o link da App Store)
+  brand: [
+    ...JSON.parse(jsonldV4).brand.map((m) => (m.name === 'Grimoire' ? { ...m, name: 'Runemoire', alternateName: 'Grimoire', url: 'https://runemoire.com/' } : m)),
+    { '@type': 'Brand', name: 'RepSpin', url: 'https://repspin.com/' },
+    { '@type': 'Brand', name: 'Constante', url: 'https://apps.apple.com/br/app/constante-f%C3%A9-todo-dia/id6846564243' },
+  ],
 });
 const jsonldSite = JSON.stringify({
   '@context': 'https://schema.org',
