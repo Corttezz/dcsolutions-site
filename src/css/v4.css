@@ -126,8 +126,32 @@
   .tag b{font-size:24px}
   .tag span{font-size:14px}
 }
-/* no celular (2 colunas) a 5ª fica sozinha na última linha, centrada e com a largura de uma coluna */
-@media (max-width:900px){.etiquetas li:nth-child(5){grid-column:1/-1;justify-self:center;width:calc(50% - clamp(12px,2vw,28px) / 2)}}
+/* no celular (2 colunas) a última, quando sobra sozinha, fica centrada e com a largura de uma coluna */
+@media (max-width:900px){.etiquetas li:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - clamp(12px,2vw,28px) / 2)}}
+
+/* RepSpin e Constante (#1893, 20/12): varal com 7 etiquetas. Desktop largo numa linha só; entre 901 e 1199, 4 + 3 centradas */
+.t-rs{--bg:#0c0e0c;--fg:#f4f4f0}
+.t-cst{--bg:#5b34b8;--fg:#fff}
+.etiquetas li:nth-child(6){--r:2.5deg}.etiquetas li:nth-child(7){--r:-1deg}
+@media (prefers-reduced-motion:no-preference){.etiquetas li:nth-child(6){--i:5}.etiquetas li:nth-child(7){--i:6}}
+@media (min-width:1200px){
+  .etiquetas{grid-template-columns:repeat(7,minmax(0,1fr));gap:16px}
+  .tag{min-height:160px;padding:22px 14px 16px}
+  .tag img{width:40px;height:40px}
+  .tag b{font-size:22px}
+  .tag span{font-size:14px}
+  .tag i{font-size:13px}
+}
+@media (min-width:901px) and (max-width:1199px){
+  .etiquetas{--g:clamp(12px,2vw,28px);display:flex;flex-wrap:wrap;justify-content:center;row-gap:18px}
+  .etiquetas li{width:calc((100% - 3 * var(--g)) / 4)}
+  .varal{background:linear-gradient(to bottom,var(--anil) 80%,var(--algodao) 80%)}
+}
+/* RepSpin: card claro como o site dele, botão no verde da marca e palco grafite para a tela branca saltar */
+.p-rs{--bg:#f3f4ef;--fg:#0c0e0c;--fg2:#454a45;--tom:#3f6212;--sobre-tom:#0c0e0c;--palco:linear-gradient(160deg,#3a3d39,#0f110f);border:1.5px solid var(--linha)}
+.p-rs .btn-prod{background:#84cc16}
+/* Constante: roxo do app, com o amarelo das imagens da loja no palco e no botão */
+.p-cst{--bg:#221a4a;--fg:#f7f4ff;--fg2:rgba(247,244,255,.76);--tom:#fcc93a;--sobre-tom:#1c1640;--palco:linear-gradient(160deg,#fcc93a,#f0a21a)}
 
 /* blog (13/11): índice /blog/ e posts /blog/<slug>, sobre o layout .doc das páginas legais */
 .migalhas ol{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--cinza)}
