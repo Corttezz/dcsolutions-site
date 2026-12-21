@@ -6,13 +6,14 @@ idioma: "en"
 palavra_chave: "what is custom software"
 categoria: "Software"
 data: "2026-11-24"
+atualizado: "2026-12-21"
 imagem: ""
 links_internos: ["/", "/#products", "/blog/", "/blog/what-is-an-mvp", "/#iqnorth", "/#partiugringa", "/#runemoire"]
 cta: "/#products"
 ---
 # What is custom software? Meaning, examples and when to use it
 
-*Updated on 2026-11-24*
+*Updated on 2026-12-21*
 
 Custom software is software designed and built for a specific person, team or problem, instead of for a mass market. It is also called bespoke or tailor-made software. You decide what it does, how it looks and how it connects to your other tools, rather than adapting your work to someone else's product.
 
@@ -47,6 +48,10 @@ Off-the-shelf software is often called *commercial off-the-shelf* (COTS) softwar
 | Best when | Your need is common | Your need is specific or a competitive edge |
 
 Many organizations use both: ready-made tools for common needs and custom software where their way of working is different.
+
+## What is software customization?
+
+Software customization is changing an existing product's code so it fits one organization's needs, such as adding a feature or connecting it to another system. It differs from configuration, which only uses settings the product already offers, and from custom software, which is built from scratch around one problem.
 
 ## What are examples of custom software?
 
@@ -132,6 +137,9 @@ Custom software is also called bespoke software, tailor-made software or custom-
 
 ### What is the difference between custom software and customized software?
 Custom software is built for a specific need, usually from the start. Customized software is an existing product that has been changed or configured to suit a user. The first is built to order; the second is adapted.
+
+### Is software customization the same as custom software?
+No. Customization adapts a product that already exists; custom software is built new for a specific problem.
 
 ### Is custom software the same as SaaS?
 No. SaaS is a way of delivering software over the internet, usually as a subscription. Custom software describes who the software is built for. A custom application can be delivered as SaaS, but most SaaS products are built for many customers.
