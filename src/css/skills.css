@@ -1,61 +1,195 @@
-/* kits de skills (#2163): páginas em português, sobre o sistema do site (anil, algodão, Barlow) */
-.sk{padding:clamp(28px,4vw,56px) 0 clamp(64px,8vw,112px)}
-.sk h1,.sk-compra h1{font-family:var(--cond);font-weight:700;color:var(--anil);font-size:clamp(42px,6vw,76px);line-height:.98;text-wrap:balance;overflow-wrap:break-word}
-.sk-sub{margin-top:16px;max-width:36em;font-size:clamp(18px,1.6vw,21px);text-wrap:pretty}
+/* loja dos kits de skills (#2299): sobre o sistema do site (anil, algodão, Barlow) */
+.sk{padding:clamp(16px,3vw,40px) 0 clamp(64px,8vw,112px)}
+.sk h1,.sk-compra h1{font-family:var(--cond);font-weight:700;color:var(--anil);font-size:clamp(34px,4.6vw,60px);line-height:1;text-wrap:balance;overflow-wrap:break-word}
+.sk-sub{margin-top:14px;max-width:36em;font-size:clamp(17px,1.5vw,20px);text-wrap:pretty}
 .sk-menor{margin-top:10px;font-size:15px;color:var(--cinza)}
-.sk-preco{margin-top:14px;font-family:var(--cond);font-weight:700;font-size:40px;line-height:1;color:var(--anil)}
 .sk-aviso{margin-top:16px;padding:12px 16px;border:1.5px dashed var(--linha);border-radius:10px;font-weight:600;color:var(--anil)}
 .sk-nota{margin-top:24px;font-size:15px;color:var(--cinza)}
+.sk a:not(.btn){color:var(--anil);text-underline-offset:3px}
 /* duas classes: senão ".doc a" pinta o texto do botão da cor do fundo */
 .btn.btn-anil{margin-top:18px;background:var(--anil);color:var(--algodao);border:0;cursor:pointer;font-family:inherit}
 .btn.btn-anil:hover{background:var(--anil-claro)}
 .btn.btn-anil:disabled{opacity:.6;cursor:default}
-.btn.btn-linha{margin-top:12px;background:#fff;color:var(--anil);border:2px solid var(--anil)}
-.sk-grade{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2vw,28px)}
-.sk-card a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start;height:100%;padding:18px;border:1.5px solid var(--linha);border-radius:var(--raio);background:#fff;text-decoration:none}
-.sk-card a:hover{border-color:var(--anil)}
-.sk-card img{width:100%;height:auto;border-radius:10px}
-.sk-card h2{font-family:var(--cond);font-weight:700;font-size:28px;line-height:1.05;color:var(--anil)}
-.sk-card p{margin-top:8px;font-size:16px}
-.sk-card .sk-preco{margin-top:14px;font-size:34px}
-.sk-card .sk-menor{font-size:14px}
-.sk-ver{display:inline-block;margin-top:14px;font-weight:600;color:var(--anil);border-bottom:2px solid currentColor}
-.sk-largo{grid-column:1/-1}
-.sk-largo a{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
-.sk-produto{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
-.sk-capa{width:100%;height:auto;border-radius:var(--raio)}
-.sk-demo{margin:0 auto;width:100%;max-width:340px}
+.btn.btn-linha{margin-top:18px;background:#fff;color:var(--anil);border:2px solid var(--anil)}
+.lj-ic{width:22px;height:22px;flex:none;color:var(--anil)}
+.lj-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lj-sec{margin-top:clamp(48px,6vw,80px)}
+.lj-sec h2,.lj-leve h2{font-family:var(--cond);font-weight:700;font-size:clamp(28px,3vw,38px);line-height:1.05;color:var(--anil)}
+.lj-sec h3{margin-top:22px;font-weight:600;color:var(--anil);font-size:18px}
+.lj-sec>p{margin-top:12px}
+.lj-estreita{max-width:800px}
+
+.lj-destaque{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(380px,40vw,520px);background:#efe9dd;border-radius:var(--raio)}
+.lj-destaque-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
+.lj-destaque>div{position:relative;width:52%;padding:clamp(22px,4vw,56px)}
+.lj-botoes{display:flex;flex-wrap:wrap;gap:0 12px}
+.lj-beneficios{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lj-beneficios li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:#fff;border:1.5px solid var(--linha);border-radius:14px}
+.lj-beneficios b,.lj-beneficios small{display:block}
+.lj-beneficios b{font-size:15px;line-height:1.3;color:var(--anil)}
+.lj-beneficios small{margin-top:2px;font-size:14px;line-height:1.35;color:var(--cinza)}
+
+.lj-grade{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lj-card a{display:flex;flex-direction:column;height:100%;padding:14px;background:#fff;border:1.5px solid var(--linha);border-radius:16px;text-decoration:none;color:var(--grafite);transition:box-shadow .2s,border-color .2s}
+.lj-card a:hover{border-color:var(--anil);box-shadow:0 18px 30px -22px rgba(22,32,58,.55)}
+.lj-card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.lj-card-nome{margin-top:12px;font-weight:600;line-height:1.3}
+.lj-card-preco{margin-top:8px;font-family:var(--cond);font-weight:700;font-size:34px;line-height:1;color:var(--anil)}
+.lj-card-info{margin-top:4px;font-size:14px;color:var(--cinza)}
+.lj-card .btn{margin-top:auto;justify-content:center}
+.lj-card-info{margin-bottom:12px}
+.lj-economia{display:block;margin:0 0 12px;font-weight:600;font-size:15px;color:#0b6b3a}
+
+.lj-tabela{margin-top:18px;overflow-x:auto;background:#fff;border:1.5px solid var(--linha);border-radius:14px}
+.lj-tabela table{width:100%;border-collapse:collapse;font-size:16px}
+.lj-tabela th,.lj-tabela td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--linha)}
+.lj-tabela thead th{color:var(--anil)}
+.lj-tabela tbody th{font-weight:600;color:var(--cinza)}
+.lj-tabela tr:last-child th,.lj-tabela tr:last-child td{border-bottom:0}
+.lj-ficha th{width:34%}
+.lj-ficha tr:nth-child(odd){background:var(--algodao-2,#e4e6e1)}
+
+.lj-passos{list-style:none;counter-reset:p;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lj-passos li{counter-increment:p;padding:18px;background:#fff;border:1.5px solid var(--linha);border-radius:14px}
+.lj-passos li::before{content:counter(p);display:block;font-family:var(--cond);font-weight:700;font-size:40px;line-height:1;color:var(--anil)}
+.lj-passos b,.lj-passos span{display:block}
+.lj-passos b{margin-top:8px;color:var(--anil)}
+.lj-garantia{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;background:#eaf5ee;border:1.5px solid #b9dcc6;border-radius:14px}
+.lj-garantia .lj-ic{width:28px;height:28px;color:#0b6b3a}
+.lj-garantia b{color:#0b4a29}
+.lj-garantia p{margin-top:4px;font-size:15px;line-height:1.45}
+.lj-duvidas{margin-top:16px;border-top:1px solid var(--linha)}
+.lj-duvidas details{border-bottom:1px solid var(--linha)}
+.lj-duvidas summary{cursor:pointer;padding:16px 0;font-weight:600;color:var(--anil)}
+.lj-duvidas details p{padding-bottom:16px}
+
+.lj-pag-produto .migalhas{margin-bottom:12px}
+.lj-produto{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,8fr) minmax(280px,6fr);grid-template-areas:"fotos cabeca caixa" "fotos resumo caixa";grid-template-rows:auto 1fr;gap:0 clamp(20px,2.6vw,40px);align-items:start}
+.lj-galeria{grid-area:fotos;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;min-width:0}
+.lj-miniaturas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lj-miniaturas button{display:block;width:64px;height:64px;padding:2px;background:#fff;border:2px solid var(--linha);border-radius:10px;cursor:pointer}
+.lj-miniaturas button[aria-current]{border-color:var(--anil)}
+.lj-miniaturas img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.lj-palco{position:relative;grid-column:2;min-width:0}
+.lj-slides{list-style:none;margin:0;padding:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px;background:#fff;border:1.5px solid var(--linha)}
+.lj-slides::-webkit-scrollbar{display:none}
+.lj-slides li{flex:0 0 100%;margin:0;scroll-snap-align:start;overflow:hidden}
+.lj-slides li.lj-zoom{cursor:zoom-in}
+.lj-slides img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.lj-contador{position:absolute;right:10px;bottom:10px;padding:3px 10px;font-size:13px;font-weight:600;color:#fff;background:rgba(22,32,58,.82);border-radius:999px}
+.lj-cabeca{grid-area:cabeca}
+.lj-resumo{grid-area:resumo}
+.lj-pag-produto .lj-cabeca h1{font-size:clamp(32px,3.2vw,46px)}
+.lj-preco{margin-top:12px;font-family:var(--cond);font-weight:700;font-size:44px;line-height:1;color:var(--anil)}
+.lj-preco small{white-space:nowrap;margin-left:10px;font-family:var(--sans,inherit);font-weight:400;font-size:14px;color:var(--cinza)}
+.lj-cabeca .lj-economia{margin:10px 0 0}
+.lj-mais{margin-top:10px;font-weight:600;font-size:15px}
+.lj-caixa{grid-area:caixa;position:sticky;top:16px;padding:18px;background:#fff;border:1.5px solid var(--linha);border-radius:16px}
+.lj-caixa .btn.lj-comprar{margin-top:0;display:flex;justify-content:center;width:100%}
+.lj-pix{text-align:center}
+.lj-lista{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;font-size:15px}
+.lj-lista li{display:flex;gap:10px;align-items:flex-start;margin:0}
+.lj-lista .lj-ic{width:19px;height:19px}
+
+.lj-leve{position:relative;overflow:hidden;display:flex;align-items:center;min-height:300px;margin-top:clamp(48px,6vw,80px);background:#0f2140;color:#fff;border-radius:var(--raio)}
+.lj-leve-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 30%}
+.lj-leve>div{position:relative;width:52%;padding:clamp(22px,4vw,48px)}
+.lj-leve h2{color:#fff}
+.lj-leve p{margin-top:10px}
+.sk .lj-leve .btn.btn-linha{border-color:#fff}
+.lj-barra{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--linha);box-shadow:0 -10px 24px -18px rgba(22,32,58,.6)}
+.lj-barra[hidden]{display:none}
+.lj-barra span{min-width:0}
+.lj-barra small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;color:var(--cinza)}
+.lj-barra b{font-family:var(--cond);font-size:28px;line-height:1.1;color:var(--anil)}
+.lj-barra .btn.btn-anil{margin-top:0;flex:none}
+.lj-com-barra{padding-bottom:84px}
+
+.sk-demo{margin:18px 0 0;width:100%;max-width:300px}
 .sk-demo video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:var(--raio);background:#1f2d4d}
-.sk-texto{max-width:780px;margin-top:clamp(32px,4vw,56px)}
-.sk-texto h2{margin-top:44px;padding-top:28px;border-top:var(--pesponto) var(--linha);font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.05;color:var(--anil)}
-.sk-texto h2:first-child{margin-top:0}
-.sk-texto h3{margin-top:22px;font-weight:600;color:var(--anil);font-size:18px}
-.sk-texto p{margin-top:10px}
 .sk-skills{list-style:none;padding:0;margin-top:12px}
 .sk-skills li{padding:14px 0;border-bottom:1px solid var(--linha)}
 .sk-skills b,.sk-skills span{display:block}
 .sk-skills span{margin-top:2px;font-size:15px;color:var(--cinza)}
 .sk-passos{padding-left:22px;margin-top:12px;display:grid;gap:8px}
 .sk-exemplo{display:grid;gap:14px;margin-top:16px}
-.sk-exemplo>div{padding:18px 20px;border-radius:12px;background:#fff;border:1.5px solid var(--linha)}
+.sk-exemplo>div{min-width:0;padding:18px 20px;border-radius:12px;background:#fff;border:1.5px solid var(--linha)}
 .sk-exemplo>div:last-child{border-color:var(--anil)}
 .sk-exemplo p:first-child{margin-top:0}
+.sk-resposta{overflow-wrap:break-word}
+.sk-resposta hr{border:0;border-top:1px solid var(--linha);margin:20px 0}
+.sk-resposta ul,.sk-resposta ol{padding-left:1.25em;margin:10px 0}
+.sk-resposta li{margin:4px 0}
+.sk-resposta blockquote{margin:10px 0;padding:12px 16px;border-radius:12px;background:#eef8f1}
+.sk-resposta blockquote p{margin:0}
+.sk-resposta table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95em}
+.sk-resposta th,.sk-resposta td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--linha)}
+@media (max-width:640px){
+.sk-resposta table:not(.sk-t2) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sk-resposta table:not(.sk-t2),.sk-resposta table:not(.sk-t2) tbody,.sk-resposta table:not(.sk-t2) tr,.sk-resposta table:not(.sk-t2) td{display:block}
+.sk-resposta table:not(.sk-t2) tr{padding:10px 0;border-bottom:1px solid var(--linha)}
+.sk-resposta table:not(.sk-t2) td{padding:2px 0;border:0}
+.sk-resposta table:not(.sk-t2) td::before{content:attr(data-rotulo) ": ";font-weight:600}
+}
 .sk-rotulo{font-size:14px;font-weight:600;color:var(--cinza)}
-.sk-figuras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
-.sk-figuras img{width:100%;height:auto;border-radius:12px;border:1px solid var(--linha)}
+
 .sk-compra .wrap{max-width:560px}
-.sk-compra h1{font-size:clamp(36px,5vw,52px)}
+.sk-compra.lj-checkout .wrap{max-width:940px}
+.lj-duas{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,48px);align-items:start;margin-top:20px}
+.lj-duas>div{grid-column:1;grid-row:1}
+.lj-pedido{grid-column:2;grid-row:1;padding:16px;background:#fff;border:1.5px solid var(--linha);border-radius:16px}
+.lj-pedido>img{aspect-ratio:1;display:block;width:100%;height:auto;border-radius:10px}
+.lj-pedido>div:not(.lj-garantia){margin-top:12px}
+.lj-pedido b,.lj-pedido span,.lj-pedido strong{display:block}
+.lj-pedido strong{margin-top:8px;font-family:var(--cond);font-size:38px;line-height:1;color:var(--anil)}
+.lj-pedido span{font-size:14px;color:var(--cinza)}
 .sk-compra h2{margin-top:28px}
 .sk-compra h3{margin-top:24px;font-weight:600;font-size:18px;color:var(--anil)}
 .sk-compra label{display:block;margin-top:18px;font-weight:600;color:var(--anil)}
-.sk-compra input,.sk-compra textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;font:inherit;font-size:17px;color:var(--grafite);background:#fff;border:1.5px solid var(--linha);border-radius:10px}
+.sk-compra input,.sk-compra textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;font:inherit;font-size:17px;color:var(--grafite);background:#fff;border:1.5px solid var(--linha);border-radius:10px}
+.sk-compra input[aria-invalid]{border:2px solid #8a1c10}
 .sk-compra textarea{font-size:14px;word-break:break-all;resize:none}
 .sk-compra input:focus-visible,.sk-compra textarea:focus-visible{outline:3px solid var(--anil);outline-offset:1px}
-.sk-compra form .btn-anil{width:100%}
+.sk-compra form .btn-anil{display:flex;justify-content:center;width:100%}
 .sk-erro{margin-top:16px;padding:12px 14px;border-radius:10px;background:#fbe9e7;color:#8a1c10;font-weight:600}
 .sk-qr{display:block;width:240px;height:240px;margin-top:18px;background:#fff;border-radius:10px;border:1.5px solid var(--linha)}
 .sk-guardar{margin-top:36px;padding:20px;border:2px solid var(--anil)}
 .sk-guardar p{margin-top:0}
 .sk-guardar input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px;margin-bottom:12px;border:1px solid var(--linha);background:transparent;color:inherit;text-overflow:ellipsis}
-@media (max-width:900px){.sk-grade{grid-template-columns:1fr}.sk-produto{grid-template-columns:1fr}.sk-capa{max-width:440px}.sk-demo{max-width:270px}}
-@media (max-width:520px){.sk-card a,.sk-largo a{grid-template-columns:1fr}.sk-figuras{grid-template-columns:1fr}}
+
+@media (max-width:1080px){
+.lj-produto{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"fotos cabeca" "fotos caixa" "fotos resumo";grid-template-rows:auto auto 1fr}
+.lj-caixa{position:static;margin-top:16px}
+.lj-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lj-beneficios{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+.lj-produto{grid-template-columns:minmax(0,1fr);grid-template-areas:"fotos" "cabeca" "caixa" "resumo";grid-template-rows:none}
+.lj-galeria{display:block;width:100%;max-width:440px;margin:0 auto}
+.lj-miniaturas{display:none}
+.lj-pag-produto .lj-cabeca{margin-top:12px}
+.lj-pag-produto .lj-cabeca h1{font-size:30px}
+.lj-pag-produto .lj-preco{margin-top:8px;font-size:38px}
+.lj-caixa{margin-top:0;padding:0;background:none;border:0}
+.lj-caixa .btn.lj-comprar{margin-top:12px}
+.lj-passos{grid-template-columns:minmax(0,1fr)}
+.lj-destaque,.lj-leve{display:block;min-height:0}
+.lj-destaque-foto,.lj-leve-foto{position:static;display:block;height:auto;aspect-ratio:4/3;object-position:82% center}
+.lj-destaque>div,.lj-leve>div{width:auto;padding:20px}
+.lj-duas{grid-template-columns:minmax(0,1fr);gap:8px}
+.lj-duas>div{grid-row:2}
+.lj-pedido{grid-column:1;display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 12px;align-items:start}
+.lj-pedido>div:not(.lj-garantia){margin-top:0}
+.lj-pedido .lj-garantia{grid-column:1/-1;margin-top:12px}
+}
+@media (max-width:520px){
+.lj-grade{gap:10px}
+.lj-card a{padding:8px}
+.lj-card-nome{font-size:15px}
+.lj-card-preco{font-size:28px}
+.lj-card-info,.lj-card .lj-economia{font-size:13px}
+.lj-card .btn{min-height:44px;padding:8px;font-size:14px}
+.lj-beneficios li{padding:10px;gap:8px}
+.lj-tabela table{font-size:14px}
+.lj-tabela th,.lj-tabela td{padding:10px 8px}
+}

@@ -119,7 +119,7 @@ const instalar = (kit, token) => `<p><a class="btn btn-linha" href="/skills/pedi
 <li>Envie ao Claude os arquivos .zip de dentro, um por um, sem extrair esses. Não envie o pacote inteiro.</li>
 <li>A execução de código precisa estar ativada na sua conta. Onde ficam os menus está no <a href="${GUIA}" rel="noopener">guia oficial do Claude</a> (em inglês).</li></ol>
 <p class="sk-menor">Se preferir não instalar, abra o PDF, copie o texto da skill e cole na conversa.</p>`;
-const ajuda = `<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="/skills/condicoes">Condições</a></p>`;
+const ajuda = `<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="https://skills.dcsolutions.app/condicoes">Condições</a></p>`;
 // pedido que não libera mais o arquivo não promete download nem e-mail
 const SEM_DOWNLOAD = ['vencido', 'estornado', 'contestado'];
 // sem o recibo por e-mail, este endereço é o único caminho de volta ao pedido: vai em destaque
@@ -132,7 +132,7 @@ async function conteudo(env, url, token, pedido, r) {
   const k = KITS[pedido.kit];
   const cab = `<h1>Seu pedido</h1><p>${esc(k.nome)} · ${reais(pedido.centavos)}</p>`;
   const estado = (titulo, texto) => `${cab}<div id="estado" data-e="${r.estado}"><h2>${titulo}</h2>${texto}</div>${SEM_DOWNLOAD.includes(r.estado) ? ajuda : linkDoPedido(env, `${url.origin}/skills/pedido/${token}`)}`;
-  const novo = `<p><a class="btn btn-anil" href="/skills/${pedido.kit}">Voltar ao kit</a></p>`;
+  const novo = `<p><a class="btn btn-anil" href="https://skills.dcsolutions.app/${pedido.kit}">Voltar ao kit</a></p>`;
   if (r.estado === 'pago') return estado('Pagamento confirmado', `<p><a class="btn btn-anil" href="/skills/pedido/${token}/pdf" download>Baixar o PDF</a></p>${ZIPS[pedido.kit] ? instalar(pedido.kit, token) : ''}`);
   if (r.estado === 'vencido') return estado('Este Pix venceu', `<p>O pagamento não foi identificado no prazo. Se quiser o kit, faça um novo pedido.</p>${novo}`);
   if (r.estado === 'estornado') return estado('Pagamento estornado', `<p>O valor deste pedido foi devolvido, ou a devolução está em andamento. O download foi desativado.</p>`);
@@ -152,7 +152,7 @@ async function pagina(env, url, status, html) {
   const casca = await env.ASSETS.fetch(new Request(new URL('/skills/_pedido', url)));
   return new Response((await casca.text()).replace('[[CONTEUDO]]', () => html), { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
-const naoEncontrado = (env, url) => pagina(env, url, 404, `<h1>Pedido não encontrado</h1><p>Confira se o link está completo. Se você pagou e não consegue abrir o pedido, fale com ${CONTATO}.</p><p><a class="btn btn-anil" href="/skills">Ver os kits</a></p>`);
+const naoEncontrado = (env, url) => pagina(env, url, 404, `<h1>Pedido não encontrado</h1><p>Confira se o link está completo. Se você pagou e não consegue abrir o pedido, fale com ${CONTATO}.</p><p><a class="btn btn-anil" href="https://skills.dcsolutions.app/">Ver os kits</a></p>`);
 const semConsulta = (env, url) => pagina(env, url, 503, `<h1>Seu pedido</h1><p>Não foi possível consultar o pagamento agora. Atualize a página em instantes. Se continuar, fale com ${CONTATO}.</p>`);
 
 async function pedidoRota(env, url, token, acao) {

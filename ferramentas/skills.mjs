@@ -7,7 +7,9 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const SITE = 'https://dcsolutions.app';
-export const PDF_DIR_PADRAO = '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine/saida';
+// a loja tem endereço próprio (#2299). O aviso do Asaas e os links de pedido antigos continuam no domínio principal.
+export const LOJA = 'https://skills.dcsolutions.app';
+export const PDF_DIR_PADRAO = '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine-proxima/saida';
 
 // imagens e vídeo ficam 30 dias em cache: o endereço muda quando o arquivo muda
 const ASSETS_SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src/assets/v4/skills');
@@ -78,12 +80,34 @@ export function gravarDados(raiz, kits, compraLigada, emailLigado) {
 }
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// o exemplo do catálogo só usa <b>
-const comNegrito = (s) => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
-// título: o número não se separa da palavra seguinte ("4 kits")
+// título: o número não se separa da palavra seguinte ("5 kits")
 const titulo = (s) => esc(s).replace(/(\d+) /g, '$1&nbsp;');
 export const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+const preco = (c) => reais(c).replace(' ', '&nbsp;');
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+
+const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const conteudoJson = (nome) => JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/skills', nome), 'utf8'));
+// galeria: a lista manda; arquivo que falta derruba o build (midia() lê o arquivo)
+const galeria = (k) => {
+  const l = conteudoJson('galeria.json')[k.slug];
+  if (!l?.length) throw new Error('kit sem imagens: ' + k.slug);
+  return l.map((f) => ({ alt: f.alt, arquivo: `fotos/${k.slug}/${f.arquivo}`, mini: `fotos/${k.slug}/${f.arquivo.replace('.webp', '.mini.webp')}` }));
+};
+const capa = (k) => galeria(k)[0];
+const cardImg = (k, resto = '') => `<img src="${midia(`fotos/${k.slug}/capa.card.webp`)}" width="600" height="600" alt=""${resto}>`;
+const banner = (n, classe, resto = '') => `<img class="${classe}" src="${midia(`banner/banner-${n}.webp`)}" srcset="${midia(`banner/banner-${n}.800.webp`)} 800w, ${midia(`banner/banner-${n}.webp`)} 1536w" sizes="(max-width: 760px) 140vw, 1200px" width="1536" height="768" alt=""${resto}>`;
+// faixa do pacote, usada no início e em cada kit
+const faixaPacote = (e) => `<section class="lj-leve">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}<div><h2>Leve os ${e.n}</h2><p>${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o pacote</a></div></section>`;
+const endereco = (k) => `${LOJA}/${k.slug}`;
+
+// conta do pacote, sempre do catálogo
+export function economia(kits) {
+  const combo = kits.find((k) => k.id === 'combo');
+  const soltos = kits.filter((k) => k !== combo);
+  const soma = soltos.reduce((s, k) => s + k.centavos, 0);
+  return { combo, soltos, n: soltos.length, soma, valor: soma - combo.centavos, pct: Math.floor(((soma - combo.centavos) / soma) * 100), porKit: Math.round(combo.centavos / soltos.length) };
+}
 
 function cabeca({ titulo, descricao, url, imagem, noindex, jsonld = [] }) {
   return `<!doctype html>
@@ -95,7 +119,7 @@ function cabeca({ titulo, descricao, url, imagem, noindex, jsonld = [] }) {
 <meta name="description" content="${esc(descricao)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="DC Solutions">
+<meta property="og:site_name" content="Kits de skills · DC Solutions">
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:url" content="${url}">
@@ -121,153 +145,211 @@ ${script}
 
 const migalhas = (itens) => `<nav class="migalhas" aria-label="Você está em"><ol>${itens.map(([nome, href]) => (href ? `<li><a href="${href}">${esc(nome)}</a></li>` : `<li aria-current="page">${esc(nome)}</li>`)).join('')}</ol></nav>`;
 
-// o que o kit de vídeo entrega e o que fica de fora
-const SOBRE_VIDEO = `<h2>Sobre o kit de vídeo</h2>
-<p>O kit entrega roteiro, descrições de imagem, legenda e texto do post. A skill de animação em código grava um vídeo com personagens, cenários, legenda, música e efeitos, direto no navegador do computador. Os personagens fazem uma vozinha de desenho, sem palavras: a fala aparece na legenda. Para os outros estilos, você usa um gerador de imagem ou vídeo à parte, que não está incluído.</p>`;
-
-// demonstração no lugar da capa; não toca sozinha
-const demo = () => `<figure class="sk-demo"><video controls playsinline preload="metadata" width="720" height="1280" poster="${midia('animacao-demo-poster.webp')}" aria-label="Demonstração: desenho animado curto de uma marmitaria, com legenda."><source src="${midia('animacao-demo.mp4')}" type="video/mp4"></video>
-<figcaption class="sk-menor">Demonstração feita com o modelo do kit e renderizada quadro a quadro. Na gravação pelo navegador, o resultado varia conforme o computador: num teste nosso, com a máquina carregada, o vídeo saiu em 720x1280 e com cerca de 10 quadros por segundo.</figcaption></figure>`;
-
-const PRECISA = `<h2>O que você precisa</h2>
-<p>Uma conta no Claude, que tem plano gratuito com limite de uso. A conta não está incluída.</p>
-<p>Para salvar como skill permanente, ligue a criação de arquivos e a execução de código nas configurações do Claude. Se preferir, basta colar o texto na conversa.</p>
-<h2>Para quem não serve</h2>
-<p>Para quem procura um programa instalável, um curso em vídeo ou resultado garantido. A IA pode errar: confira nomes, valores e prazos antes de usar.</p>`;
-
-const duvidas = `<h2>Dúvidas comuns</h2>
-<h3>O que é uma skill?</h3>
-<p>Um texto de instruções que ensina a IA a fazer uma tarefa sempre do mesmo jeito.</p>
-<h3>Funciona em outras IAs?</h3>
-<p>O texto pode ser colado em outras IAs de conversa, mas foi escrito para o Claude.</p>
-<h3>Posso usar no meu negócio?</h3>
-<p>Sim. Só não pode revender nem distribuir o arquivo.</p>
-<p class="sk-nota">Produto independente, sem vínculo com a Anthropic.</p>`;
-
 const INDISPONIVEL = 'A compra pelo site ainda não está aberta.';
 
 const offer = (k, ligada) => ({
-  '@type': 'Offer', price: (k.centavos / 100).toFixed(2), priceCurrency: 'BRL', url: `${SITE}/skills/${k.slug}`,
+  '@type': 'Offer', price: (k.centavos / 100).toFixed(2), priceCurrency: 'BRL', url: endereco(k),
   availability: 'https://schema.org/' + (ligada ? 'InStock' : 'OutOfStock'),
   seller: { '@id': `${SITE}/#organization` },
 });
 
+// ícones de traço, sem style inline
+const ic = (d) => `<svg class="lj-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const I = {
+  pix: ic('M12 3l9 9-9 9-9-9zM8 12h8'),
+  baixar: ic('M12 4v11m-5-5 5 5 5-5M5 20h14'),
+  escudo: ic('M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM8.5 12l2.5 2.5 4.5-5'),
+  uma: ic('M20 6 9 17l-5-5'),
+};
+
+// só o que é verdade na compra: nada de avaliação, contagem ou estoque
+const beneficios = () => `<ul class="lj-beneficios">${[
+  [I.pix, 'Pague por Pix', 'O código aparece na hora'],
+  [I.baixar, 'Baixe na própria página', 'Assim que o Pix é confirmado'],
+  [I.escudo, 'Compra garantida por 7 dias', 'Desistiu, o valor volta'],
+  [I.uma, 'Pagamento único', 'Sem mensalidade'],
+].map(([i, a, b]) => `<li>${i}<span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ul>`;
+
+const garantia = () => `<div class="lj-garantia">${I.escudo}<div><b>Compra garantida: 7 dias</b><p>Desistiu em até 7 dias corridos? Devolvemos o valor, sem precisar explicar o motivo. <a href="${LOJA}/condicoes">Como pedir</a></p></div></div>`;
+
+const PERGUNTAS = [
+  ['O que é uma skill?', 'Um texto de instruções que ensina a IA a fazer uma tarefa sempre do mesmo jeito.'],
+  ['Como recebo o que comprei?', 'Depois que o Pix é confirmado, os botões de download aparecem na página do seu pedido. Guarde o link dela para baixar de novo.'],
+  ['Preciso de quê para usar?', 'De uma conta no Claude, que tem plano gratuito com limite de uso. A conta não está incluída. Para salvar como skill permanente, ligue a criação de arquivos e a execução de código nas configurações do Claude; se preferir, basta colar o texto na conversa.'],
+  ['Funciona em outras IAs?', 'O texto pode ser colado em outras IAs de conversa, mas foi escrito para o Claude.'],
+  ['Posso usar no meu negócio?', 'Sim. Só não pode revender nem distribuir o arquivo.'],
+  ['Para quem não serve?', 'Para quem procura um programa instalável, um curso em vídeo ou resultado garantido. A IA pode errar: confira nomes, valores e prazos antes de usar.'],
+];
+const duvidas = () => `<section class="lj-sec" id="duvidas"><h2>Dúvidas comuns</h2><div class="lj-duvidas">${PERGUNTAS.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('')}</div><p class="sk-nota">Produto independente, sem vínculo com a Anthropic.</p></section>`;
+
+const passos = (ligada) => `<section class="lj-sec" id="como-funciona"><h2>Como funciona</h2>${ligada
+  ? '<ol class="lj-passos"><li><b>Escolha o kit</b><span>Informe nome, e-mail e CPF ou CNPJ.</span></li><li><b>Pague por Pix</b><span>QR Code e copia e cola na página do pedido.</span></li><li><b>Baixe</b><span>O download aparece na mesma página quando o pagamento é confirmado.</span></li></ol>'
+  : `<p>${INDISPONIVEL} Você já pode ver o que vem em cada kit e os preços.</p>`}</section>`;
+
+const cartao = (k, ligada, extra = '') => `<li class="lj-card"><a href="/${k.slug}">
+${cardImg(k, ' loading="lazy" decoding="async"')}
+<span class="lj-card-nome">${titulo(k.nome)}</span>
+<span class="lj-card-preco">${preco(k.centavos)}</span>
+<span class="lj-card-info">${k.skills.length} skills · PDF e ZIP</span>${extra}
+<span class="btn btn-anil">${ligada ? 'Ver e comprar' : 'Ver o que vem'}</span></a></li>`;
+
+// quadro "um por um x pacote": o total é a soma dos preços de hoje, não um preço antigo
+const quadroPacote = (kits) => {
+  const e = economia(kits);
+  return `<section class="lj-sec" id="pacote"><h2>Um kit ou o pacote?</h2>
+<div class="lj-tabela"><table><thead><tr><th scope="col"><span class="lj-so-leitor">Comparação</span></th><th scope="col">Kit avulso</th><th scope="col">Pacote com os ${e.n}</th></tr></thead><tbody>
+<tr><th scope="row">Preço</th><td>${preco(e.soltos[0].centavos)}</td><td><b>${preco(e.combo.centavos)}</b></td></tr>
+<tr><th scope="row">Skills</th><td>${e.soltos[0].skills.length}</td><td><b>${e.combo.skills.length}</b></td></tr>
+<tr><th scope="row">Preço por kit</th><td>${preco(e.soltos[0].centavos)}</td><td><b>${preco(e.porKit)}</b></td></tr>
+<tr><th scope="row">Os ${e.n} kits</th><td>${preco(e.soma)}, comprando um por um</td><td><b>${preco(e.combo.centavos)}: ${preco(e.valor)} a menos (${e.pct}%)</b></td></tr>
+</tbody></table></div>
+<p><a class="btn btn-anil" href="/${e.combo.slug}">Ver o pacote</a></p></section>`;
+};
+
 function indice(kits, ligada) {
-  const combo = kits.find((k) => k.slug === 'pacote');
-  const soltos = kits.filter((k) => k !== combo).reduce((s, k) => s + k.centavos, 0);
+  const e = economia(kits);
   const t = totais(kits);
-  // com número ímpar de kits avulsos o pacote fecha a grade; largo sozinho deixaria um card órfão
-  const largo = (k) => k === combo && t.kits % 2 === 0;
-  const cartao = (k) => `<li class="sk-card${largo(k) ? ' sk-largo' : ''}"><a href="/skills/${k.slug}">
-<img src="${midia(k.slug + '-capa.webp')}" width="800" height="800" alt="" loading="${k.slug === 'vendedor' ? 'eager' : 'lazy'}" decoding="async">
-<div><h2>${titulo(k.nome)}</h2><p>${esc(k.resumo)}</p><p class="sk-preco">${reais(k.centavos)}</p>${k === combo ? `<p class="sk-menor">Separados, os ${kits.length - 1} kits somam ${reais(soltos)}.</p>` : ''}<span class="sk-ver">Ver o que vem</span></div></a></li>`;
   const descricao = 'Kits em PDF com skills em português para o Claude: vender online, atender clientes, procurar emprego, dar aula e fazer vídeo curto. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
-  const passos = ligada
-    ? `<ol class="sk-passos"><li>Escolha o kit e informe nome, e-mail e CPF ou CNPJ.</li><li>Pague por Pix. O código aparece na página do pedido.</li><li>Pagamento confirmado, baixe o PDF na mesma página. Guarde o link dela.</li></ol>`
-    : `<p>${INDISPONIVEL} Você já pode ver o que vem em cada kit e os preços.</p>`;
   return pagina(cabeca({
-    titulo: 'Kits de skills para o Claude, em português · DC Solutions', descricao, url: `${SITE}/skills`,
-    jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/skills/${k.slug}`, name: k.nome })) }],
+    titulo: 'Kits de skills para o Claude, em português · DC Solutions', descricao, url: `${LOJA}/`,
+    imagem: `${LOJA}/assets/v4/skills/${capa(e.combo).arquivo}`,
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: endereco(k), name: k.nome })) }],
   }), `<main id="content" class="sk">
 <div class="wrap">
-<h1>Kits de skills para o Claude</h1>
-<p class="sk-sub">Instruções prontas que ensinam o Claude a fazer tarefas do dia a dia sempre do mesmo jeito. Cada kit é um PDF em português com as skills e um guia de uso. São ${t.kits} kits e ${t.skills} skills ao todo.</p>
-<ul class="sk-grade">${kits.map(cartao).join('')}</ul>
-<div class="sk-texto">
-<h2>Como funciona</h2>
-${passos}
-${PRECISA}
-${duvidas}
-</div>
+<section class="lj-destaque">
+${banner('a', 'lj-destaque-foto', ' fetchpriority="high"')}
+<div><h1>Instruções prontas para o Claude trabalhar do seu jeito</h1>
+<p class="sk-sub">${t.kits} kits e ${t.skills} skills em português, em PDF e ZIP. A partir de ${preco(Math.min(...kits.map((k) => k.centavos)))}, pagando uma vez só.</p>
+<p class="lj-botoes"><a class="btn btn-anil" href="#kits">Ver os kits</a><a class="btn btn-linha" href="/${e.combo.slug}">Os ${e.n} por ${preco(e.combo.centavos)}</a></p></div>
+</section>
+${beneficios()}
+<section class="lj-sec" id="kits"><h2>Escolha o seu kit</h2>
+<ul class="lj-grade">${e.soltos.map((k) => cartao(k, ligada)).join('')}${cartao(e.combo, ligada, `<span class="lj-economia">${preco(e.valor)} a menos que um por um</span>`)}</ul></section>
+${faixaPacote(e)}
+${quadroPacote(kits)}
+${passos(ligada)}
+${garantia()}
+${duvidas()}
 </div>
 </main>`);
 }
+
+function fotos(k) {
+  const l = galeria(k);
+  return `<div class="lj-galeria" data-galeria>
+${l.length > 1 ? `<ul class="lj-miniaturas">${l.map((f, i) => `<li><button type="button" data-i="${i}" aria-label="Ver imagem ${i + 1} de ${l.length}"${i ? '' : ' aria-current="true"'}><img src="${midia(f.mini)}" width="64" height="64" alt="" loading="lazy" decoding="async"></button></li>`).join('')}</ul>` : ''}
+<div class="lj-palco"><ul class="lj-slides" tabindex="0" aria-label="Imagens do ${esc(k.nome)}">${l.map((f, i) => `<li><img src="${midia(f.arquivo)}" width="1200" height="1200" alt="${esc(f.alt)}"${i ? ' loading="lazy"' : ''} decoding="async"></li>`).join('')}</ul>
+${l.length > 1 ? `<span class="lj-contador" aria-hidden="true">1/${l.length}</span>` : ''}</div>
+</div>`;
+}
+
+// exemplo inteiro (conteúdo nosso, já em HTML, sem style nem script)
+function exemploInteiro(k, kits) {
+  const combo = k.id === 'combo';
+  const id = combo ? 'vendedor' : k.id;
+  const x = conteudoJson('exemplos.json')[id];
+  if (!x) throw new Error('kit sem exemplo: ' + id);
+  if (/<script|style=| on[a-z]+=/i.test(x.para_html)) throw new Error('exemplo com código: ' + id);
+  const de = kits.find((y) => y.id === id);
+  return `<section class="lj-sec lj-estreita" id="exemplo"><h2>Um exemplo inteiro</h2>
+<p class="sk-menor">Pessoas e empresas fictícias. Resposta completa, sem cortes, feita com uma skill ${combo ? `do ${esc(de.nome)}` : 'deste kit'}. O texto muda um pouco a cada pedido.</p>
+<div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p>${x.de.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="sk-resposta"><p class="sk-rotulo">O Claude devolve</p>${x.para_html}</div></div></section>`;
+}
+
+const demo = () => `<section class="lj-sec lj-estreita" id="demonstracao"><h2>Veja um vídeo feito com o kit</h2>
+<figure class="sk-demo"><video controls playsinline preload="metadata" width="720" height="1280" poster="${midia('animacao-demo-poster.webp')}" aria-label="Demonstração: desenho animado curto de uma marmitaria, com legenda."><source src="${midia('animacao-demo.mp4')}" type="video/mp4"></video></figure>
+<p class="sk-menor">Demonstração feita com o modelo do kit. No Chrome do computador, o vídeo é montado quadro a quadro em 1080x1920; em computador lento, demora mais. Em navegador sem esse recurso, a gravação sai em tempo real e pode ficar menor e menos fluida.</p>
+<p>O kit entrega roteiro, descrições de imagem, legenda e texto do post. A skill de animação em código grava um vídeo com personagens, cenários, legenda, música e efeitos, direto no navegador do computador. Os personagens fazem uma vozinha de desenho, sem palavras: a fala aparece na legenda. Para os outros estilos, você usa um gerador de imagem ou vídeo à parte, que não está incluído.</p></section>`;
 
 function paginaKit(k, kits, ligada) {
-  const combo = k.slug === 'pacote';
-  const grupos = combo
-    ? kits.filter((x) => x !== k).map((x) => ({ titulo: x.nome, skills: x.skills }))
-    : [{ titulo: null, skills: k.skills }];
-  const lista = (g) => `${g.titulo ? `<h3>${esc(g.titulo)}</h3>` : ''}<ul class="sk-skills">${g.skills.map((s) => `<li><b>${esc(s.titulo)}</b><span>Exemplo de pedido: “${esc(s.exemplo)}”</span></li>`).join('')}</ul>`;
-  const compra = ligada
-    ? `<a class="btn btn-anil" href="/skills/comprar/${k.slug}">Comprar por ${reais(k.centavos)}</a><p class="sk-menor">Pagamento por Pix. O PDF é baixado na página do pedido. <a href="/skills/condicoes">Reembolso em até 7 dias</a>.</p>`
-    : `<p class="sk-aviso">${INDISPONIVEL}</p><p class="sk-menor">Dúvidas: <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a> · <a href="/skills/condicoes">Condições, reembolso e privacidade</a></p>`;
-  const imagens = combo ? ['exemplo', 'exemplo2'] : ['exemplo'];
-  const modelo = combo ? kits.find((x) => x.id === 'vendedor') : k; // o pacote não tem exemplo próprio
-  const exemplo = modelo.exemplo ? `<h2>${combo ? `Um exemplo do ${esc(modelo.nome)}` : 'Um exemplo'}</h2>
-<div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p><p>${esc(modelo.exemplo.de)}</p></div><div><p class="sk-rotulo">O Claude devolve</p>${modelo.exemplo.para.map((l) => `<p>${comNegrito(l)}</p>`).join('')}</div></div>` : '';
-  const figuras = combo ? `<h2>Dois exemplos</h2><div class="sk-figuras">${imagens.map((n, i) => `<img src="${midia(`${k.slug}-${n}.webp`)}" width="800" height="800" alt="Exemplo ${i + 1} do pacote: o pedido escrito e o texto que o Claude devolve." loading="lazy" decoding="async">`).join('')}</div>` : '';
+  const e = economia(kits);
+  const combo = k === e.combo || k.id === 'combo';
+  const paginas = conteudoJson('fichas.json')[k.id].paginas;
+  const grupos = combo ? e.soltos.map((x) => ({ titulo: x.nome, skills: x.skills })) : [{ titulo: null, skills: k.skills }];
   const n = grupos.reduce((s, g) => s + g.skills.length, 0);
+  const lista = (g) => `${g.titulo ? `<h3>${esc(g.titulo)}</h3>` : ''}<ul class="sk-skills">${g.skills.map((s) => `<li><b>${esc(s.titulo)}</b><span>Exemplo de pedido: “${esc(s.exemplo)}”</span></li>`).join('')}</ul>`;
+  const botao = ligada
+    ? `<a class="btn btn-anil lj-comprar" id="comprar" href="/comprar/${k.slug}">Comprar agora</a><p class="sk-menor lj-pix">Pix · download na página do pedido</p>`
+    : `<p class="sk-aviso">${INDISPONIVEL}</p>`;
+  const oferta = combo
+    ? `<p class="lj-economia">Um por um, os ${e.n} kits somam ${preco(e.soma)}. No pacote você paga ${preco(e.valor)} a menos (${e.pct}%), ${preco(e.porKit)} por kit.</p>`
+    : `<p class="lj-mais"><a href="/${e.combo.slug}">Por mais ${preco(e.combo.centavos - k.centavos)}, leve os ${e.n} kits</a></p>`;
+  const linhas = [
+    ['Formato', 'PDF, mais ZIP com as skills'],
+    ['Páginas do PDF', String(paginas)],
+    ['Idioma', 'Português'],
+    ['Skills', String(n)],
+    ['Para que serve', esc(k.resumo)],
+    ['Precisa de quê', 'Conta no Claude (há plano gratuito com limite de uso; não incluída)'],
+    ['Entrega', 'Download na página do pedido, depois do Pix confirmado'],
+  ];
+  const outros = e.soltos.filter((x) => x !== k);
   return pagina(cabeca({
-    titulo: `${k.nome}: ${n} skills em PDF para o Claude · DC Solutions`, descricao: k.resumo, url: `${SITE}/skills/${k.slug}`,
-    imagem: `${SITE}/assets/v4/skills/${k.slug}-capa.webp`,
+    titulo: `${k.nome}: ${n} skills em PDF para o Claude · DC Solutions`, descricao: k.resumo, url: endereco(k),
+    imagem: `${LOJA}/assets/v4/skills/${capa(k).arquivo}`,
     jsonld: [
-      { '@context': 'https://schema.org', '@type': 'Product', name: k.nome, description: k.resumo, image: [`${SITE}/assets/v4/skills/${k.slug}-capa.webp`], sku: 'dcskills-' + k.slug, category: 'Arquivo digital (PDF)', brand: { '@type': 'Brand', name: 'DC Solutions' }, offers: offer(k, ligada) },
-      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'DC Solutions', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Kits de skills', item: SITE + '/skills' }, { '@type': 'ListItem', position: 3, name: k.nome, item: `${SITE}/skills/${k.slug}` }] },
+      { '@context': 'https://schema.org', '@type': 'Product', name: k.nome, description: k.resumo, image: galeria(k).map((f) => `${LOJA}/assets/v4/skills/${f.arquivo}`), sku: 'dcskills-' + k.slug, category: 'Arquivo digital (PDF)', brand: { '@type': 'Brand', name: 'DC Solutions' }, offers: offer(k, ligada) },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Kits de skills', item: LOJA + '/' }, { '@type': 'ListItem', position: 2, name: k.nome, item: endereco(k) }] },
     ],
-  }), `<main id="content" class="sk">
+  }), `<main id="content" class="sk lj-pag-produto">
 <div class="wrap">
-${migalhas([['DC Solutions', '/'], ['Kits de skills', '/skills'], [k.nome]])}
-<div class="sk-produto">
-${k.slug === 'animacao' ? demo() : `<img class="sk-capa" src="${midia(k.slug + '-capa.webp')}" width="800" height="800" alt="Capa do ${esc(k.nome)}." decoding="async">`}
-<div>
-<h1>${titulo(k.nome)}</h1>
-<p class="sk-sub">${esc(k.resumo)}</p>
-<p class="sk-menor">Arquivo digital em PDF, em português, com ${n} skills e um guia de uso.</p>
-<p class="sk-preco">${reais(k.centavos)}</p>
-${compra}
+${migalhas([['Kits de skills', '/'], [k.nome]])}
+<div class="lj-produto">
+${fotos(k)}
+<div class="lj-cabeca"><h1>${titulo(k.nome)}</h1><p class="lj-preco">${preco(k.centavos)}<small>pagamento único</small></p>${oferta}</div>
+<aside class="lj-caixa" aria-label="Comprar">
+${botao}
+${garantia()}
+<ul class="lj-lista"><li>${I.baixar}PDF e ZIP liberados após a confirmação</li><li>${I.pix}Cobrança pelo Asaas, em nome de DC SOLUTIONS LTDA</li></ul></aside>
+<div class="lj-resumo"><p class="sk-sub">${esc(k.resumo)}</p><ul class="lj-lista"><li>${I.uma}${n} skills prontas, em português</li><li>${I.uma}PDF de ${paginas} páginas com guia de uso</li><li>${I.uma}ZIP com as mesmas skills</li></ul>${k.id === 'animacao' ? '<p class="sk-menor">Gerador de imagem ou vídeo não incluído.</p>' : ''}</div>
 </div>
+<section class="lj-sec lj-estreita" id="recebe"><h2>O que você recebe</h2>${grupos.map(lista).join('')}</section>
+${k.id === 'animacao' ? demo() : ''}
+${exemploInteiro(k, kits)}
+<section class="lj-sec lj-estreita" id="caracteristicas"><h2>Características</h2><div class="lj-tabela lj-ficha"><table><tbody>${linhas.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div></section>
+<div class="lj-estreita">${garantia()}${duvidas()}</div>
+<section class="lj-sec" id="outros"><h2>${combo ? 'Prefere um kit só?' : 'Veja também os outros kits'}</h2><ul class="lj-grade">${outros.map((x) => cartao(x, ligada)).join('')}</ul></section>
+${combo ? '' : faixaPacote(e)}
 </div>
-<div class="sk-texto">
-${exemplo}
-<h2>O que vem</h2>
-${grupos.map(lista).join('')}
-${figuras}
-${combo || k.slug === 'animacao' ? SOBRE_VIDEO : ''}
-${PRECISA}
-${duvidas}
-</div>
-</div>
-</main>`);
+${ligada ? `<div class="lj-barra" hidden><span><small>${esc(k.nome)}</small><b>${preco(k.centavos)}</b></span><a class="btn btn-anil" href="/comprar/${k.slug}">Comprar</a></div>` : ''}
+</main>`, SCRIPT_PRODUTO);
 }
 
+// galeria (miniaturas, contador, zoom) e barra de compra do celular
+const SCRIPT_PRODUTO = `<script>(function(){var g=document.querySelector('[data-galeria]');if(g){var s=g.querySelector('.lj-slides'),c=g.querySelector('.lj-contador'),bs=[].slice.call(g.querySelectorAll('.lj-miniaturas button'));function marca(){var i=Math.round(s.scrollLeft/s.clientWidth);bs.forEach(function(b,j){if(j===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});if(c)c.textContent=(i+1)+'/'+s.children.length}s.addEventListener('scroll',function(){requestAnimationFrame(marca)},{passive:true});bs.forEach(function(b){function ir(){s.scrollTo({left:s.clientWidth*Number(b.getAttribute('data-i'))})}b.addEventListener('click',ir);b.addEventListener('mouseenter',ir)});if(matchMedia('(hover:hover) and (pointer:fine)').matches){[].forEach.call(s.querySelectorAll('img'),function(im){var li=im.parentNode;li.classList.add('lj-zoom');li.addEventListener('mousemove',function(e){var r=li.getBoundingClientRect();im.style.transformOrigin=((e.clientX-r.left)/r.width*100)+'% '+((e.clientY-r.top)/r.height*100)+'%';im.style.transform='scale(2.2)'});li.addEventListener('mouseleave',function(){im.style.transform=''})})}}var a=document.getElementById('comprar'),f=document.querySelector('.lj-barra');if(a&&f&&window.IntersectionObserver){new IntersectionObserver(function(e){var fora=!e[0].isIntersecting&&e[0].boundingClientRect.top<0;f.hidden=!fora;document.body.classList.toggle('lj-com-barra',fora)}).observe(a)}})();</script>`;
+
 function condicoes(kits, ligada, email) {
-  return pagina(cabeca({
-    titulo: 'Condições da compra, reembolso e privacidade · Kits de skills · DC Solutions',
-    descricao: 'Como funciona a compra dos kits de skills da DC Solutions: entrega do PDF, reembolso em até 7 dias, uso do nome, e-mail e CPF ou CNPJ, e contato.',
-    url: `${SITE}/skills/condicoes`,
-  }), `<main id="content" class="doc">
+  return pagina(cabeca({ titulo: 'Compra garantida, reembolso e privacidade · Kits de skills · DC Solutions', descricao: 'Condições da compra dos kits de skills: entrega, reembolso em até 7 dias, licença de uso e privacidade.', url: `${LOJA}/condicoes` }), `<main id="content" class="doc sk-compra">
 <div class="wrap">
-${migalhas([['DC Solutions', '/'], ['Kits de skills', '/skills'], ['Condições']])}
+${migalhas([['Kits de skills', '/'], ['Condições']])}
 <h1>Condições da compra</h1>
-<p class="data">Kits de skills vendidos em dcsolutions.app · atualizado em 28 de dezembro de 2026</p>
-${ligada ? '' : `<p><strong>${INDISPONIVEL}</strong> As condições abaixo valem a partir da abertura.</p>`}
-<h2>Quem vende</h2>
-<p>DC SOLUTIONS LTDA, CNPJ 63.680.570/0001-90. Contato: <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.</p>
+<p>Quem vende: DC SOLUTIONS LTDA, CNPJ 63.680.570/0001-90. Contato: <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.</p>
 <h2>O que você compra</h2>
-<p>Um arquivo PDF em português com textos de instruções (skills) para usar no Claude, e um guia de uso. São ${totais(kits).kits} kits, com ${totais(kits).skills} skills ao todo, e um pacote com todos. Não é programa nem curso, e a conta no Claude não está incluída. Gerador de imagem ou vídeo também não está incluído. Os preços são os de cada <a href="/skills">página de kit</a>, em reais, pagos uma vez.</p>
+<p>Um arquivo digital em PDF com instruções (“skills”) para usar no Claude e um pacote .zip com as mesmas skills. Não há envio físico, curso nem assinatura.</p>
 <h2>Pagamento e entrega</h2>
-<p>O pagamento é por Pix, processado pelo Asaas. O PDF é liberado na página do pedido quando o pagamento é confirmado. Guarde o link dessa página: é por ele que você baixa o arquivo, inclusive depois.${email ? ' Depois do pagamento, enviamos por e-mail o recibo e o link do pedido.' : ''} Se perder o link, escreva para nós com o nome e o e-mail usados na compra.</p>
-<h2>Reembolso em até 7 dias</h2>
+<p>${ligada ? 'Pagamento único por Pix.' : INDISPONIVEL + ' Quando abrir, o pagamento é único, por Pix.'} O download é liberado na página do pedido depois que o pagamento é confirmado.${email ? ' Depois do pagamento, enviamos por e-mail o recibo e o link do pedido.' : ''} Se perder o link, escreva para nós com o nome e o e-mail usados na compra.</p>
+<h2 id="garantia">Compra garantida: reembolso em até 7 dias</h2>
 <p>Você pode desistir da compra em até 7 dias corridos e receber o valor de volta, sem precisar explicar o motivo (artigo 49 do Código de Defesa do Consumidor). Escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a> com o link do pedido, ou com o nome e o e-mail usados na compra. Não envie o CPF nem o CNPJ por e-mail. Depois do reembolso, o download daquele pedido é desativado.</p>
 <h2>Uso do arquivo</h2>
 <p>Você pode usar as skills para você e no seu próprio negócio. Não pode revender nem distribuir o arquivo. Produto independente, sem vínculo com a Anthropic.</p>
 <h2 id="privacidade">Privacidade na compra</h2>
 <p>Pedimos nome (ou razão social), e-mail e CPF ou CNPJ. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF ou CNPJ não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF ou CNPJ. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
 <p>As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
-<p>Para pedir acesso, correção ou exclusão dos seus dados, escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>. A <a href="/privacy">política de privacidade do site</a> está em inglês.</p>
+<p>Para pedir acesso, correção ou exclusão dos seus dados, escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>. A <a href="${SITE}/privacy">política de privacidade do site</a> está em inglês.</p>
 </div>
 </main>`);
 }
 
-const SCRIPT_COMPRA = `<script>(function(){var f=document.getElementById('compra'),b=f.querySelector('button'),m=document.getElementById('erro');function erro(t,c){m.textContent=t;m.hidden=false;b.disabled=false;b.textContent=b.getAttribute('data-t');var i=c&&f.elements[c];if(i){i.setAttribute('aria-invalid','true');i.focus()}}f.addEventListener('input',function(ev){ev.target.removeAttribute('aria-invalid');m.hidden=true});f.addEventListener('submit',function(ev){ev.preventDefault();m.hidden=true;b.disabled=true;b.textContent='Gerando o Pix…';fetch('/api/skills/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kit:f.getAttribute('data-kit'),nome:f.nome.value,email:f.email.value,cpf:f.cpf.value})}).then(function(r){return r.json()}).then(function(j){if(j.url)location.assign(j.url);else erro(j.erro||'Não deu certo. Tente de novo em instantes.',j.campo)}).catch(function(){erro('Sem conexão. Confira a internet e tente de novo.')})});window.addEventListener('pageshow',function(e){if(e.persisted){b.disabled=false;b.textContent=b.getAttribute('data-t')}})})();</script>`;
+const SCRIPT_COMPRA = `<script>(function(){var f=document.getElementById('compra'),b=f.querySelector('button'),m=document.getElementById('erro');function erro(t,c){m.textContent=t;m.hidden=false;b.disabled=false;b.textContent=b.getAttribute('data-t');var i=c&&f.elements[c];if(i){i.parentNode.insertBefore(m,i.nextSibling);i.setAttribute('aria-invalid','true');i.focus()}else{f.insertBefore(m,b)}}f.addEventListener('input',function(ev){ev.target.removeAttribute('aria-invalid');m.hidden=true});f.addEventListener('submit',function(ev){ev.preventDefault();m.hidden=true;b.disabled=true;b.textContent='Gerando o Pix…';fetch('/api/skills/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kit:f.getAttribute('data-kit'),nome:f.nome.value,email:f.email.value,cpf:f.cpf.value})}).then(function(r){return r.json()}).then(function(j){if(j.url)location.assign(j.url);else erro(j.erro||'Não deu certo. Tente de novo em instantes.',j.campo)}).catch(function(){erro('Sem conexão. Confira a internet e tente de novo.')})});window.addEventListener('pageshow',function(e){if(e.persisted){b.disabled=false;b.textContent=b.getAttribute('data-t')}})})();</script>`;
 
 function comprar(k) {
-  return pagina(cabeca({ titulo: `Comprar ${k.nome} · DC Solutions`, descricao: `Compra do ${k.nome} por Pix.`, noindex: true }), `<main id="content" class="doc sk-compra">
+  return pagina(cabeca({ titulo: `Comprar ${k.nome} · DC Solutions`, descricao: `Compra do ${k.nome} por Pix.`, noindex: true }), `<main id="content" class="doc sk-compra lj-checkout">
 <div class="wrap">
-${migalhas([['Kits de skills', '/skills'], [k.nome, `/skills/${k.slug}`], ['Compra']])}
-<h1>Comprar ${titulo(k.nome)}</h1>
-<p>Arquivo digital em PDF · <b>${reais(k.centavos)}</b> · pagamento por Pix.</p>
+${migalhas([['Kits de skills', '/'], [k.nome, `/${k.slug}`], ['Compra']])}
+<h1>Finalizar compra</h1>
+<div class="lj-duas">
+<aside class="lj-pedido" aria-label="Resumo do pedido">${cardImg(k)}<div><b>${titulo(k.nome)}</b><span>${k.skills.length} skills · PDF e ZIP</span><strong>${preco(k.centavos)}</strong><span>Pix, pagamento único</span></div>${garantia()}</aside>
+<div>
 <form id="compra" method="post" data-kit="${k.slug}">
 <label for="nome">Nome completo ou razão social</label>
 <input id="nome" name="nome" type="text" autocomplete="name" required minlength="3" maxlength="100">
@@ -277,10 +359,12 @@ ${migalhas([['Kits de skills', '/skills'], [k.nome, `/skills/${k.slug}`], ['Comp
 <input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" required maxlength="18" aria-describedby="cpf-para">
 <p id="cpf-para" class="sk-menor">O Asaas exige o CPF ou CNPJ para emitir o Pix. Ele não fica guardado neste site.</p>
 <p id="erro" class="sk-erro" role="alert" hidden></p>
-<button class="btn btn-anil" type="submit" data-t="Gerar o Pix">Gerar o Pix</button>
+<button class="btn btn-anil" type="submit" data-t="Gerar o Pix de ${reais(k.centavos)}">Gerar o Pix de ${reais(k.centavos)}</button>
 </form>
 <noscript><p class="sk-erro">Para comprar, ative o JavaScript do navegador.</p></noscript>
-<p class="sk-menor">Ao continuar, você concorda com as <a href="/skills/condicoes">condições da compra</a>, com reembolso em até 7 dias, e com o <a href="/skills/condicoes#privacidade">uso dos seus dados</a>.</p>
+<p class="sk-menor">Ao continuar, você concorda com as <a href="/condicoes">condições da compra</a>, com reembolso em até 7 dias, e com o <a href="/condicoes#privacidade">uso dos seus dados</a>.</p>
+</div>
+</div>
 </div>
 </main>`, SCRIPT_COMPRA);
 }
@@ -294,6 +378,14 @@ const cascaPedido = () => pagina(cabeca({ titulo: 'Seu pedido · DC Solutions', 
 </div>
 </main>`, SCRIPT_PEDIDO);
 
+const naoAchada = () => pagina(cabeca({ titulo: 'Página não encontrada · DC Solutions', descricao: 'Página não encontrada.', noindex: true }), `<main id="content" class="doc sk-compra">
+<div class="wrap">
+<h1>Página não encontrada</h1>
+<p>O endereço pode ter mudado.</p>
+<p><a class="btn btn-anil" href="${LOJA}/">Ver os kits</a></p>
+</div>
+</main>`);
+
 // [fonte, saída, rodapé, tipo]. 'pt4' tem analytics como o resto do site; 'priv' (compra e pedido) não tem.
 export function paginasSkills(kits, ligada, email) {
   const P = (html, dst, tipo = 'pt4') => [{ html }, dst, 'partes/rodape-pt.html', tipo];
@@ -303,11 +395,13 @@ export function paginasSkills(kits, ligada, email) {
     P(condicoes(kits, ligada, email), 'skills/condicoes.html'),
     ...(ligada ? kits.map((k) => P(comprar(k), `skills/comprar/${k.slug}.html`, 'priv')) : []),
     P(cascaPedido(), 'skills/_pedido.html', 'priv'),
+    P(naoAchada(), 'skills/_404.html', 'priv'),
   ];
 }
 
-export const urlsSkills = (kits) => ['skills', ...kits.map((k) => `skills/${k.slug}`), 'skills/condicoes'];
+// caminhos dentro da loja ('' é a página inicial)
+export const urlsSkills = (kits) => ['', ...kits.map((k) => k.slug), 'condicoes'];
 
-export const llmsSkills = (kits, ligada) => `\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for Claude, sold by DC Solutions on this website. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with Anthropic.\n\n- [All skill kits](${SITE}/skills)\n` +
-  kits.map((k) => `- [${k.nome}](${SITE}/skills/${k.slug}): ${reais(k.centavos)}. ${k.resumo}\n`).join('') +
-  `- [Purchase terms, refund and privacy](${SITE}/skills/condicoes)\n`;
+export const llmsSkills = (kits, ligada) => `\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for Claude, sold by DC Solutions at skills.dcsolutions.app. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with Anthropic.\n\n- [All skill kits](${LOJA}/)\n` +
+  kits.map((k) => `- [${k.nome}](${endereco(k)}): ${reais(k.centavos)}. ${k.resumo}\n`).join('') +
+  `- [Purchase terms, refund and privacy](${LOJA}/condicoes)\n`;

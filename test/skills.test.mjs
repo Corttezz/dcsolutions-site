@@ -9,11 +9,13 @@ import { montarRecibo } from '../worker/email.js';
 import { mundo, RAIZ } from '../ferramentas/mock-skills.mjs';
 
 const O = 'https://dcsolutions.app';
+const L = 'https://skills.dcsolutions.app';
 const comprador = { nome: 'Maria de Teste', email: 'maria@example.com', cpf: '529.982.247-25' };
 const PROIBIDO = /Jo[aã]o Pereira|\bCEP\b|invoiceUrl|asaas\.com|telefone|\(\d{2}\) ?9?\d{4}-\d{4}/i;
 
 let ip = 0;
 const ir = (m, caminho, opcoes = {}) => worker.fetch(new Request(O + caminho, opcoes), m.env);
+const loja = (m, caminho, opcoes = {}) => worker.fetch(new Request(L + caminho, opcoes), m.env);
 const pedir = (m, corpo, cab = {}) => ir(m, '/api/skills/pedido', { method: 'POST', headers: { Origin: O, 'Content-Type': 'application/json', 'CF-Connecting-IP': '10.0.0.' + ++ip, ...cab }, body: JSON.stringify(corpo) });
 async function novo(m, kit = 'vendedor', extra = {}) {
   const r = await pedir(m, { kit, ...comprador, ...extra });
@@ -193,9 +195,9 @@ const PROMETE_EMAIL = /enviamos por e-mail|vai para o seu e-mail|recibo|Resend|r
 
 test('venda sem e-mail: paga, baixa pelo link (hoje e depois), zero envio e nenhum texto promete e-mail', { skip: BUILD.email && 'build com o e-mail' }, async () => {
   const m = mundo({ EMAIL_SKILLS: '0', RESEND_API_KEY: undefined, ASAAS_WEBHOOK_TOKEN: undefined });
-  const paginas = ['/', '/about', '/privacy', '/terms', '/llms.txt', '/skills', '/skills/condicoes', ...Object.keys(KITS).flatMap((k) => ['/skills/' + k, ...(BUILD.compra ? ['/skills/comprar/' + k] : [])])];
-  for (const p of paginas) {
-    const r = await ir(m, p);
+  const paginas = [...['/', '/about', '/privacy', '/terms', '/llms.txt'].map((p) => [ir, p]), ...['/', '/condicoes', ...Object.keys(KITS).flatMap((k) => ['/' + k, ...(BUILD.compra ? ['/comprar/' + k] : [])])].map((p) => [loja, p])];
+  for (const [abre, p] of paginas) {
+    const r = await abre(m, p);
     assert.equal(r.status, 200, p);
     assert.doesNotMatch(await r.text(), PROMETE_EMAIL, p);
   }
@@ -294,8 +296,8 @@ test('e-mail segue o padrão da casa', () => {
 
 test('páginas públicas: sem endereço, telefone ou link de fatura', async () => {
   const m = mundo();
-  for (const p of ['/', '/skills', '/skills/condicoes', '/privacy', '/terms', ...Object.keys(KITS).map((k) => '/skills/' + k)]) {
-    const r = await ir(m, p);
+  for (const [abre, p] of [...['/', '/privacy', '/terms'].map((p) => [ir, p]), ...['/', '/condicoes', ...Object.keys(KITS).map((k) => '/' + k)].map((p) => [loja, p])]) {
+    const r = await abre(m, p);
     assert.equal(r.status, 200, p);
     assert.doesNotMatch(await r.text(), /Jo[aã]o Pereira|invoiceUrl|asaas\.com\/i\//i, p);
   }
@@ -324,9 +326,10 @@ test('erro de dado diz o campo e o que está errado', async () => {
 
 test('rodapé em português lista os kits e /about cita os kits', async () => {
   const m = mundo();
-  const rodape = (await (await ir(m, '/skills')).text()).split('<footer')[1];
-  for (const k of Object.keys(KITS)) assert.ok(rodape.includes(`href="/skills/${k}"`), k);
-  assert.match(await (await ir(m, '/about')).text(), /href="\/skills"/);
+  const rodape = (await (await loja(m, '/')).text()).split('<footer')[1];
+  for (const k of Object.keys(KITS)) assert.ok(rodape.includes(`href="${L}/${k}"`), k);
+  assert.match(rodape, /Fotos ilustrativas geradas por IA\./);
+  assert.match(await (await ir(m, '/about')).text(), /href="https:\/\/skills\.dcsolutions\.app\/"/);
 });
 
 test('compra com CNPJ e razão social', async () => {
@@ -358,8 +361,8 @@ test('quantidades saem do catálogo: 5 kits, 30 skills, em todas as páginas', a
   const lista = JSON.stringify(cat);
   assert.ok(lista.includes('30 skills'));
   const m = mundo();
-  for (const p of ['/', '/skills', '/skills/condicoes', '/llms.txt']) {
-    const t = await (await ir(m, p)).text();
+  for (const [abre, p] of [[ir, '/'], [loja, '/'], [loja, '/condicoes'], [ir, '/llms.txt']]) {
+    const t = await (await abre(m, p)).text();
     assert.match(t, /30 skills/, p);
     assert.doesNotMatch(t, /\b16 skills|\b4 kits/, p);
   }
@@ -386,16 +389,15 @@ test('pacote instalável: só no pedido pago, o do kit certo, e a venda não pro
     assert.match(z.headers.get('cache-control'), /no-store/);
     assert.match(z.headers.get('content-disposition'), /filename="[A-Za-z0-9-]+-skills\.zip"/);
     assert.ok(Buffer.from(await z.arrayBuffer()).equals(fs.readFileSync(path.join(origem, id + '.zip'))), kit);
-    const venda = await (await ir(m, '/skills/' + kit)).text();
-    assert.doesNotMatch(venda, /para instalar|\.zip/i, kit);
-    const exemplo = venda.indexOf('<div class="sk-exemplo">');
-    assert.ok(exemplo > 0 && exemplo < venda.indexOf('<h2>O que vem</h2>'), 'exemplo antes da lista: ' + kit);
+    const venda = await (await loja(m, '/' + kit)).text();
+    assert.doesNotMatch(venda, /para instalar/i, kit);
+    assert.match(venda, /<div class="sk-exemplo">/, 'exemplo inteiro: ' + kit);
   }
 });
 
 test('vídeo do kit de vídeo: toca só a pedido, CSP libera e o servidor atende Range', async () => {
   const m = mundo();
-  const r = await ir(m, '/skills/animacao');
+  const r = await loja(m, '/animacao');
   const html = await r.text();
   assert.match(r.headers.get('Content-Security-Policy'), /media-src 'self'/);
   const video = /<video [^>]*>/.exec(html)[0];
@@ -414,4 +416,69 @@ test('vídeo do kit de vídeo: toca só a pedido, CSP libera e o servidor atende
     assert.equal((await p.arrayBuffer()).byteLength, fim - ini + 1);
   }
   assert.equal((await ir(m, src, { headers: { Range: `bytes=${n}-` } })).status, 416);
+});
+
+const PAGINAS = ['', 'condicoes', ...Object.keys(KITS), ...(BUILD.compra ? Object.keys(KITS).map((k) => 'comprar/' + k) : [])];
+
+test('loja no endereço próprio: caminhos curtos, endereços antigos redirecionam em 1 salto', async () => {
+  const m = mundo();
+  for (const p of PAGINAS) {
+    const r = await loja(m, '/' + p);
+    assert.equal(r.status, 200, p);
+    assert.match(r.headers.get('Content-Security-Policy'), /default-src/);
+    assert.doesNotMatch(await r.text(), /href="\/skills/, p);
+    for (const antigo of ['/skills' + (p ? '/' + p : ''), '/skills/' + p + (p ? '.html' : '')]) {
+      for (const abre of [ir, loja]) {
+        const x = await abre(m, antigo + '?utm_source=a');
+        assert.equal(x.status, 301, antigo);
+        assert.equal(x.headers.get('Location'), `${L}/${p}?utm_source=a`, antigo);
+      }
+    }
+  }
+  assert.equal((await loja(m, '/vendedor/')).headers.get('Location'), L + '/vendedor');
+  for (const p of ['/nao-existe', '/skills/_pedido', '/_pedido', '/vendedor.pdf', '/blog/', '/llms.txt', '/worker/skills-dados.js', '/constructor']) assert.equal((await loja(m, p)).status, 404, p);
+  assert.equal((await ir(m, '/skills/_404')).status, 404);
+  assert.match(await (await loja(m, '/robots.txt')).text(), /Sitemap: https:\/\/skills\.dcsolutions\.app\/sitemap\.xml/);
+  const mapa = await (await loja(m, '/sitemap.xml')).text();
+  assert.ok(mapa.includes(`<loc>${L}/vendedor</loc>`));
+  assert.ok(!(await (await ir(m, '/sitemap.xml')).text()).includes('/skills'));
+  assert.equal((await loja(m, '/privacy')).headers.get('Location'), O + '/privacy');
+});
+
+test('aviso do Asaas e links de pedido antigos: respondem nos dois endereços, sem redirecionamento', async () => {
+  const m = mundo();
+  const { url, cobranca, uuid } = await novo(m);
+  cobranca.status = 'RECEIVED';
+  assert.equal(new URL(url, O).origin, O);
+  for (const abre of [ir, loja]) {
+    const caminho = new URL(url, O).pathname;
+    assert.equal((await abre(m, caminho)).status, 200);
+    assert.equal((await abre(m, caminho + '/status')).status, 200);
+    assert.equal((await abre(m, caminho + '/pdf')).status, 200);
+    assert.equal((await abre(m, caminho + '/zip')).status, 200);
+    const a = await abre(m, '/api/skills/asaas', { method: 'POST', headers: { 'asaas-access-token': 'token-de-teste' }, body: JSON.stringify({ event: 'PAYMENT_RECEIVED', payment: { externalReference: 'dcskills:' + uuid } }) });
+    assert.equal(a.status, 200);
+  }
+  const r = await loja(m, '/api/skills/pedido', { method: 'POST', headers: { Origin: L, 'Content-Type': 'application/json', 'CF-Connecting-IP': '10.9.9.9' }, body: JSON.stringify({ kit: 'emprego', ...comprador }) });
+  assert.equal(r.status, 200);
+  assert.match((await r.json()).url, /^\/skills\/pedido\//);
+});
+
+test('gatilhos só os verdadeiros, conta do pacote pelo catálogo e galeria completa', async () => {
+  // o preço está escrito na foto pacote/2-uso: se mudar, a foto precisa ser refeita
+  assert.equal(KITS.pacote.centavos, 7990);
+  for (const k of Object.keys(KITS).filter((k) => k !== 'pacote')) assert.equal(KITS[k].centavos, 2990);
+  const galeria = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/skills/galeria.json'), 'utf8'));
+  const m = mundo();
+  for (const p of ['', ...Object.keys(KITS)]) {
+    const html = await (await loja(m, '/' + p)).text();
+    const corpo = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.doesNotMatch(corpo, /estrela|avalia[çc][õo]es de clientes|vendidos|restam|últimas unidades|só hoje|por tempo limitado|<del>|<s>|line-through/i, p);
+    for (const f of p ? galeria[p] : []) assert.ok(corpo.includes(`fotos/${p}/${f.arquivo}?v=`), p + '/' + f.arquivo);
+    for (const [, src] of html.matchAll(/(?:src|content)="(?:https:\/\/skills\.dcsolutions\.app)?(\/assets\/[^"?\s]+)/g)) assert.equal((await loja(m, src)).status, 200, src);
+  }
+  const inicio = await (await loja(m, '/')).text();
+  assert.match(inicio, /R\$&nbsp;149,50, comprando um por um/);
+  assert.match(inicio, /R\$&nbsp;69,60 a menos \(46%\)/);
+  assert.match(inicio, /R\$&nbsp;15,98/);
 });

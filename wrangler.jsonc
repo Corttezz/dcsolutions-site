@@ -13,7 +13,8 @@
   },
   "routes": [
     { "pattern": "dcsolutions.app", "custom_domain": true },
-    { "pattern": "www.dcsolutions.app", "custom_domain": true }
+    { "pattern": "www.dcsolutions.app", "custom_domain": true },
+    { "pattern": "skills.dcsolutions.app", "custom_domain": true }
   ],
   // Kits de skills (#2163). COMPRA_SKILLS "1" liga a compra e EMAIL_SKILLS "1" o recibo. Para ligar:
   // 1) segredos ASAAS_API_KEY e PEDIDO_SEGREDO (guardar também no Cofre, para ferramentas/refazer-link.mjs). Para o recibo, ainda
