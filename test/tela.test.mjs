@@ -10,6 +10,7 @@ import { KITS } from '../worker/skills-dados.js';
 import { mundo, RAIZ } from '../ferramentas/mock-skills.mjs';
 
 const O = 'https://dcsolutions.app';
+const L = 'https://skills.dcsolutions.app';
 const pasta = process.env.PUPPETEER || path.join(process.env.HOME || '', 'dcsolutions-dev-a5982e41/tools-shot');
 const puppeteer = createRequire(path.join(pasta, 'x.js'))('puppeteer-core');
 const comCompra = fs.existsSync(path.join(RAIZ, 'dist/skills/comprar'));
@@ -20,8 +21,8 @@ async function abrir(navegador, m) {
   p.on('request', async (q) => {
     const u = new URL(q.url());
     if (u.protocol === 'data:') return q.continue();
-    if (u.origin !== O) return q.abort();
-    const r = await worker.fetch(new Request(u, { method: q.method(), headers: { ...q.headers(), origin: O }, body: q.postData() }), m.env);
+    if (u.origin !== O && u.origin !== L) return q.abort();
+    const r = await worker.fetch(new Request(u, { method: q.method(), headers: { ...q.headers(), origin: u.origin }, body: q.postData() }), m.env);
     q.respond({ status: r.status, headers: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()) });
   });
   return p;
@@ -81,9 +82,9 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
   assert.ok(await p.$('a[href$="/pdf"]'));
 
   await t.test('compra: erro leva o foco ao campo', { skip: !comCompra && 'build sem a compra' }, async () => {
-    for (const k of Object.keys(KITS)) { await p.goto(`${O}/skills/${k}`); await legiveis(k); }
+    for (const k of Object.keys(KITS)) { await p.goto(`${L}/${k}`); await legiveis(k); }
     for (const [campo, dados, texto] of [['cpf', { cpf: '11111111111' }, /não é válido/], ['email', { email: 'x@y' }, /e-mail/i]]) {
-      await p.goto(O + '/skills/comprar/vendedor');
+      await p.goto(L + '/comprar/vendedor');
       await legiveis('comprar');
       for (const [id, v] of Object.entries({ nome: 'Maria de Teste', email: 'maria@example.com', cpf: '52998224725', ...dados })) await p.type('#' + id, v);
       await p.click('#compra button');
@@ -93,5 +94,32 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
       await p.keyboard.type('1');
       assert.ok(await p.$eval('#erro', (e) => e.hidden), 'o erro antigo continua na tela');
     }
+  });
+
+  await t.test('loja no celular e no computador: botão na primeira tela, galeria, barra fixa e sem rolagem lateral', async () => {
+    const erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      await p.setViewport({ width, height });
+      for (const c of ['', 'condicoes', ...Object.keys(KITS), ...(comCompra ? ['comprar/pacote'] : [])]) {
+        await p.goto(`${L}/${c}`);
+        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `rolagem lateral: ${c} ${width}`);
+        if (comCompra && KITS[c]) assert.ok(await p.$eval('#comprar', (a) => a.getBoundingClientRect().bottom <= innerHeight), `botão fora da primeira tela: ${c} ${width}`);
+      }
+    }
+    await p.setViewport({ width: 390, height: 844 });
+    await p.goto(L + '/vendedor');
+    await p.$eval('.lj-slides', (s) => s.scrollTo({ left: s.clientWidth * 2, behavior: 'instant' }));
+    await p.waitForFunction(() => document.querySelector('.lj-contador').textContent === '3/7');
+    if (comCompra) {
+      assert.ok(await p.$eval('.lj-barra', (b) => b.hidden));
+      await p.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+      await p.waitForFunction(() => !document.querySelector('.lj-barra').hidden);
+    }
+    await p.setViewport({ width: 1280, height: 800 });
+    await p.goto(L + '/vendedor');
+    await p.click('.lj-miniaturas button[data-i="3"]');
+    await p.waitForFunction(() => document.querySelector('.lj-contador').textContent === '4/7');
+    assert.deepEqual(erros, []);
   });
 });

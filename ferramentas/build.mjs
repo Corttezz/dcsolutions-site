@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { lerPosts, paginaPost, paginaIndice, INDEXNOW_KEY } from './blog.mjs';
-import { lerKits, totais, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills } from './skills.mjs';
+import { lerKits, totais, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills, LOJA } from './skills.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = path.join(R, 'src');
@@ -94,18 +94,18 @@ const FATOS_SK = fatosCard(lerKits(R));
 const SK = totais(KITS);
 const QTD = `${SK.kits} kits, ${SK.skills} skills`;
 const FAQ_VENDA = COMPRA
-  ? 'Yes, one thing: skill kits (' + QTD + '), PDF files in Portuguese with ready-made instructions for Claude, at dcsolutions.app/skills. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
-  : 'Not at the moment. This site shows our skill kits (' + QTD + ', PDF files in Portuguese, at dcsolutions.app/skills), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
+  ? 'Yes, one thing: skill kits (' + QTD + '), PDF files in Portuguese with ready-made instructions for Claude, at skills.dcsolutions.app. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
+  : 'Not at the moment. This site shows our skill kits (' + QTD + ', PDF files in Portuguese, at skills.dcsolutions.app), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
 const TERMOS_VENDA = COMPRA
   ? 'The skill kits are sold here: PDF files in Portuguese with instructions for Claude, paid once by Pix and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
   : 'The skill kits are shown here, and purchase is not open yet. When it opens, they are PDF files in Portuguese with instructions for Claude, with a 7-day refund by email at <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.';
 const ABOUT_VENDA = 'It does not sell services. ' + (COMPRA
-  ? 'The only thing sold on this website is our <a href="/skills" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese paid by Pix.'
-  : 'This website also shows our <a href="/skills" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese; purchase here is not open yet.') + ' The other products have their own websites, terms of use and privacy policies.';
+  ? 'The only thing sold on this website is our <a href="' + LOJA + '/" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese paid by Pix.'
+  : 'This website also shows our <a href="' + LOJA + '/" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese; purchase here is not open yet.') + ' The other products have their own websites, terms of use and privacy policies.';
 const PRIVACIDADE_EMAIL = EMAIL
   ? 'Your email address is also used to send you the receipt and the order link, through Resend, our email service.'
   : 'Your email address is also used to find your purchase and to answer you about it.';
-const RODAPE_KITS = KITS.map((k) => `<li><a href="/skills/${k.slug}">${k.nome}</a></li>`).join('');
+const RODAPE_KITS = KITS.map((k) => `<li><a href="${LOJA}/${k.slug}">${k.nome}</a></li>`).join('');
 // JSON-LD da v3: logo novo, as 5 marcas (PartiuGringa e Grimoire sem URL) e quem faz (só o nome, sem links)
 const jsonldV3 = JSON.stringify({
   ...JSON.parse(jsonld),
@@ -237,14 +237,17 @@ fs.writeFileSync(path.join(D, 'app-ads.txt'), fs.readFileSync(path.join(S, 'app-
 // sitemap.xml é o da v4; o Worker serve sitemap-v3.xml no lugar dele com VITRINE_V4 desligada
 const sitemap = (us, lm = {}) => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   us.map((u) => `<url><loc>https://dcsolutions.app/${u}</loc>${lm[u] ? `<lastmod>${lm[u]}</lastmod>` : ''}</url>`).join('') + '</urlset>\n';
+// a loja tem sitemap e robots próprios (o Worker serve no endereço dela)
+fs.writeFileSync(path.join(D, 'skills/_sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+  urlsSkills(KITS).map((u) => `<url><loc>${LOJA}/${u}</loc><lastmod>2026-12-28</lastmod></url>`).join('') + '</urlset>\n');
+fs.writeFileSync(path.join(D, 'skills/_robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${LOJA}/sitemap.xml\n`);
 // lastmod (SEO DC-11): data real da última mudança de cada página. ATUALIZE ao publicar mudança na página.
 const LASTMOD_V4 = { '': '2026-12-28', privacy: '2026-12-28', terms: '2026-12-28', about: '2026-12-28', press: '2026-11-13' };
 // blog: cada post com lastmod (atualizado ou data); o índice /blog/ só entra quando houver post (sem post ele tem noindex)
 const blogUrls = POSTS.map((p) => `blog/${p.slug}`);
 for (const p of POSTS) LASTMOD_V4[`blog/${p.slug}`] = p.atualizado || p.data;
-for (const u of urlsSkills(KITS)) LASTMOD_V4[u] = '2026-12-28';
 if (POSTS.length) LASTMOD_V4['blog/'] = POSTS.map((p) => p.atualizado || p.data).sort().pop();
-fs.writeFileSync(path.join(D, 'sitemap.xml'), sitemap(['', 'privacy', 'terms', 'about', 'press', ...urlsSkills(KITS), ...(POSTS.length ? ['blog/', ...blogUrls] : [])], LASTMOD_V4));
+fs.writeFileSync(path.join(D, 'sitemap.xml'), sitemap(['', 'privacy', 'terms', 'about', 'press', ...(POSTS.length ? ['blog/', ...blogUrls] : [])], LASTMOD_V4));
 // IndexNow: a chave é pública por definição (o arquivo na raiz prova que o site é nosso); o ping é ferramentas/indexnow.mjs
 fs.writeFileSync(path.join(D, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 // manifest (SEO DC-13), com os ícones da marca Anel
