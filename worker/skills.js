@@ -69,10 +69,10 @@ async function criarPedido(req, env, url) {
   const cpf = typeof b?.cpf === 'string' ? b.cpf.replace(/\D/g, '') : '';
   if (!kit || !PDFS[kit]) return json(400, { erro: 'Kit não encontrado.' });
   const invalido = (campo, erro) => json(400, { campo, erro });
-  const empresa = cpf.length === 14; // o campo aceita CPF ou CNPJ; razão social pode ter uma palavra só
+  const empresa = cpf.length > 11; // mais de 11 números é CNPJ (mesmo incompleto, o erro é do documento). O campo aceita CPF ou CNPJ; razão social pode ter uma palavra só
   if (nome.length < 3 || nome.length > 100 || !(empresa ? /\p{L}/u : /\p{L}.* .*\p{L}/u).test(nome)) return invalido('nome', 'Informe nome e sobrenome, ou a razão social.');
   if (email.length > 150 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)) return invalido('email', 'O e-mail está incompleto ou com erro. Use o formato nome@exemplo.com.');
-  if (cpf.length !== 11 && !empresa) return invalido('cpf', `O CPF tem 11 números e o CNPJ tem 14. Você informou ${cpf.length}.`);
+  if (cpf.length !== 11 && cpf.length !== 14) return invalido('cpf', `O CPF tem 11 números e o CNPJ tem 14. Você informou ${cpf.length}.`);
   if (!(empresa ? cnpjValido(cpf) : cpfValido(cpf))) return invalido('cpf', `Esse ${empresa ? 'CNPJ' : 'CPF'} não é válido: os números não conferem. Digite de novo.`);
   const { centavos, nome: nomeKit } = KITS[kit]; // o preço é sempre o do catálogo no servidor
   const chave = await hmac(env.PEDIDO_SEGREDO, `dup|${kit}|${email.toLowerCase()}|${cpf}`);
