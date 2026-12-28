@@ -2,6 +2,8 @@
 import { CSP } from './csp.js';
 import { rotaSkills } from './skills.js';
 
+export { Pedidos } from './pedidos.js';
+
 const SEG = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
   'Content-Security-Policy': CSP,
