@@ -16,7 +16,7 @@ web
 
 ## Product Purpose
 
-dcsolutions.app is the company website and product showcase of DC SOLUTIONS LTDA (Brazil). It presents the company and each product, and sends visitors to the product's own website. The one thing sold on this site is the skill kits (PDF files in Portuguese with instructions for Claude, at /skills, #2163), with a switch (COMPRA_SKILLS) that turns the purchase on or off; every other product is sold on its own website. Success: a visitor understands what each product is and reaches its site, or writes to contato@dcsolutions.app. *(inferred)*
+dcsolutions.app is the company website and product showcase of DC SOLUTIONS LTDA (Brazil). It presents the company and each product, and sends visitors to the product's own website. The one thing sold on this site is the skill kits (PDF files in Portuguese with instructions for Claude, at /skills, #2163; today 5 kits with 30 skills plus a bundle, counted from content/skills/catalogo.json), with a switch (COMPRA_SKILLS) that turns the purchase on or off; every other product is sold on its own website. Success: a visitor understands what each product is and reaches its site, or writes to contato@dcsolutions.app. *(inferred)*
 
 ## Positioning
 

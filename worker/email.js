@@ -4,10 +4,10 @@ const CONTATO = 'contato@dcsolutions.app';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
 
-export function montarRecibo({ kit, centavos, pedido, pagoEm, url, ano = new Date().getFullYear() }) {
+export function montarRecibo({ kit, skills, centavos, pedido, pagoEm, url, ano = new Date().getFullYear() }) {
   const assunto = `Seu ${kit} está pronto para baixar`;
   const frase = 'Recebemos o seu pagamento por Pix e o arquivo já está liberado.';
-  const linhas = [['Produto', `${kit} (PDF)`], ['Valor pago', reais(centavos)], ...(pagoEm ? [['Pago em', pagoEm.split('-').reverse().join('/')]] : []), ['Pedido', pedido.slice(0, 8)]];
+  const linhas = [['Produto', `${kit} (PDF)`], ...(skills ? [['Skills no arquivo', String(skills)]] : []), ['Valor pago', reais(centavos)], ...(pagoEm ? [['Pago em', pagoEm.split('-').reverse().join('/')]] : []), ['Pedido', pedido.slice(0, 8)]];
   const botao = 'Baixar meu kit';
   const apos = 'O botão abre a página do seu pedido, onde fica o download. Guarde este e-mail para voltar a ela.';
   const reembolso = `Você pode pedir o reembolso em até 7 dias. Para isso, escreva para ${CONTATO}.`;

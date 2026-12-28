@@ -1,6 +1,6 @@
 // Vitrine de skills (#2163): /skills, uma página por kit, condições da compra, formulário e casca da página do pedido.
 // Os textos vêm de content/skills/catalogo.json. Os PDFs NÃO entram no git (o repo é público): o build lê de
-// SKILLS_PDF_DIR e grava worker/skills-dados.js (ignorado pelo git), que só o Worker lê.
+// SKILLS_PDF_DIR (e os pacotes instaláveis de SKILLS_ZIP_DIR) e grava worker/skills-dados.js (ignorado pelo git), que só o Worker lê.
 import fs from 'fs';
 import path from 'path';
 
@@ -13,15 +13,25 @@ const MAPA = {
   whatsapp: { slug: 'atendimento', pdf: 'whatsapp/Kit-Atendimento-que-Vende.pdf' },
   emprego: { slug: 'emprego', pdf: 'emprego/Kit-Emprego-Novo.pdf' },
   professor: { slug: 'professor', pdf: 'professor/Kit-Professor.pdf' },
-  combo: { slug: 'pacote', pdf: 'combo/Pacote-4-Kits-16-Skills.pdf' },
+  animacao: { slug: 'animacao', pdf: 'animacao/Kit-Vídeo-Animado.pdf' },
+  combo: { slug: 'pacote', pdf: 'combo/Pacote-5-Kits-30-Skills.pdf' },
 };
+
+// o nome do download vai no cabeçalho HTTP: só ASCII
+const semAcento = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
+
+// quantidades sempre tiradas do catálogo: kits avulsos e skills somadas
+export function totais(kits) {
+  const soltos = kits.filter((k) => k.id !== 'combo');
+  return { kits: soltos.length, skills: soltos.reduce((s, k) => s + k.skills.length, 0) };
+}
 
 export function lerKits(raiz) {
   const cat = JSON.parse(fs.readFileSync(path.join(raiz, 'content/skills/catalogo.json'), 'utf8'));
   return cat.map((k) => {
     const m = MAPA[k.id];
     if (!m) throw new Error('kit sem endereço: ' + k.id);
-    return { ...k, ...m, centavos: Math.round(k.preco * 100), arquivo: path.basename(m.pdf) };
+    return { ...k, ...m, centavos: Math.round(k.preco * 100), arquivo: semAcento(path.basename(m.pdf)) };
   });
 }
 
@@ -42,17 +52,22 @@ export function fatosCard(kits) {
 
 export function gravarDados(raiz, kits, compraLigada, emailLigado) {
   const dir = process.env.SKILLS_PDF_DIR || PDF_DIR_PADRAO;
+  const dirZip = process.env.SKILLS_ZIP_DIR || path.join(dir, '..', 'instalaveis');
+  const ler = (destino, slug, f) => {
+    if (fs.existsSync(f)) destino[slug] = fs.readFileSync(f).toString('base64');
+    else if (compraLigada || process.env.SKILLS_EXIGE_PDF === '1') throw new Error('arquivo do kit não encontrado: ' + f);
+    else console.warn('aviso: sem o arquivo de ' + slug + ' (' + f + ')');
+  };
   const pdfs = {};
+  const zips = {};
   for (const k of kits) {
-    const f = path.join(dir, k.pdf);
-    if (fs.existsSync(f)) pdfs[k.slug] = fs.readFileSync(f).toString('base64');
-    else if (compraLigada || process.env.SKILLS_EXIGE_PDF === '1') throw new Error('PDF do kit não encontrado: ' + f);
-    else console.warn('aviso: sem o PDF de ' + k.slug + ' (' + f + ')');
+    ler(pdfs, k.slug, path.join(dir, k.pdf));
+    ler(zips, k.slug, path.join(dirZip, k.id + '.zip'));
   }
-  const dados = Object.fromEntries(kits.map((k) => [k.slug, { nome: k.nome, centavos: k.centavos, arquivo: k.arquivo }]));
+  const dados = Object.fromEntries(kits.map((k) => [k.slug, { nome: k.nome, centavos: k.centavos, arquivo: k.arquivo, pacote: k.arquivo.replace(/\.pdf$/, '-skills.zip'), skills: k.skills.length }]));
   fs.mkdirSync(path.join(raiz, 'worker'), { recursive: true });
   fs.writeFileSync(path.join(raiz, 'worker', 'skills-dados.js'),
-    '// gerado por ferramentas/build.mjs: não vai para o git\nexport const KITS = ' + JSON.stringify(dados) + ';\nexport const PDFS = ' + JSON.stringify(pdfs) + ';\n// chaves com que as páginas foram montadas\nexport const BUILD = ' + JSON.stringify({ compra: !!compraLigada, email: !!emailLigado }) + ';\n');
+    '// gerado por ferramentas/build.mjs: não vai para o git\nexport const KITS = ' + JSON.stringify(dados) + ';\nexport const PDFS = ' + JSON.stringify(pdfs) + ';\nexport const ZIPS = ' + JSON.stringify(zips) + ';\n// chaves com que as páginas foram montadas\nexport const BUILD = ' + JSON.stringify({ compra: !!compraLigada, email: !!emailLigado }) + ';\n');
   return Object.keys(pdfs).length;
 }
 
@@ -100,6 +115,10 @@ ${script}
 
 const migalhas = (itens) => `<nav class="migalhas" aria-label="Você está em"><ol>${itens.map(([nome, href]) => (href ? `<li><a href="${href}">${esc(nome)}</a></li>` : `<li aria-current="page">${esc(nome)}</li>`)).join('')}</ol></nav>`;
 
+// o que o kit de vídeo entrega e o que fica de fora
+const SOBRE_VIDEO = `<h2>Sobre o kit de vídeo</h2>
+<p>O kit entrega roteiro, descrições de imagem, legenda e texto do post. A skill de animação em código grava um vídeo simples, sem som, direto no navegador do computador. Para os outros estilos, você usa um gerador de imagem ou vídeo à parte, que não está incluído.</p>`;
+
 const PRECISA = `<h2>O que você precisa</h2>
 <p>Uma conta no Claude, que tem plano gratuito com limite de uso. A conta não está incluída.</p>
 <p>Para salvar como skill permanente, ligue a criação de arquivos e a execução de código nas configurações do Claude. Se preferir, basta colar o texto na conversa.</p>
@@ -126,12 +145,15 @@ const offer = (k, ligada) => ({
 function indice(kits, ligada) {
   const combo = kits.find((k) => k.slug === 'pacote');
   const soltos = kits.filter((k) => k !== combo).reduce((s, k) => s + k.centavos, 0);
-  const cartao = (k) => `<li class="sk-card${k === combo ? ' sk-largo' : ''}"><a href="/skills/${k.slug}">
+  const t = totais(kits);
+  // com número ímpar de kits avulsos o pacote fecha a grade; largo sozinho deixaria um card órfão
+  const largo = (k) => k === combo && t.kits % 2 === 0;
+  const cartao = (k) => `<li class="sk-card${largo(k) ? ' sk-largo' : ''}"><a href="/skills/${k.slug}">
 <img src="/assets/v4/skills/${k.slug}-capa.webp" width="800" height="800" alt="" loading="${k.slug === 'vendedor' ? 'eager' : 'lazy'}" decoding="async">
 <div><h2>${titulo(k.nome)}</h2><p>${esc(k.resumo)}</p><p class="sk-preco">${reais(k.centavos)}</p>${k === combo ? `<p class="sk-menor">Separados, os ${kits.length - 1} kits somam ${reais(soltos)}.</p>` : ''}<span class="sk-ver">Ver o que vem</span></div></a></li>`;
-  const descricao = 'Kits em PDF com skills em português para o Claude: vender online, atender clientes, procurar emprego e dar aula. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
+  const descricao = 'Kits em PDF com skills em português para o Claude: vender online, atender clientes, procurar emprego, dar aula e fazer vídeo curto. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
   const passos = ligada
-    ? `<ol class="sk-passos"><li>Escolha o kit e informe nome, e-mail e CPF.</li><li>Pague por Pix. O código aparece na página do pedido.</li><li>Pagamento confirmado, baixe o PDF na mesma página. Guarde o link dela.</li></ol>`
+    ? `<ol class="sk-passos"><li>Escolha o kit e informe nome, e-mail e CPF ou CNPJ.</li><li>Pague por Pix. O código aparece na página do pedido.</li><li>Pagamento confirmado, baixe o PDF na mesma página. Guarde o link dela.</li></ol>`
     : `<p>${INDISPONIVEL} Você já pode ver o que vem em cada kit e os preços.</p>`;
   return pagina(cabeca({
     titulo: 'Kits de skills para o Claude, em português · DC Solutions', descricao, url: `${SITE}/skills`,
@@ -139,7 +161,7 @@ function indice(kits, ligada) {
   }), `<main id="content" class="sk">
 <div class="wrap">
 <h1>Kits de skills para o Claude</h1>
-<p class="sk-sub">Instruções prontas que ensinam o Claude a fazer tarefas do dia a dia sempre do mesmo jeito. Cada kit é um PDF em português com as skills e um guia de uso.</p>
+<p class="sk-sub">Instruções prontas que ensinam o Claude a fazer tarefas do dia a dia sempre do mesmo jeito. Cada kit é um PDF em português com as skills e um guia de uso. São ${t.kits} kits e ${t.skills} skills ao todo.</p>
 <ul class="sk-grade">${kits.map(cartao).join('')}</ul>
 <div class="sk-texto">
 <h2>Como funciona</h2>
@@ -161,9 +183,10 @@ function paginaKit(k, kits, ligada) {
     ? `<a class="btn btn-anil" href="/skills/comprar/${k.slug}">Comprar por ${reais(k.centavos)}</a><p class="sk-menor">Pagamento por Pix. O PDF é baixado na página do pedido. <a href="/skills/condicoes">Reembolso em até 7 dias</a>.</p>`
     : `<p class="sk-aviso">${INDISPONIVEL}</p><p class="sk-menor">Dúvidas: <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a> · <a href="/skills/condicoes">Condições, reembolso e privacidade</a></p>`;
   const imagens = combo ? ['exemplo', 'exemplo2'] : ['exemplo'];
-  const exemplo = k.exemplo ? `<h2>Um exemplo</h2>
-<div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p><p>${esc(k.exemplo.de)}</p></div><div><p class="sk-rotulo">O Claude devolve</p>${k.exemplo.para.map((l) => `<p>${comNegrito(l)}</p>`).join('')}</div></div>` : '';
-  const figuras = combo ? `<h2>Dois exemplos</h2><div class="sk-figuras">${imagens.map((n, i) => `<img src="/assets/v4/skills/${k.slug}-${n}.webp" width="800" height="800" alt="Exemplo ${i + 1} do pacote: o pedido escrito e o texto que o Claude devolve." loading="lazy" decoding="async">`).join('')}</div>` : exemplo;
+  const modelo = combo ? kits.find((x) => x.id === 'vendedor') : k; // o pacote não tem exemplo próprio
+  const exemplo = modelo.exemplo ? `<h2>${combo ? `Um exemplo do ${esc(modelo.nome)}` : 'Um exemplo'}</h2>
+<div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p><p>${esc(modelo.exemplo.de)}</p></div><div><p class="sk-rotulo">O Claude devolve</p>${modelo.exemplo.para.map((l) => `<p>${comNegrito(l)}</p>`).join('')}</div></div>` : '';
+  const figuras = combo ? `<h2>Dois exemplos</h2><div class="sk-figuras">${imagens.map((n, i) => `<img src="/assets/v4/skills/${k.slug}-${n}.webp" width="800" height="800" alt="Exemplo ${i + 1} do pacote: o pedido escrito e o texto que o Claude devolve." loading="lazy" decoding="async">`).join('')}</div>` : '';
   const n = grupos.reduce((s, g) => s + g.skills.length, 0);
   return pagina(cabeca({
     titulo: `${k.nome}: ${n} skills em PDF para o Claude · DC Solutions`, descricao: k.resumo, url: `${SITE}/skills/${k.slug}`,
@@ -186,9 +209,11 @@ ${compra}
 </div>
 </div>
 <div class="sk-texto">
+${exemplo}
 <h2>O que vem</h2>
 ${grupos.map(lista).join('')}
 ${figuras}
+${combo || k.slug === 'animacao' ? SOBRE_VIDEO : ''}
 ${PRECISA}
 ${duvidas}
 </div>
@@ -199,7 +224,7 @@ ${duvidas}
 function condicoes(kits, ligada, email) {
   return pagina(cabeca({
     titulo: 'Condições da compra, reembolso e privacidade · Kits de skills · DC Solutions',
-    descricao: 'Como funciona a compra dos kits de skills da DC Solutions: entrega do PDF, reembolso em até 7 dias, uso do nome, e-mail e CPF, e contato.',
+    descricao: 'Como funciona a compra dos kits de skills da DC Solutions: entrega do PDF, reembolso em até 7 dias, uso do nome, e-mail e CPF ou CNPJ, e contato.',
     url: `${SITE}/skills/condicoes`,
   }), `<main id="content" class="doc">
 <div class="wrap">
@@ -210,15 +235,15 @@ ${ligada ? '' : `<p><strong>${INDISPONIVEL}</strong> As condições abaixo valem
 <h2>Quem vende</h2>
 <p>DC SOLUTIONS LTDA, CNPJ 63.680.570/0001-90. Contato: <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.</p>
 <h2>O que você compra</h2>
-<p>Um arquivo PDF em português com textos de instruções (skills) para usar no Claude, e um guia de uso. Não é programa nem curso, e a conta no Claude não está incluída. Os preços são os de cada <a href="/skills">página de kit</a>, em reais, pagos uma vez.</p>
+<p>Um arquivo PDF em português com textos de instruções (skills) para usar no Claude, e um guia de uso. São ${totais(kits).kits} kits, com ${totais(kits).skills} skills ao todo, e um pacote com todos. Não é programa nem curso, e a conta no Claude não está incluída. Gerador de imagem ou vídeo também não está incluído. Os preços são os de cada <a href="/skills">página de kit</a>, em reais, pagos uma vez.</p>
 <h2>Pagamento e entrega</h2>
 <p>O pagamento é por Pix, processado pelo Asaas. O PDF é liberado na página do pedido quando o pagamento é confirmado. Guarde o link dessa página: é por ele que você baixa o arquivo, inclusive depois.${email ? ' Depois do pagamento, enviamos por e-mail o recibo e o link do pedido.' : ''} Se perder o link, escreva para nós com o nome e o e-mail usados na compra.</p>
 <h2>Reembolso em até 7 dias</h2>
-<p>Você pode desistir da compra em até 7 dias corridos e receber o valor de volta, sem precisar explicar o motivo (artigo 49 do Código de Defesa do Consumidor). Escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a> com o link do pedido, ou com o nome e o e-mail usados na compra. Não envie o CPF por e-mail. Depois do reembolso, o download daquele pedido é desativado.</p>
+<p>Você pode desistir da compra em até 7 dias corridos e receber o valor de volta, sem precisar explicar o motivo (artigo 49 do Código de Defesa do Consumidor). Escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a> com o link do pedido, ou com o nome e o e-mail usados na compra. Não envie o CPF nem o CNPJ por e-mail. Depois do reembolso, o download daquele pedido é desativado.</p>
 <h2>Uso do arquivo</h2>
 <p>Você pode usar as skills para você e no seu próprio negócio. Não pode revender nem distribuir o arquivo. Produto independente, sem vínculo com a Anthropic.</p>
 <h2 id="privacidade">Privacidade na compra</h2>
-<p>Pedimos nome, e-mail e CPF. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
+<p>Pedimos nome (ou razão social), e-mail e CPF ou CNPJ. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF ou CNPJ não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF ou CNPJ. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
 <p>As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
 <p>Para pedir acesso, correção ou exclusão dos seus dados, escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>. A <a href="/privacy">política de privacidade do site</a> está em inglês.</p>
 </div>
@@ -234,13 +259,13 @@ ${migalhas([['Kits de skills', '/skills'], [k.nome, `/skills/${k.slug}`], ['Comp
 <h1>Comprar ${titulo(k.nome)}</h1>
 <p>Arquivo digital em PDF · <b>${reais(k.centavos)}</b> · pagamento por Pix.</p>
 <form id="compra" method="post" data-kit="${k.slug}">
-<label for="nome">Nome completo</label>
+<label for="nome">Nome completo ou razão social</label>
 <input id="nome" name="nome" type="text" autocomplete="name" required minlength="3" maxlength="100">
 <label for="email">E-mail</label>
 <input id="email" name="email" type="email" autocomplete="email" required maxlength="150">
-<label for="cpf">CPF</label>
-<input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" required maxlength="14" aria-describedby="cpf-para">
-<p id="cpf-para" class="sk-menor">O Asaas exige o CPF para emitir o Pix. Ele não fica guardado neste site.</p>
+<label for="cpf">CPF ou CNPJ</label>
+<input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" required maxlength="18" aria-describedby="cpf-para">
+<p id="cpf-para" class="sk-menor">O Asaas exige o CPF ou CNPJ para emitir o Pix. Ele não fica guardado neste site.</p>
 <p id="erro" class="sk-erro" role="alert" hidden></p>
 <button class="btn btn-anil" type="submit" data-t="Gerar o Pix">Gerar o Pix</button>
 </form>
@@ -273,6 +298,6 @@ export function paginasSkills(kits, ligada, email) {
 
 export const urlsSkills = (kits) => ['skills', ...kits.map((k) => `skills/${k.slug}`), 'skills/condicoes'];
 
-export const llmsSkills = (kits, ligada) => `\n## Skill kits (in Portuguese)\n\nPDF files with ready-made instructions ("skills") for Claude, sold by DC Solutions on this website. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with Anthropic.\n\n- [All skill kits](${SITE}/skills)\n` +
+export const llmsSkills = (kits, ligada) => `\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for Claude, sold by DC Solutions on this website. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with Anthropic.\n\n- [All skill kits](${SITE}/skills)\n` +
   kits.map((k) => `- [${k.nome}](${SITE}/skills/${k.slug}): ${reais(k.centavos)}. ${k.resumo}\n`).join('') +
   `- [Purchase terms, refund and privacy](${SITE}/skills/condicoes)\n`;

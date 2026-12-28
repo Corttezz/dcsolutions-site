@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { lerPosts, paginaPost, paginaIndice, INDEXNOW_KEY } from './blog.mjs';
-import { lerKits, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills } from './skills.mjs';
+import { lerKits, totais, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills } from './skills.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = path.join(R, 'src');
@@ -91,9 +91,11 @@ PAGINAS.push(...paginasSkills(KITS, COMPRA, EMAIL));
 const cssSkills = cssV4 + minCss('css/skills.css');
 // frases que mudam com a chave (o FAQ visível e o JSON-LD têm de dizer o mesmo)
 const FATOS_SK = fatosCard(lerKits(R));
+const SK = totais(KITS);
+const QTD = `${SK.kits} kits, ${SK.skills} skills`;
 const FAQ_VENDA = COMPRA
-  ? 'Yes, one thing: skill kits, PDF files in Portuguese with ready-made instructions for Claude, at dcsolutions.app/skills. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
-  : 'Not at the moment. This site shows our skill kits (PDF files in Portuguese, at dcsolutions.app/skills), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
+  ? 'Yes, one thing: skill kits (' + QTD + '), PDF files in Portuguese with ready-made instructions for Claude, at dcsolutions.app/skills. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
+  : 'Not at the moment. This site shows our skill kits (' + QTD + ', PDF files in Portuguese, at dcsolutions.app/skills), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
 const TERMOS_VENDA = COMPRA
   ? 'The skill kits are sold here: PDF files in Portuguese with instructions for Claude, paid once by Pix and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
   : 'The skill kits are shown here, and purchase is not open yet. When it opens, they are PDF files in Portuguese with instructions for Claude, with a 7-day refund by email at <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.';

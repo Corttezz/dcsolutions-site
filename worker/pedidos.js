@@ -86,7 +86,7 @@ export class Pedidos {
         if (emailLigado(this.env) && this.env.PEDIDO_SEGREDO && KITS[p.kit]) {
           const cliente = await asaas(this.env, 'GET', `/customers/${encodeURIComponent(r.cobranca.customer)}`);
           const url = 'https://dcsolutions.app/skills/pedido/' + (await montarToken(this.env.PEDIDO_SEGREDO, p.kit, uuid, p.centavos));
-          const recibo = montarRecibo({ kit: KITS[p.kit].nome, centavos: p.centavos, pedido: uuid, url, pagoEm: r.cobranca.paymentDate || r.cobranca.confirmedDate });
+          const recibo = montarRecibo({ kit: KITS[p.kit].nome, skills: KITS[p.kit].skills, centavos: p.centavos, pedido: uuid, url, pagoEm: r.cobranca.paymentDate || r.cobranca.confirmedDate });
           await enviarRecibo(this.env, cliente.email, uuid, recibo);
           mudar.emailEm = Date.now();
           estado = 'enviado';

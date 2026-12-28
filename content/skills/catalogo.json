@@ -28,6 +28,18 @@
     "kit": "vendedor",
     "titulo": "Preço, lucro por unidade e desconto possível",
     "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?"
+   },
+   {
+    "id": "raio-x-do-concorrente",
+    "kit": "vendedor",
+    "titulo": "Nota do seu anúncio diante dos concorrentes",
+    "exemplo": "Compare meu anúncio com estes dois."
+   },
+   {
+    "id": "estoque-e-reposicao",
+    "kit": "vendedor",
+    "titulo": "Quando repor e quantas unidades comprar",
+    "exemplo": "Vendi 60 em 30 dias e tenho 40. Compro quantas?"
    }
   ],
   "exemplo": {
@@ -69,6 +81,18 @@
     "kit": "whatsapp",
     "titulo": "Respostas para avaliações boas e ruins",
     "exemplo": "Responda estas avaliações do Google."
+   },
+   {
+    "id": "respostas-prontas",
+    "kit": "whatsapp",
+    "titulo": "Respostas rápidas para as perguntas de sempre",
+    "exemplo": "Monte minhas respostas rápidas do salão."
+   },
+   {
+    "id": "negociacao-sem-prejuizo",
+    "kit": "whatsapp",
+    "titulo": "Resposta para quem pede desconto",
+    "exemplo": "Ela quer por R$ 1.500. Meu mínimo é R$ 1.650."
    }
   ],
   "exemplo": {
@@ -110,6 +134,18 @@
     "kit": "emprego",
     "titulo": "Título e \"sobre\" do LinkedIn",
     "exemplo": "Reescreva meu perfil para vagas de logística."
+   },
+   {
+    "id": "leitura-da-vaga",
+    "kit": "emprego",
+    "titulo": "O quanto você combina e sinais de golpe",
+    "exemplo": "Vale a pena me candidatar a esta vaga?"
+   },
+   {
+    "id": "proposta-e-salario",
+    "kit": "emprego",
+    "titulo": "CLT ou PJ, na ponta do lápis",
+    "exemplo": "CLT de R$ 4.000 ou PJ de R$ 5.500?"
    }
   ],
   "exemplo": {
@@ -151,6 +187,18 @@
     "kit": "professor",
     "titulo": "Parecer, recado e pauta de reunião",
     "exemplo": "Transforme estas anotações em parecer."
+   },
+   {
+    "id": "correcao-com-devolutiva",
+    "kit": "professor",
+    "titulo": "Correção com critério e comentário por aluno",
+    "exemplo": "Corrija estas respostas. Vale 2 pontos."
+   },
+   {
+    "id": "revisao-da-turma",
+    "kit": "professor",
+    "titulo": "Plano de revisão a partir dos erros",
+    "exemplo": "Só 9 de 30 acertaram a questão 2."
    }
   ],
   "exemplo": {
@@ -164,10 +212,63 @@
   "cor": "#F2B705"
  },
  {
+  "id": "animacao",
+  "nome": "Kit Vídeo Animado",
+  "preco": 29.9,
+  "resumo": "Para quem divulga o próprio negócio com vídeo curto e trava no roteiro, no visual ou na legenda.",
+  "skills": [
+   {
+    "id": "esquete-que-vende",
+    "kit": "animacao",
+    "titulo": "Roteiro de humor que termina em venda",
+    "exemplo": "Roteiro engraçado de 30 segundos para minha marmitaria."
+   },
+   {
+    "id": "objeto-que-fala",
+    "kit": "animacao",
+    "titulo": "Objeto falante com antes e depois",
+    "exemplo": "Quero o sofá sujo falando do meu serviço de limpeza."
+   },
+   {
+    "id": "historia-no-quadro",
+    "kit": "animacao",
+    "titulo": "Sua história desenhada no quadro branco",
+    "exemplo": "Conte a história da minha confeitaria em 45 segundos."
+   },
+   {
+    "id": "animacao-em-codigo",
+    "kit": "animacao",
+    "titulo": "Animação que abre e grava no navegador",
+    "exemplo": "Anime este diálogo entre a cliente e a manicure."
+   },
+   {
+    "id": "estilo-visual",
+    "kit": "animacao",
+    "titulo": "Doze estilos e personagem sempre igual",
+    "exemplo": "Quero estilo massinha, com a mesma avó em 2 cenas."
+   },
+   {
+    "id": "video-pronto-para-postar",
+    "kit": "animacao",
+    "titulo": "Legenda, capa, descrição e revisão",
+    "exemplo": "Faça a legenda SRT e a descrição deste vídeo."
+   }
+  ],
+  "exemplo": {
+   "de": "vendo marmita fitness congelada, 5 por 110, entrego em Santos. quero um vídeo engraçado, com a entregadora aparecendo",
+   "para": [
+    "<b>Léo:</b> Segunda-feira eu começo a cozinhar.",
+    "<b>Bia:</b> Qual segunda? Você disse isso em março.",
+    "<b>Entregadora:</b> Boa noite! Cinco marmitas congeladas, cento e dez reais. A segunda-feira chegou."
+   ]
+  },
+  "cor": "#B3246B"
+ },
+ {
   "id": "combo",
-  "nome": "Pacote 4 kits, 16 skills",
+  "nome": "Pacote 5 kits, 30 skills",
   "preco": 79.9,
-  "resumo": "Os 4 kits em um arquivo só: Vendedor Online, Atendimento que Vende, Emprego Novo e Professor.",
+  "resumo": "Os 5 kits em um arquivo só: Vendedor Online, Atendimento que Vende, Emprego Novo, Professor e Vídeo Animado.",
   "skills": [
    {
     "id": "anuncio-que-vende",
@@ -194,6 +295,18 @@
     "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?"
    },
    {
+    "id": "raio-x-do-concorrente",
+    "kit": "vendedor",
+    "titulo": "Nota do seu anúncio diante dos concorrentes",
+    "exemplo": "Compare meu anúncio com estes dois."
+   },
+   {
+    "id": "estoque-e-reposicao",
+    "kit": "vendedor",
+    "titulo": "Quando repor e quantas unidades comprar",
+    "exemplo": "Vendi 60 em 30 dias e tenho 40. Compro quantas?"
+   },
+   {
     "id": "orcamento-que-fecha",
     "kit": "whatsapp",
     "titulo": "Orçamento claro a partir de anotações soltas",
@@ -216,6 +329,18 @@
     "kit": "whatsapp",
     "titulo": "Respostas para avaliações boas e ruins",
     "exemplo": "Responda estas avaliações do Google."
+   },
+   {
+    "id": "respostas-prontas",
+    "kit": "whatsapp",
+    "titulo": "Respostas rápidas para as perguntas de sempre",
+    "exemplo": "Monte minhas respostas rápidas do salão."
+   },
+   {
+    "id": "negociacao-sem-prejuizo",
+    "kit": "whatsapp",
+    "titulo": "Resposta para quem pede desconto",
+    "exemplo": "Ela quer por R$ 1.500. Meu mínimo é R$ 1.650."
    },
    {
     "id": "curriculo-para-vaga",
@@ -242,6 +367,18 @@
     "exemplo": "Reescreva meu perfil para vagas de logística."
    },
    {
+    "id": "leitura-da-vaga",
+    "kit": "emprego",
+    "titulo": "O quanto você combina e sinais de golpe",
+    "exemplo": "Vale a pena me candidatar a esta vaga?"
+   },
+   {
+    "id": "proposta-e-salario",
+    "kit": "emprego",
+    "titulo": "CLT ou PJ, na ponta do lápis",
+    "exemplo": "CLT de R$ 4.000 ou PJ de R$ 5.500?"
+   },
+   {
     "id": "plano-de-aula",
     "kit": "professor",
     "titulo": "Plano com minutos, atividade e gabarito",
@@ -264,6 +401,54 @@
     "kit": "professor",
     "titulo": "Parecer, recado e pauta de reunião",
     "exemplo": "Transforme estas anotações em parecer."
+   },
+   {
+    "id": "correcao-com-devolutiva",
+    "kit": "professor",
+    "titulo": "Correção com critério e comentário por aluno",
+    "exemplo": "Corrija estas respostas. Vale 2 pontos."
+   },
+   {
+    "id": "revisao-da-turma",
+    "kit": "professor",
+    "titulo": "Plano de revisão a partir dos erros",
+    "exemplo": "Só 9 de 30 acertaram a questão 2."
+   },
+   {
+    "id": "esquete-que-vende",
+    "kit": "animacao",
+    "titulo": "Roteiro de humor que termina em venda",
+    "exemplo": "Roteiro engraçado de 30 segundos para minha marmitaria."
+   },
+   {
+    "id": "objeto-que-fala",
+    "kit": "animacao",
+    "titulo": "Objeto falante com antes e depois",
+    "exemplo": "Quero o sofá sujo falando do meu serviço de limpeza."
+   },
+   {
+    "id": "historia-no-quadro",
+    "kit": "animacao",
+    "titulo": "Sua história desenhada no quadro branco",
+    "exemplo": "Conte a história da minha confeitaria em 45 segundos."
+   },
+   {
+    "id": "animacao-em-codigo",
+    "kit": "animacao",
+    "titulo": "Animação que abre e grava no navegador",
+    "exemplo": "Anime este diálogo entre a cliente e a manicure."
+   },
+   {
+    "id": "estilo-visual",
+    "kit": "animacao",
+    "titulo": "Doze estilos e personagem sempre igual",
+    "exemplo": "Quero estilo massinha, com a mesma avó em 2 cenas."
+   },
+   {
+    "id": "video-pronto-para-postar",
+    "kit": "animacao",
+    "titulo": "Legenda, capa, descrição e revisão",
+    "exemplo": "Faça a legenda SRT e a descrição deste vídeo."
    }
   ],
   "exemplo": null,
