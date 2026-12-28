@@ -6,7 +6,7 @@
   {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a pessoa pergunta se pode dar 10% de desconto numa caneca de R$ 39,90 e a resposta mostra que ainda sobram R$ 7,51"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Vendedor Online"},
   {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Preço, lucro por unidade e desconto possível"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra no Claude"},
+  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
   {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
  ],
  "atendimento": [
@@ -15,7 +15,7 @@
   {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a pessoa conta que João deve R$ 350 há 10 dias e recebe uma mensagem de cobrança educada"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Atendimento que Vende"},
   {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Cobrança por etapas, sem constranger"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra no Claude"},
+  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
   {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
  ],
  "emprego": [
@@ -24,7 +24,7 @@
   {"arquivo": "3-exemplo.webp", "alt": "Exemplo: dois anos no caixa de uma padaria viram três linhas prontas de currículo"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Emprego Novo"},
   {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Currículo ajustado para cada vaga"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra no Claude"},
+  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
   {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
  ],
  "professor": [
@@ -33,7 +33,7 @@
   {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a anotação \"é preguiçoso\" vira um parecer com o fato, 2 das 6 tarefas entregues"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Professor"},
   {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Plano com minutos, atividade e gabarito"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra no Claude"},
+  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
   {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
  ],
  "animacao": [
@@ -42,7 +42,7 @@
   {"arquivo": "3-exemplo.webp", "alt": "Três quadros de um vídeo feito com a skill de animação do kit: conversa na sala, entrega da marmita e tela final"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Vídeo Animado"},
   {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Roteiro de humor que termina em venda"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra no Claude"},
+  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
   {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
  ],
  "pacote": [
@@ -50,7 +50,7 @@
   {"arquivo": "2-uso.webp", "alt": "Os 5 kits juntos por R$ 79,90. Separados, custam R$ 149,50"},
   {"arquivo": "3-conteudo.webp", "alt": "Lista das 30 skills do pacote, por kit"},
   {"arquivo": "4-exemplo.webp", "alt": "Exemplo: dois anos no caixa de uma padaria viram três linhas prontas de currículo"},
-  {"arquivo": "5-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra no Claude"},
+  {"arquivo": "5-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
   {"arquivo": "6-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
  ]
 }

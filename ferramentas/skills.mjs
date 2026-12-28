@@ -175,12 +175,12 @@ const garantia = () => `<div class="lj-garantia">${I.escudo}<div><b>Compra garan
 const PERGUNTAS = [
   ['O que é uma skill?', 'Um texto de instruções que ensina a IA a fazer uma tarefa sempre do mesmo jeito.'],
   ['Como recebo o que comprei?', 'Depois que o Pix é confirmado, os botões de download aparecem na página do seu pedido. Guarde o link dela para baixar de novo.'],
-  ['Preciso de quê para usar?', 'De uma conta no Claude, que tem plano gratuito com limite de uso. A conta não está incluída. Para salvar como skill permanente, ligue a criação de arquivos e a execução de código nas configurações do Claude; se preferir, basta colar o texto na conversa.'],
-  ['Funciona em outras IAs?', 'O texto pode ser colado em outras IAs de conversa, mas foi escrito para o Claude.'],
+  ['Preciso de quê para usar?', 'De uma conta em uma IA de conversa, como ChatGPT, Gemini ou Claude. A conta não está incluída, e os limites de uso são os do seu plano nela. Basta colar o texto da skill na conversa.'],
+  ['Funciona em qual IA?', 'Em qualquer IA de conversa: a skill é um texto de instruções. Onde a IA aceita arquivos de skill, você também pode instalar o .zip. Os recursos, como gerar arquivos, mudam de uma para outra.'],
   ['Posso usar no meu negócio?', 'Sim. Só não pode revender nem distribuir o arquivo.'],
   ['Para quem não serve?', 'Para quem procura um programa instalável, um curso em vídeo ou resultado garantido. A IA pode errar: confira nomes, valores e prazos antes de usar.'],
 ];
-const duvidas = () => `<section class="lj-sec" id="duvidas"><h2>Dúvidas comuns</h2><div class="lj-duvidas">${PERGUNTAS.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('')}</div><p class="sk-nota">Produto independente, sem vínculo com a Anthropic.</p></section>`;
+const duvidas = () => `<section class="lj-sec" id="duvidas"><h2>Dúvidas comuns</h2><div class="lj-duvidas">${PERGUNTAS.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('')}</div><p class="sk-nota">Produto independente, sem vínculo com as empresas de IA citadas.</p></section>`;
 
 const passos = (ligada) => `<section class="lj-sec" id="como-funciona"><h2>Como funciona</h2>${ligada
   ? '<ol class="lj-passos"><li><b>Escolha o kit</b><span>Informe nome, e-mail e CPF ou CNPJ.</span></li><li><b>Pague por Pix</b><span>QR Code e copia e cola na página do pedido.</span></li><li><b>Baixe</b><span>O download aparece na mesma página quando o pagamento é confirmado.</span></li></ol>'
@@ -209,16 +209,16 @@ const quadroPacote = (kits) => {
 function indice(kits, ligada) {
   const e = economia(kits);
   const t = totais(kits);
-  const descricao = 'Kits em PDF com skills em português para o Claude: vender online, atender clientes, procurar emprego, dar aula e fazer vídeo curto. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
+  const descricao = 'Kits em PDF com skills em português para ChatGPT, Gemini, Claude e outras IAs: vender online, atender clientes, procurar emprego, dar aula e fazer vídeo curto. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
   return pagina(cabeca({
-    titulo: 'Kits de skills para o Claude, em português · DC Solutions', descricao, url: `${LOJA}/`,
+    titulo: 'Kits de skills de IA, em português · DC Solutions', descricao, url: `${LOJA}/`,
     imagem: `${LOJA}/assets/v4/skills/${capa(e.combo).arquivo}`,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: endereco(k), name: k.nome })) }],
   }), `<main id="content" class="sk">
 <div class="wrap">
 <section class="lj-destaque">
 ${banner('a', 'lj-destaque-foto', ' fetchpriority="high"')}
-<div><h1>Instruções prontas para o Claude trabalhar do seu jeito</h1>
+<div><h1>Instruções prontas para a sua IA trabalhar do seu jeito</h1>
 <p class="sk-sub">${t.kits} kits e ${t.skills} skills em português, em PDF e ZIP. A partir de ${preco(Math.min(...kits.map((k) => k.centavos)))}, pagando uma vez só.</p>
 <p class="lj-botoes"><a class="btn btn-anil" href="#kits">Ver os kits</a><a class="btn btn-linha" href="/${e.combo.slug}">Os ${e.n} por ${preco(e.combo.centavos)}</a></p></div>
 </section>
@@ -253,7 +253,7 @@ function exemploInteiro(k, kits) {
   const de = kits.find((y) => y.id === id);
   return `<section class="lj-sec lj-estreita" id="exemplo"><h2>Um exemplo inteiro</h2>
 <p class="sk-menor">Pessoas e empresas fictícias. Resposta completa, sem cortes, feita com uma skill ${combo ? `do ${esc(de.nome)}` : 'deste kit'}. O texto muda um pouco a cada pedido.</p>
-<div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p>${x.de.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="sk-resposta"><p class="sk-rotulo">O Claude devolve</p>${x.para_html}</div></div></section>`;
+<div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p>${x.de.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="sk-resposta"><p class="sk-rotulo">A IA devolve</p>${x.para_html}</div></div></section>`;
 }
 
 const demo = () => `<section class="lj-sec lj-estreita" id="demonstracao"><h2>Veja um vídeo feito com o kit</h2>
@@ -280,12 +280,12 @@ function paginaKit(k, kits, ligada) {
     ['Idioma', 'Português'],
     ['Skills', String(n)],
     ['Para que serve', esc(k.resumo)],
-    ['Precisa de quê', 'Conta no Claude (há plano gratuito com limite de uso; não incluída)'],
+    ['Precisa de quê', 'Conta em uma IA de conversa, como ChatGPT, Gemini ou Claude (não incluída)'],
     ['Entrega', 'Download na página do pedido, depois do Pix confirmado'],
   ];
   const outros = e.soltos.filter((x) => x !== k);
   return pagina(cabeca({
-    titulo: `${combo ? `Pacote com ${e.soltos.length} kits e ${n} skills` : `${k.nome}: ${n} skills`} em PDF para o Claude · DC Solutions`, descricao: k.resumo, url: endereco(k),
+    titulo: `${combo ? `Pacote com ${e.soltos.length} kits e ${n} skills` : `${k.nome}: ${n} skills`} em PDF para qualquer IA · DC Solutions`, descricao: k.resumo, url: endereco(k),
     imagem: `${LOJA}/assets/v4/skills/${capa(k).arquivo}`,
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'Product', name: k.nome, description: k.resumo, image: galeria(k).map((f) => `${LOJA}/assets/v4/skills/${f.arquivo}`), sku: 'dcskills-' + k.slug, category: 'Arquivo digital (PDF)', brand: { '@type': 'Brand', name: 'DC Solutions' }, offers: offer(k, ligada) },
@@ -325,13 +325,13 @@ ${migalhas([['Kits de skills', '/'], ['Condições']])}
 <h1>Condições da compra</h1>
 <p>Quem vende: DC SOLUTIONS LTDA, CNPJ 63.680.570/0001-90. Contato: <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.</p>
 <h2>O que você compra</h2>
-<p>Um arquivo digital em PDF com instruções (“skills”) para usar no Claude e um pacote .zip com as mesmas skills. Não há envio físico, curso nem assinatura.</p>
+<p>Um arquivo digital em PDF com instruções (“skills”) para usar em IAs de conversa, como ChatGPT, Gemini ou Claude, e um pacote .zip com as mesmas skills. Não há envio físico, curso nem assinatura.</p>
 <h2>Pagamento e entrega</h2>
 <p>${ligada ? 'Pagamento único por Pix.' : INDISPONIVEL + ' Quando abrir, o pagamento é único, por Pix.'} O download é liberado na página do pedido depois que o pagamento é confirmado.${email ? ' Depois do pagamento, enviamos por e-mail o recibo e o link do pedido.' : ''} Se perder o link, escreva para nós com o nome e o e-mail usados na compra.</p>
 <h2 id="garantia">Compra garantida: reembolso em até 7 dias</h2>
 <p>Você pode desistir da compra em até 7 dias corridos e receber o valor de volta, sem precisar explicar o motivo (artigo 49 do Código de Defesa do Consumidor). Escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a> com o link do pedido, ou com o nome e o e-mail usados na compra. Não envie o CPF nem o CNPJ por e-mail. Depois do reembolso, o download daquele pedido é desativado.</p>
 <h2>Uso do arquivo</h2>
-<p>Você pode usar as skills para você e no seu próprio negócio. Não pode revender nem distribuir o arquivo. Produto independente, sem vínculo com a Anthropic.</p>
+<p>Você pode usar as skills para você e no seu próprio negócio. Não pode revender nem distribuir o arquivo. Produto independente, sem vínculo com as empresas de IA citadas.</p>
 <h2 id="privacidade">Privacidade na compra</h2>
 <p>Pedimos nome (ou razão social), e-mail e CPF ou CNPJ. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF ou CNPJ não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF ou CNPJ. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
 <p>As páginas da loja (início, kits, pacote e esta) usam Microsoft Clarity, Google Analytics e Google Ads, que gravam cookies, para medir como as páginas e os anúncios funcionam. As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
@@ -402,6 +402,6 @@ export function paginasSkills(kits, ligada, email) {
 // caminhos dentro da loja ('' é a página inicial)
 export const urlsSkills = (kits) => ['', ...kits.map((k) => k.slug), 'condicoes'];
 
-export const llmsSkills = (kits, ligada) => `\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for Claude, sold by DC Solutions at skills.dcsolutions.app. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with Anthropic.\n\n- [All skill kits](${LOJA}/)\n` +
+export const llmsSkills = (kits, ligada) => `\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for any AI chat assistant (ChatGPT, Gemini, Claude and others), sold by DC Solutions at skills.dcsolutions.app. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with any AI company.\n\n- [All skill kits](${LOJA}/)\n` +
   kits.map((k) => `- [${k.nome}](${endereco(k)}): ${reais(k.centavos)}. ${k.resumo}\n`).join('') +
   `- [Purchase terms, refund and privacy](${LOJA}/condicoes)\n`;

@@ -94,11 +94,11 @@ const FATOS_SK = fatosCard(lerKits(R));
 const SK = totais(KITS);
 const QTD = `${SK.kits} kits, ${SK.skills} skills`;
 const FAQ_VENDA = COMPRA
-  ? 'Yes, one thing: skill kits (' + QTD + '), PDF files in Portuguese with ready-made instructions for Claude, at skills.dcsolutions.app. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
+  ? 'Yes, one thing: skill kits (' + QTD + '), PDF files in Portuguese with ready-made instructions for any AI chat assistant, at skills.dcsolutions.app. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
   : 'Not at the moment. This site shows our skill kits (' + QTD + ', PDF files in Portuguese, at skills.dcsolutions.app), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
 const TERMOS_VENDA = COMPRA
-  ? 'The skill kits are sold here: PDF files in Portuguese with instructions for Claude, paid once by Pix and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
-  : 'The skill kits are shown here, and purchase is not open yet. When it opens, they are PDF files in Portuguese with instructions for Claude, with a 7-day refund by email at <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.';
+  ? 'The skill kits are sold here: PDF files in Portuguese with instructions for any AI chat assistant, paid once by Pix and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
+  : 'The skill kits are shown here, and purchase is not open yet. When it opens, they are PDF files in Portuguese with instructions for any AI chat assistant, with a 7-day refund by email at <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.';
 const ABOUT_VENDA = 'It does not sell services. ' + (COMPRA
   ? 'The only thing sold on this website is our <a href="' + LOJA + '/" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese paid by Pix.'
   : 'This website also shows our <a href="' + LOJA + '/" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese; purchase here is not open yet.') + ' The other products have their own websites, terms of use and privacy policies.';
