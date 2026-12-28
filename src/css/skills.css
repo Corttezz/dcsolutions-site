@@ -96,7 +96,7 @@
 .lj-lista .lj-ic{width:19px;height:19px}
 
 .lj-leve{position:relative;overflow:hidden;display:flex;align-items:center;min-height:300px;margin-top:clamp(48px,6vw,80px);background:var(--anil);color:#fff;border-radius:var(--raio)}
-.lj-leve-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 10%}
+.lj-leve-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
 .lj-leve>div{position:relative;width:52%;padding:clamp(22px,4vw,48px)}
 .lj-leve h2{color:#fff}
 .lj-leve p{margin-top:10px}
