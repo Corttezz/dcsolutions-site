@@ -1,0 +1,57 @@
+/* kits de skills (#2163): páginas em português, sobre o sistema do site (anil, algodão, Barlow) */
+.sk{padding:clamp(28px,4vw,56px) 0 clamp(64px,8vw,112px)}
+.sk h1,.sk-compra h1{font-family:var(--cond);font-weight:700;color:var(--anil);font-size:clamp(42px,6vw,76px);line-height:.98;text-wrap:balance;overflow-wrap:break-word}
+.sk-sub{margin-top:16px;max-width:36em;font-size:clamp(18px,1.6vw,21px);text-wrap:pretty}
+.sk-menor{margin-top:10px;font-size:15px;color:var(--cinza)}
+.sk-preco{margin-top:14px;font-family:var(--cond);font-weight:700;font-size:40px;line-height:1;color:var(--anil)}
+.sk-aviso{margin-top:16px;padding:12px 16px;border:1.5px dashed var(--linha);border-radius:10px;font-weight:600;color:var(--anil)}
+.sk-nota{margin-top:24px;font-size:15px;color:var(--cinza)}
+/* duas classes: senão ".doc a" pinta o texto do botão da cor do fundo */
+.btn.btn-anil{margin-top:18px;background:var(--anil);color:var(--algodao);border:0;cursor:pointer;font-family:inherit}
+.btn.btn-anil:hover{background:var(--anil-claro)}
+.btn.btn-anil:disabled{opacity:.6;cursor:default}
+.sk-grade{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2vw,28px)}
+.sk-card a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start;height:100%;padding:18px;border:1.5px solid var(--linha);border-radius:var(--raio);background:#fff;text-decoration:none}
+.sk-card a:hover{border-color:var(--anil)}
+.sk-card img{width:100%;height:auto;border-radius:10px}
+.sk-card h2{font-family:var(--cond);font-weight:700;font-size:28px;line-height:1.05;color:var(--anil)}
+.sk-card p{margin-top:8px;font-size:16px}
+.sk-card .sk-preco{margin-top:14px;font-size:34px}
+.sk-card .sk-menor{font-size:14px}
+.sk-ver{display:inline-block;margin-top:14px;font-weight:600;color:var(--anil);border-bottom:2px solid currentColor}
+.sk-largo{grid-column:1/-1}
+.sk-largo a{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+.sk-produto{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+.sk-capa{width:100%;height:auto;border-radius:var(--raio)}
+.sk-texto{max-width:780px;margin-top:clamp(32px,4vw,56px)}
+.sk-texto h2{margin-top:44px;padding-top:28px;border-top:var(--pesponto) var(--linha);font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.05;color:var(--anil)}
+.sk-texto h2:first-child{margin-top:0}
+.sk-texto h3{margin-top:22px;font-weight:600;color:var(--anil);font-size:18px}
+.sk-texto p{margin-top:10px}
+.sk-skills{list-style:none;padding:0;margin-top:12px}
+.sk-skills li{padding:14px 0;border-bottom:1px solid var(--linha)}
+.sk-skills b,.sk-skills span{display:block}
+.sk-skills span{margin-top:2px;font-size:15px;color:var(--cinza)}
+.sk-passos{padding-left:22px;margin-top:12px;display:grid;gap:8px}
+.sk-exemplo{display:grid;gap:14px;margin-top:16px}
+.sk-exemplo>div{padding:18px 20px;border-radius:12px;background:#fff;border:1.5px solid var(--linha)}
+.sk-exemplo>div:last-child{border-color:var(--anil)}
+.sk-exemplo p:first-child{margin-top:0}
+.sk-rotulo{font-size:14px;font-weight:600;color:var(--cinza)}
+.sk-figuras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.sk-figuras img{width:100%;height:auto;border-radius:12px;border:1px solid var(--linha)}
+.sk-compra .wrap{max-width:560px}
+.sk-compra h1{font-size:clamp(36px,5vw,52px)}
+.sk-compra h2{margin-top:28px}
+.sk-compra label{display:block;margin-top:18px;font-weight:600;color:var(--anil)}
+.sk-compra input,.sk-compra textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;font:inherit;font-size:17px;color:var(--grafite);background:#fff;border:1.5px solid var(--linha);border-radius:10px}
+.sk-compra textarea{font-size:14px;word-break:break-all;resize:none}
+.sk-compra input:focus-visible,.sk-compra textarea:focus-visible{outline:3px solid var(--anil);outline-offset:1px}
+.sk-compra form .btn-anil{width:100%}
+.sk-erro{margin-top:16px;padding:12px 14px;border-radius:10px;background:#fbe9e7;color:#8a1c10;font-weight:600}
+.sk-qr{display:block;width:240px;height:240px;margin-top:18px;background:#fff;border-radius:10px;border:1.5px solid var(--linha)}
+.sk-guardar{margin-top:36px;padding:20px;border:2px solid var(--anil)}
+.sk-guardar p{margin-top:0}
+.sk-guardar input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px;margin-bottom:12px;border:1px solid var(--linha);background:transparent;color:inherit;text-overflow:ellipsis}
+@media (max-width:900px){.sk-grade{grid-template-columns:1fr}.sk-produto{grid-template-columns:1fr}.sk-capa{max-width:440px}}
+@media (max-width:520px){.sk-card a,.sk-largo a{grid-template-columns:1fr}.sk-figuras{grid-template-columns:1fr}}

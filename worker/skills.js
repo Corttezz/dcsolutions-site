@@ -1,0 +1,176 @@
+// Compra e entrega dos kits de skills (#2163). O endereço do pedido é assinado e a verdade é a cobrança no Asaas; a fila
+// (pedidos.js) só cuida da cobrança dupla e do e-mail. O CPF vai direto ao Asaas: nunca é guardado, registrado em log ou
+// posto em URL.
+import { KITS, PDFS } from './skills-dados.js';
+import { PREFIXO, asaas, consultar, registrar } from './asaas.js';
+import { hmac, iguais, lerToken, montarToken } from './token.js';
+import { fila } from './pedidos.js';
+import { emailLigado } from './email.js';
+
+export { PREFIXO, consultar, lerToken, montarToken };
+const CONTATO = '<a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>';
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+
+export function cpfValido(v) {
+  const d = String(v).replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const dig = (n) => {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += Number(d[i]) * (n + 1 - i);
+    const r = (s * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  return dig(9) === Number(d[9]) && dig(10) === Number(d[10]);
+}
+
+// limite de criação de pedido: o da Cloudflare (LIM_SKILLS) e uma contagem na memória deste isolado, de reserva
+const tentativas = new Map();
+async function passouDoLimite(env, ip) {
+  const max = Number(env.LIM_PEDIDOS || 5);
+  const agora = Date.now();
+  const l = (tentativas.get(ip) || []).filter((t) => agora - t < 600000);
+  l.push(agora);
+  if (tentativas.size > 5000) tentativas.clear();
+  tentativas.set(ip, l);
+  if (l.length > max) return true;
+  if (env.LIM_SKILLS) return !(await env.LIM_SKILLS.limit({ key: ip })).success;
+  return false;
+}
+
+const amanha = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(Date.now() + 86400000));
+const json = (status, corpo) => new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+
+async function criarPedido(req, env, url) {
+  if (env.COMPRA_SKILLS !== '1' || !env.ASAAS_API_KEY || !env.PEDIDO_SEGREDO || !env.PEDIDOS) return json(503, { erro: 'A compra pelo site não está aberta no momento.' });
+  if (req.headers.get('Origin') !== url.origin || !/^application\/json/.test(req.headers.get('Content-Type') || '')) return json(403, { erro: 'Pedido recusado. Atualize a página e tente de novo.' });
+  if (await passouDoLimite(env, req.headers.get('CF-Connecting-IP') || 'local')) return json(429, { erro: 'Muitas tentativas seguidas. Aguarde alguns minutos.' });
+  let b;
+  try {
+    const t = await req.text();
+    if (t.length > 2000) throw new Error('grande');
+    b = JSON.parse(t);
+  } catch { return json(400, { erro: 'Dados inválidos.' }); }
+  const kit = typeof b?.kit === 'string' && Object.hasOwn(KITS, b.kit) ? b.kit : null;
+  const nome = typeof b?.nome === 'string' ? b.nome.trim().replace(/\s+/g, ' ') : '';
+  const email = typeof b?.email === 'string' ? b.email.trim() : '';
+  const cpf = typeof b?.cpf === 'string' ? b.cpf.replace(/\D/g, '') : '';
+  if (!kit || !PDFS[kit]) return json(400, { erro: 'Kit não encontrado.' });
+  const invalido = (campo, erro) => json(400, { campo, erro });
+  if (nome.length < 3 || nome.length > 100 || !/\p{L}.* .*\p{L}/u.test(nome)) return invalido('nome', 'Informe nome e sobrenome.');
+  if (email.length > 150 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)) return invalido('email', 'O e-mail está incompleto ou com erro. Use o formato nome@exemplo.com.');
+  if (cpf.length !== 11) return invalido('cpf', `O CPF precisa ter 11 números. Você informou ${cpf.length}.`);
+  if (!cpfValido(cpf)) return invalido('cpf', 'Esse CPF não é válido: os números não conferem. Digite de novo.');
+  const { centavos, nome: nomeKit } = KITS[kit]; // o preço é sempre o do catálogo no servidor
+  const chave = await hmac(env.PEDIDO_SEGREDO, `dup|${kit}|${email.toLowerCase()}|${cpf}`);
+  const endereco = async (uuid) => json(200, { url: '/skills/pedido/' + (await montarToken(env.PEDIDO_SEGREDO, kit, uuid, centavos)) });
+  let uuid;
+  try {
+    let r = await fila(env, 'reservar', { chave, kit, centavos });
+    if (r.ocupado) return json(409, { erro: 'O seu Pix já está sendo gerado. Aguarde alguns segundos e tente de novo.' });
+    if (r.existente) {
+      // mesmo kit, e-mail e CPF com um Pix ainda aberto: volta a ele, sem cobrança nova
+      if ((await consultar(env, { uuid: r.uuid, centavos })).estado === 'aguardando') return endereco(r.uuid);
+      r = await fila(env, 'reservar', { chave, kit, centavos, outro: r.uuid });
+      if (!r.uuid || r.existente) return json(409, { erro: 'O seu Pix já está sendo gerado. Aguarde alguns segundos e tente de novo.' });
+    }
+    uuid = r.uuid;
+    // cliente sempre novo: nunca se busca nem se reaproveita cliente por CPF ou e-mail na conta dividida
+    const cliente = await asaas(env, 'POST', '/customers', { name: nome, email, cpfCnpj: cpf, externalReference: PREFIXO + 'c:' + chave, notificationDisabled: true });
+    const cobranca = await asaas(env, 'POST', '/payments', { customer: cliente.id, billingType: 'PIX', value: centavos / 100, dueDate: amanha(), description: `${nomeKit} (PDF) - DC Solutions`, externalReference: PREFIXO + uuid });
+    await fila(env, 'confirmar', { uuid, cobranca: cobranca.id });
+  } catch (e) {
+    registrar('criar', e);
+    if (uuid) await fila(env, 'liberar', { uuid }).catch(() => {});
+    return json(502, { erro: e.status === 400 ? 'O pagamento não aceitou os dados. Confira o nome, o e-mail e o CPF.' : 'Não foi possível gerar o Pix agora. Tente de novo em instantes.' });
+  }
+  return endereco(uuid);
+}
+
+// aviso do Asaas. A conta é dividida: o que não é nosso recebe 200 e não é olhado. O aviso só manda conferir a cobrança.
+async function aviso(req, env) {
+  if (!env.ASAAS_WEBHOOK_TOKEN || !env.PEDIDOS) return json(503, { erro: 'indisponível' });
+  if (!iguais(req.headers.get('asaas-access-token') || '', env.ASAAS_WEBHOOK_TOKEN)) return json(401, { erro: 'token' });
+  let ref;
+  try { ref = (await req.json())?.payment?.externalReference; } catch { return json(400, { erro: 'corpo' }); }
+  const m = typeof ref === 'string' && /^dcskills:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.exec(ref);
+  if (!m) return json(200, { ignorado: true });
+  try { await fila(env, 'processar', { uuid: m[1] }); } catch (e) { registrar('aviso', e); return json(500, { erro: 'tente de novo' }); }
+  return json(200, { ok: true });
+}
+
+const ajuda = `<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="/skills/condicoes">Condições</a></p>`;
+// pedido que não libera mais o arquivo não promete download nem e-mail
+const SEM_DOWNLOAD = ['vencido', 'estornado', 'contestado'];
+// sem o recibo por e-mail, este endereço é o único caminho de volta ao pedido: vai em destaque
+const linkDoPedido = (env, endereco) => `<div class="sk-guardar"><p><b>Guarde o link deste pedido.</b> É por ele que você volta aqui e baixa o arquivo, hoje ou depois.${emailLigado(env) ? ' Depois do pagamento, ele também vai para o seu e-mail.' : ' Salve agora nos favoritos ou num lugar seu.'}</p>
+<input id="link" type="text" readonly value="${esc(endereco)}" aria-label="Link do pedido">
+<p><button class="btn btn-anil" id="copiar-link" type="button">Copiar link</button></p></div>
+${ajuda}`;
+
+async function conteudo(env, url, token, pedido, r) {
+  const k = KITS[pedido.kit];
+  const cab = `<h1>Seu pedido</h1><p>${esc(k.nome)} · ${reais(pedido.centavos)}</p>`;
+  const estado = (titulo, texto) => `${cab}<div id="estado" data-e="${r.estado}"><h2>${titulo}</h2>${texto}</div>${SEM_DOWNLOAD.includes(r.estado) ? ajuda : linkDoPedido(env, `${url.origin}/skills/pedido/${token}`)}`;
+  const novo = `<p><a class="btn btn-anil" href="/skills/${pedido.kit}">Voltar ao kit</a></p>`;
+  if (r.estado === 'pago') return estado('Pagamento confirmado', `<p><a class="btn btn-anil" href="/skills/pedido/${token}/pdf" download>Baixar o PDF</a></p>`);
+  if (r.estado === 'vencido') return estado('Este Pix venceu', `<p>O pagamento não foi identificado no prazo. Se quiser o kit, faça um novo pedido.</p>${novo}`);
+  if (r.estado === 'estornado') return estado('Pagamento estornado', `<p>O valor deste pedido foi devolvido, ou a devolução está em andamento. O download foi desativado.</p>`);
+  if (r.estado === 'contestado') return estado('Pagamento contestado', `<p>Este pagamento está em contestação. O download fica desativado. Fale com ${CONTATO}.</p>`);
+  if (r.estado === 'em_analise') return estado('Pagamento em análise', `<p>Ainda não há confirmação. Atualize esta página mais tarde ou fale com ${CONTATO}.</p>`);
+  let pix = null;
+  try { pix = await asaas(env, 'GET', `/payments/${encodeURIComponent(r.cobranca.id)}/pixQrCode`); } catch (e) { registrar('pix', e); }
+  const qr = pix && /^[A-Za-z0-9+/=]+$/.test(pix.encodedImage || '')
+    ? `<img class="sk-qr" src="data:image/png;base64,${pix.encodedImage}" width="240" height="240" alt="QR Code do Pix deste pedido">
+<label for="pix">Pix copia e cola</label><textarea id="pix" rows="4" readonly>${esc(pix.payload)}</textarea>
+<p><button class="btn btn-anil" id="copiar-pix" type="button">Copiar o código Pix</button></p>`
+    : '<p>O código Pix não carregou. Atualize a página.</p>';
+  return estado('Aguardando o pagamento', `<p>Pague pelo aplicativo do seu banco. Esta página libera o download sozinha quando o pagamento for confirmado.</p>${qr}<p><button class="btn btn-anil" id="conferir" type="button">Já paguei, conferir</button></p><p class="sk-menor" id="conferido" role="status"></p><p class="sk-menor">Valor: ${reais(pedido.centavos)}. No banco, o recebedor aparece como DC SOLUTIONS LTDA.</p>`);
+}
+
+async function pagina(env, url, status, html) {
+  const casca = await env.ASSETS.fetch(new Request(new URL('/skills/_pedido', url)));
+  return new Response((await casca.text()).replace('[[CONTEUDO]]', () => html), { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+const naoEncontrado = (env, url) => pagina(env, url, 404, `<h1>Pedido não encontrado</h1><p>Confira se o link está completo. Se você pagou e não consegue abrir o pedido, fale com ${CONTATO}.</p><p><a class="btn btn-anil" href="/skills">Ver os kits</a></p>`);
+const semConsulta = (env, url) => pagina(env, url, 503, `<h1>Seu pedido</h1><p>Não foi possível consultar o pagamento agora. Atualize a página em instantes. Se continuar, fale com ${CONTATO}.</p>`);
+
+async function pedidoRota(env, url, token, acao) {
+  if (!env.PEDIDO_SEGREDO || !env.ASAAS_API_KEY) return acao === 'status' ? json(503, { estado: 'erro' }) : semConsulta(env, url);
+  const pedido = await lerToken(env.PEDIDO_SEGREDO, token, KITS);
+  if (!pedido) return acao === 'status' ? json(404, { estado: 'nao_encontrado' }) : naoEncontrado(env, url);
+  let r;
+  try { r = await consultar(env, pedido); } catch (e) {
+    registrar('consultar', e);
+    return acao === 'status' ? json(503, { estado: 'erro' }) : semConsulta(env, url);
+  }
+  if (acao === 'status') return json(r.estado === 'nao_encontrado' ? 404 : 200, { estado: r.estado });
+  if (r.estado === 'nao_encontrado') return naoEncontrado(env, url);
+  if (acao === 'pdf') {
+    if (r.estado !== 'pago' || !PDFS[pedido.kit]) return pagina(env, url, 403, await conteudo(env, url, token, pedido, r));
+    const bytes = Uint8Array.from(atob(PDFS[pedido.kit]), (c) => c.charCodeAt(0));
+    return new Response(bytes, { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${KITS[pedido.kit].arquivo}"` } });
+  }
+  return pagina(env, url, 200, await conteudo(env, url, token, pedido, r));
+}
+
+// devolve null quando o endereço não é da compra (o site segue normal). `seg`: cabeçalhos de segurança do site.
+export async function rotaSkills(req, env, url, seg) {
+  const p = url.pathname;
+  let res;
+  if (p === '/api/skills/pedido') {
+    res = req.method === 'POST' ? await criarPedido(req, env, url) : json(405, { erro: 'Método não aceito.' });
+  } else if (p === '/api/skills/asaas') {
+    res = req.method === 'POST' ? await aviso(req, env) : json(405, { erro: 'Método não aceito.' });
+  } else if (p.startsWith('/skills/pedido')) {
+    const m = /^\/skills\/pedido\/([A-Za-z0-9._-]+)(?:\/(status|pdf))?$/.exec(p);
+    if (req.method !== 'GET' && req.method !== 'HEAD') res = json(405, { erro: 'Método não aceito.' });
+    else res = m ? await pedidoRota(env, url, m[1], m[2]) : await naoEncontrado(env, url);
+  } else return null;
+  const h = new Headers(res.headers);
+  for (const [k, v] of Object.entries(seg)) h.set(k, v);
+  h.set('Cache-Control', 'private, no-store');
+  h.set('X-Robots-Tag', 'noindex, nofollow');
+  h.set('Referrer-Policy', 'no-referrer');
+  return new Response(res.body, { status: res.status, headers: h });
+}

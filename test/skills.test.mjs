@@ -1,0 +1,325 @@
+// Kits de skills (#2163): compra por Pix e e-mail, tudo simulado. uso: node ferramentas/build.mjs && node --test test/
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../worker/index.js';
+import { BUILD, KITS } from '../worker/skills-dados.js';
+import { montarRecibo } from '../worker/email.js';
+import { mundo } from '../ferramentas/mock-skills.mjs';
+
+const O = 'https://dcsolutions.app';
+const comprador = { nome: 'Maria de Teste', email: 'maria@example.com', cpf: '529.982.247-25' };
+const PROIBIDO = /Jo[aã]o Pereira|\bCEP\b|invoiceUrl|asaas\.com|telefone|\(\d{2}\) ?9?\d{4}-\d{4}/i;
+
+let ip = 0;
+const ir = (m, caminho, opcoes = {}) => worker.fetch(new Request(O + caminho, opcoes), m.env);
+const pedir = (m, corpo, cab = {}) => ir(m, '/api/skills/pedido', { method: 'POST', headers: { Origin: O, 'Content-Type': 'application/json', 'CF-Connecting-IP': '10.0.0.' + ++ip, ...cab }, body: JSON.stringify(corpo) });
+async function novo(m, kit = 'vendedor', extra = {}) {
+  const r = await pedir(m, { kit, ...comprador, ...extra });
+  assert.equal(r.status, 200);
+  const { url } = await r.json();
+  const cobranca = [...m.cobrancas.values()].at(-1);
+  return { url, cobranca, uuid: cobranca.externalReference.slice('dcskills:'.length) };
+}
+const aviso = (m, ref, token = 'token-de-teste') => ir(m, '/api/skills/asaas', { method: 'POST', headers: { 'asaas-access-token': token }, body: JSON.stringify({ event: 'PAYMENT_RECEIVED', payment: { externalReference: ref } }) });
+const estado = async (m, url) => (await (await ir(m, url + '/status')).json()).estado;
+async function semPdf(m, url) {
+  const r = await ir(m, url + '/pdf');
+  assert.notEqual(r.status, 200);
+  assert.ok(!(r.headers.get('content-type') || '').includes('pdf'));
+}
+
+test('pedido novo: preço do catálogo, referência dcskills, cliente novo sem avisos e sem "H2H"', async () => {
+  const m = mundo();
+  const { cobranca } = await novo(m, 'vendedor', { preco: 0.01, value: 0.01, centavos: 1 });
+  const cliente = m.clientes.get(cobranca.customer);
+  assert.equal(Math.round(cobranca.value * 100), KITS.vendedor.centavos, 'valor trocado no navegador é ignorado');
+  assert.equal(cobranca.billingType, 'PIX');
+  assert.match(cobranca.externalReference, /^dcskills:[0-9a-f-]{36}$/);
+  assert.match(cliente.externalReference, /^dcskills:c:[A-Za-z0-9_-]{24}$/);
+  assert.equal(cliente.notificationDisabled, true);
+  assert.ok(!('callback' in cobranca));
+  assert.doesNotMatch(JSON.stringify(cobranca), /h2h/i);
+  assert.deepEqual(m.chamadas.filter((c) => c.startsWith('GET /customers')), [], 'nunca busca cliente');
+  assert.doesNotMatch(JSON.stringify([...m.armazenamento.dados]), /maria|52998224725|529\.982/i, 'a fila não guarda dado pessoal');
+});
+
+test('pendente: mostra o Pix, sem PDF e sem e-mail', async () => {
+  const m = mundo();
+  const { url, uuid } = await novo(m);
+  assert.equal(await estado(m, url), 'aguardando');
+  const html = await (await ir(m, url)).text();
+  assert.match(html, /copia e cola/);
+  assert.doesNotMatch(html, PROIBIDO);
+  await semPdf(m, url);
+  await aviso(m, 'dcskills:' + uuid);
+  await m.alarme();
+  assert.equal(m.emails.length, 0);
+});
+
+test('pago com a página fechada: 1 e-mail pelo aviso; aviso repetido e alarme não mandam outro', async () => {
+  const m = mundo();
+  const { url, uuid, cobranca } = await novo(m);
+  cobranca.status = 'RECEIVED';
+  for (let i = 0; i < 3; i++) assert.equal((await aviso(m, 'dcskills:' + uuid)).status, 200);
+  await m.alarme();
+  assert.equal(m.emails.length, 1);
+  const e = m.emails[0];
+  assert.deepEqual(e.to, [comprador.email]);
+  assert.equal(e.attachments, undefined);
+  assert.ok(e.html.includes(`href="${O}${url}"`) && e.text.includes(O + url));
+  assert.doesNotMatch(e.html + e.text, /\/pdf|\.pdf/i);
+  assert.doesNotMatch(e.html + e.text, PROIBIDO);
+  const pdf = await ir(m, url + '/pdf');
+  assert.equal(pdf.status, 200);
+  assert.equal(pdf.headers.get('content-type'), 'application/pdf');
+  assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 4).toString(), '%PDF');
+});
+
+test('avisos ao mesmo tempo: um e-mail só', async () => {
+  const m = mundo();
+  const { uuid, cobranca } = await novo(m);
+  cobranca.status = 'CONFIRMED';
+  await Promise.all([aviso(m, 'dcskills:' + uuid), aviso(m, 'dcskills:' + uuid), m.alarme()]);
+  assert.equal(m.emails.length, 1);
+});
+
+test('sem aviso do Asaas, a conferência periódica manda o e-mail', async () => {
+  const m = mundo();
+  const { cobranca } = await novo(m);
+  assert.ok(m.armazenamento.alarme > Date.now(), 'alarme marcado');
+  await m.alarme();
+  assert.equal(m.emails.length, 0);
+  assert.ok(m.armazenamento.alarme, 'remarca enquanto houver pendente');
+  cobranca.status = 'RECEIVED';
+  await m.alarme();
+  assert.equal(m.emails.length, 1);
+});
+
+for (const [nome, mudanca, esperado] of [
+  ['vencido', { status: 'OVERDUE' }, 'vencido'],
+  ['estornado', { status: 'REFUNDED' }, 'estornado'],
+  ['estorno pedido', { status: 'RECEIVED', refunds: [{ status: 'PENDING' }] }, 'estornado'],
+  ['contestado', { status: 'CHARGEBACK_REQUESTED' }, 'contestado'],
+  ['recebido com contestação aberta', { status: 'RECEIVED', chargeback: { status: 'REQUESTED' } }, 'contestado'],
+  ['cobrança apagada', { status: 'RECEIVED', deleted: true }, 'nao_encontrado'],
+  ['cobrança de outro valor', { status: 'RECEIVED', value: 1 }, 'nao_encontrado'],
+  ['cobrança de outro produto', { status: 'RECEIVED', externalReference: 'h2h:123' }, 'nao_encontrado'],
+]) {
+  test(`${nome}: sem e-mail e sem PDF`, async () => {
+    const m = mundo();
+    const { url, uuid, cobranca } = await novo(m);
+    Object.assign(cobranca, mudanca);
+    assert.equal(await estado(m, url), esperado);
+    await semPdf(m, url);
+    await aviso(m, 'dcskills:' + uuid);
+    await m.alarme();
+    assert.equal(m.emails.length, 0);
+    assert.doesNotMatch(await (await ir(m, url)).text(), PROIBIDO);
+  });
+}
+
+test('id inventado, link adulterado e PDF por endereço direto não abrem nada', async () => {
+  const m = mundo();
+  const { url, cobranca } = await novo(m);
+  cobranca.status = 'RECEIVED';
+  const [kit, uuid, centavos, sig] = url.split('/').at(-1).split('.');
+  for (const t of [`${kit}.${crypto.randomUUID()}.${centavos}.${sig}`, `pacote.${uuid}.${centavos}.${sig}`, `${kit}.${uuid}.1.${sig}`, 'constructor.x.1.y', 'qualquer-coisa']) {
+    assert.equal((await ir(m, '/skills/pedido/' + t)).status, 404, t);
+    await semPdf(m, '/skills/pedido/' + t);
+  }
+  for (const p of ['/skills/vendedor.pdf', '/Kit-Vendedor-Online.pdf', '/assets/v4/skills/Kit-Vendedor-Online.pdf', '/saida/vendedor/Kit-Vendedor-Online.pdf', '/skills/_pedido', '/worker/skills-dados.js']) {
+    assert.equal((await ir(m, p)).status, 404, p);
+  }
+});
+
+test('aviso com token errado é recusado; de outro produto é ignorado sem consultar nada', async () => {
+  const m = mundo();
+  const { uuid, cobranca } = await novo(m);
+  cobranca.status = 'RECEIVED';
+  assert.equal((await aviso(m, 'dcskills:' + uuid, 'outro')).status, 401);
+  assert.equal((await aviso(m, 'dcskills:' + uuid, '')).status, 401);
+  const antes = m.chamadas.length;
+  for (const ref of ['h2h:abc', 'iqn-1', null, undefined, 'dcskills:c:abc', 'dcskills:nao-e-id']) assert.equal((await aviso(m, ref)).status, 200);
+  assert.equal(m.chamadas.length, antes);
+  assert.equal(m.emails.length, 0);
+});
+
+test('Resend fora do ar: o download continua e o e-mail sai depois', async () => {
+  const m = mundo();
+  const { url, uuid, cobranca } = await novo(m);
+  cobranca.status = 'RECEIVED';
+  m.resendForaDoAr = true;
+  assert.equal((await aviso(m, 'dcskills:' + uuid)).status, 200);
+  assert.equal(m.emails.length, 0);
+  assert.equal((await ir(m, url + '/pdf')).status, 200);
+  m.resendForaDoAr = false;
+  await m.alarme();
+  await m.alarme();
+  assert.equal(m.emails.length, 1);
+});
+
+test('pago há dias e sem recibo continua na conferência', async () => {
+  const m = mundo();
+  const { uuid, cobranca } = await novo(m);
+  cobranca.status = 'RECEIVED';
+  m.resendForaDoAr = true;
+  await aviso(m, 'dcskills:' + uuid);
+  const p = m.armazenamento.dados.get('p:' + uuid);
+  p.criado -= 5 * 86400000;
+  m.resendForaDoAr = false;
+  await m.alarme();
+  assert.equal(m.emails.length, 1);
+});
+
+test('e-mail desligado: nada é enviado, e quem comprou assim não recebe depois', async () => {
+  const m = mundo({ EMAIL_SKILLS: '0' });
+  const { url, uuid, cobranca } = await novo(m);
+  cobranca.status = 'RECEIVED';
+  await aviso(m, 'dcskills:' + uuid);
+  await m.alarme();
+  assert.equal(m.emails.length, 0);
+  assert.doesNotMatch(await (await ir(m, url)).text(), /vai para o seu e-mail/);
+  m.env.EMAIL_SKILLS = '1';
+  await m.alarme();
+  assert.equal(m.emails.length, 0);
+});
+
+// frases que só valem com o recibo ligado
+const PROMETE_EMAIL = /enviamos por e-mail|vai para o seu e-mail|recibo|Resend|receipt|send you|(enviar|enviado|receber[aá]?)[^.<]{0,40}por e-mail/i;
+
+test('venda sem e-mail: paga, baixa pelo link (hoje e depois), zero envio e nenhum texto promete e-mail', { skip: BUILD.email && 'build com o e-mail' }, async () => {
+  const m = mundo({ EMAIL_SKILLS: '0', RESEND_API_KEY: undefined, ASAAS_WEBHOOK_TOKEN: undefined });
+  const paginas = ['/', '/about', '/privacy', '/terms', '/llms.txt', '/skills', '/skills/condicoes', ...Object.keys(KITS).flatMap((k) => ['/skills/' + k, ...(BUILD.compra ? ['/skills/comprar/' + k] : [])])];
+  for (const p of paginas) {
+    const r = await ir(m, p);
+    assert.equal(r.status, 200, p);
+    assert.doesNotMatch(await r.text(), PROMETE_EMAIL, p);
+  }
+  const { url, cobranca } = await novo(m);
+  assert.doesNotMatch(await (await ir(m, url)).text(), PROMETE_EMAIL, 'pedido pendente');
+  cobranca.status = 'RECEIVED';
+  const html = await (await ir(m, url)).text();
+  assert.match(html, /Baixar o PDF/);
+  assert.match(html, /Guarde o link deste pedido/);
+  assert.ok(html.includes(`value="${O}${url}"`) && html.includes('>Copiar link</button>'));
+  assert.doesNotMatch(html, PROMETE_EMAIL, 'pedido pago');
+  assert.equal((await ir(m, url + '/pdf')).status, 200);
+  const antes = m.chamadas.length;
+  await m.alarme();
+  assert.equal(m.chamadas.length, antes, 'sem consulta periódica ao Asaas');
+  m.armazenamento.dados.clear(); // o link não depende da fila, que apaga o pedido depois de 30 dias
+  assert.equal((await ir(m, url + '/pdf')).status, 200);
+  assert.equal(m.emails.length, 0);
+});
+
+test('cobrança dupla: o mesmo pedido volta enquanto o Pix está aberto; pago, gera outro', async () => {
+  const m = mundo();
+  const a = await novo(m);
+  const b = await (await pedir(m, { kit: 'vendedor', ...comprador, email: 'MARIA@example.com' })).json();
+  assert.equal(b.url, a.url);
+  assert.equal(m.cobrancas.size, 1);
+  a.cobranca.status = 'RECEIVED';
+  const c = await novo(m);
+  assert.notEqual(c.url, a.url);
+  assert.equal(m.cobrancas.size, 2);
+});
+
+test('dois cliques ao mesmo tempo geram uma cobrança só', async () => {
+  const m = mundo();
+  const r = await Promise.all([pedir(m, { kit: 'vendedor', ...comprador }), pedir(m, { kit: 'vendedor', ...comprador })]);
+  assert.ok(r.some((x) => x.status === 200) && r.every((x) => x.status === 200 || x.status === 409), r.map((x) => x.status).join());
+  assert.equal(m.cobrancas.size, 1);
+  // enquanto a primeira ainda está criando a cobrança, a segunda recebe o pedido de espera
+  const lento = mundo();
+  const falso = lento.asaasFetch;
+  let soltar;
+  const porta = new Promise((ok) => (soltar = ok));
+  lento.asaasFetch = async (...a) => { await porta; return falso(...a); };
+  const primeira = pedir(lento, { kit: 'vendedor', ...comprador });
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.equal((await pedir(lento, { kit: 'vendedor', ...comprador })).status, 409);
+  soltar();
+  assert.equal((await primeira).status, 200);
+  assert.equal(lento.cobrancas.size, 1);
+});
+
+test('falha no Asaas libera a trava e permite tentar de novo', async () => {
+  const m = mundo();
+  m.asaasForaDoAr = true;
+  assert.equal((await pedir(m, { kit: 'vendedor', ...comprador })).status, 502);
+  m.asaasForaDoAr = false;
+  await novo(m);
+});
+
+test('compra desligada, sem fila, origem de fora, dados ruins e limite por rede', async () => {
+  for (const extra of [{ COMPRA_SKILLS: '0' }, { ASAAS_API_KEY: undefined }]) {
+    assert.equal((await pedir(mundo(extra), { kit: 'vendedor', ...comprador })).status, 503);
+  }
+  const semFila = mundo();
+  delete semFila.env.PEDIDOS;
+  assert.equal((await pedir(semFila, { kit: 'vendedor', ...comprador })).status, 503);
+  const m = mundo();
+  assert.equal((await pedir(m, { kit: 'vendedor', ...comprador }, { Origin: 'https://outro.site' })).status, 403);
+  for (const ruim of [{ kit: 'nao-existe' }, { kit: 'vendedor', cpf: '111.111.111-11' }, { kit: 'vendedor', email: 'x@y' }, { kit: 'vendedor', nome: 'Maria' }]) {
+    assert.equal((await pedir(m, { ...comprador, ...ruim })).status, 400);
+  }
+  assert.equal(m.cobrancas.size, 0);
+  const l = mundo({ LIM_PEDIDOS: '3' });
+  const st = [];
+  for (let i = 0; i < 5; i++) st.push((await pedir(l, { kit: 'nao-existe' }, { 'CF-Connecting-IP': '9.9.9.9' })).status);
+  assert.deepEqual(st, [400, 400, 400, 429, 429]);
+});
+
+// padrão de e-mails dos produtos (orquestracao/padroes/emails-padrao.md)
+test('e-mail segue o padrão da casa', () => {
+  const r = montarRecibo({ kit: 'Kit Vendedor Online', centavos: 2990, pedido: crypto.randomUUID(), url: O + '/skills/pedido/x', pagoEm: '2026-12-28' });
+  const tudo = r.assunto + r.html + r.texto;
+  assert.doesNotMatch(tudo, /dia\(s\)|—|\p{Extended_Pictographic}(?<!©)|gradient|letter-spacing|→|➜/u);
+  assert.doesNotMatch(r.assunto, /!/);
+  assert.match(r.html, /<html lang="pt-BR">/);
+  assert.match(r.html, /width="600"/);
+  assert.match(r.html, /content="light"/);
+  assert.doesNotMatch(r.html, /<style|class=/);
+  assert.equal((r.html.match(/<a /g) || []).length, 1, 'um botão só');
+  assert.ok(r.html.includes('icone-192.png') && r.html.includes('DC Solutions'));
+  assert.ok(r.html.includes(`© ${new Date().getFullYear()}`));
+  assert.match(tudo, /R\$ 29,90/);
+  assert.match(tudo, /reembolso em até 7 dias/);
+  assert.doesNotMatch(tudo, PROIBIDO);
+});
+
+test('páginas públicas: sem endereço, telefone ou link de fatura', async () => {
+  const m = mundo();
+  for (const p of ['/', '/skills', '/skills/condicoes', '/privacy', '/terms', ...Object.keys(KITS).map((k) => '/skills/' + k)]) {
+    const r = await ir(m, p);
+    assert.equal(r.status, 200, p);
+    assert.doesNotMatch(await r.text(), /Jo[aã]o Pereira|invoiceUrl|asaas\.com\/i\//i, p);
+  }
+});
+
+test('pedido que não libera o arquivo não promete download nem e-mail', async () => {
+  for (const status of ['REFUNDED', 'CHARGEBACK_REQUESTED', 'OVERDUE']) {
+    const m = mundo();
+    const { url, cobranca } = await novo(m);
+    cobranca.status = status;
+    const html = await (await ir(m, url)).text();
+    assert.doesNotMatch(html, /baixa o arquivo|vai para o seu e-mail|Guarde o link/, status);
+    assert.match(html, /contato@dcsolutions\.app/, status);
+  }
+});
+
+test('erro de dado diz o campo e o que está errado', async () => {
+  const m = mundo();
+  const erro = async (extra) => (await pedir(m, { kit: 'vendedor', ...comprador, ...extra })).json();
+  assert.equal((await erro({ nome: 'Maria' })).campo, 'nome');
+  assert.equal((await erro({ email: 'x@y' })).campo, 'email');
+  assert.match((await erro({ cpf: '123' })).erro, /11 números\. Você informou 3/);
+  assert.equal((await erro({ cpf: '111.111.111-11' })).campo, 'cpf');
+});
+
+test('rodapé em português lista os kits e /about cita os kits', async () => {
+  const m = mundo();
+  const rodape = (await (await ir(m, '/skills')).text()).split('<footer')[1];
+  for (const k of Object.keys(KITS)) assert.ok(rodape.includes(`href="/skills/${k}"`), k);
+  assert.match(await (await ir(m, '/about')).text(), /href="\/skills"/);
+});

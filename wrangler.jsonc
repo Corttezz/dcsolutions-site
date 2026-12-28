@@ -15,6 +15,15 @@
     { "pattern": "dcsolutions.app", "custom_domain": true },
     { "pattern": "www.dcsolutions.app", "custom_domain": true }
   ],
-  "vars": { "VITRINE_V2": "1", "VITRINE_V3": "1", "VITRINE_V4": "1" },
+  // Kits de skills (#2163). COMPRA_SKILLS "1" liga a compra e EMAIL_SKILLS "1" o recibo. Para ligar:
+  // 1) segredos ASAAS_API_KEY e PEDIDO_SEGREDO (guardar também no Cofre, para ferramentas/refazer-link.mjs). Para o recibo, ainda
+  //    ASAAS_WEBHOOK_TOKEN e RESEND_API_KEY (só envio, só dcsolutions.app); sem eles a venda funciona com EMAIL_SKILLS "0";
+  // 2) acrescentar "durable_objects": { "bindings": [{ "name": "PEDIDOS", "class_name": "Pedidos" }] } e
+  //    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pedidos"] }] (depois disso, "wrangler rollback" não volta
+  //    para antes da migração: desligar a compra é COMPRA_SKILLS "0" e novo deploy);
+  // 3) só com o recibo: cadastrar no Asaas o aviso https://dcsolutions.app/api/skills/asaas com o mesmo token; 4) build e deploy.
+  // Sem o binding PEDIDOS a compra fica fechada.
+  "vars": { "VITRINE_V2": "1", "VITRINE_V3": "1", "VITRINE_V4": "1", "COMPRA_SKILLS": "0", "EMAIL_SKILLS": "0", "ASAAS_ENV": "production" },
+  "ratelimits": [{ "name": "LIM_SKILLS", "namespace_id": "2163", "simple": { "limit": 5, "period": 60 } }],
   "observability": { "enabled": true }
 }

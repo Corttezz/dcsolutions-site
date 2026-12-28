@@ -1,5 +1,8 @@
 // Worker do dcsolutions.app: www -> apex, cabeçalhos de segurança e cache dos assets estáticos.
 import { CSP } from './csp.js';
+import { rotaSkills } from './skills.js';
+
+export { Pedidos } from './pedidos.js';
 
 const SEG = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
@@ -33,6 +36,11 @@ export default {
     if (p === '/blog') return redir(url.origin + '/blog/' + url.search);
     const post = /^\/blog\/([a-z0-9-]+)(\/|\.html)$/.exec(p);
     if (post) return redir(url.origin + '/blog/' + post[1] + url.search);
+    // Kits de skills (#2163): criação do pedido, página do pedido e download. A casca da página do pedido não abre direto.
+    const skills = await rotaSkills(req, env, url, SEG);
+    if (skills) return skills;
+    const casca = /^\/skills\/_pedido(\.html)?$/.test(p);
+
     // Vitrine v2 atrás da flag VITRINE_V2 ('1' liga). Desligada: / segue igual e /vitrine-v2.html dá 404.
     const ligada = env.VITRINE_V2 === '1';
     // Vitrine v3 (revisão 08/11) atrás da flag VITRINE_V3 ('1' liga; tem prioridade sobre a v2).
@@ -46,13 +54,14 @@ export default {
     const v4 = env.VITRINE_V4 === '1';
     const V4 = { '/': '/vitrine-v4', '/privacy': '/privacy-v4', '/terms': '/terms-v4', '/about': '/about-v4', '/press': '/press-v4' };
     // SEO DC-5 (13/11): /privacy/ e /terms/ dão 301 para a versão sem barra (antes respondiam 200 com o mesmo conteúdo).
-    const R301 = { '/privacy/': '/privacy', '/terms/': '/terms', '/about/': '/about', '/press/': '/press', '/about.html': '/about', '/press.html': '/press', '/en': '/','/en/': '/', '/privacidade': '/privacy', '/privacidade/': '/privacy', '/privacidade.html': '/privacy', '/termos': '/terms', '/termos/': '/terms', '/termos.html': '/terms' };
+    const R301 = { '/privacy/': '/privacy', '/terms/': '/terms', '/about/': '/about', '/press/': '/press', '/skills/': '/skills', '/about.html': '/about', '/press.html': '/press', '/en': '/','/en/': '/', '/privacidade': '/privacy', '/privacidade/': '/privacy', '/privacidade.html': '/privacy', '/termos': '/terms', '/termos/': '/terms', '/termos.html': '/terms' };
     const paginaV4 = /^\/(vitrine-v4|privacy-v4|terms-v4|about-v4|press-v4|404-v4)(\.html)?$/.test(p);
     const antigaPt = /^\/(vitrine-v2|vitrine-v3(-en)?|privacidade-v3|termos-v3|404-v3|404|sitemap-v3)(\.(html|xml))?$/.test(p);
     if (v4 && R301[p]) return redir(url.origin + R301[p] + url.search);
     let alvo = req;
     let status;
-    if (v4 && V4[p]) alvo = new Request(new URL(V4[p], url), req);
+    if (casca) status = 404;
+    else if (v4 && V4[p]) alvo = new Request(new URL(V4[p], url), req);
     else if (v4 && antigaPt) status = 404;
     else if (paginaV4 && !v4) { alvo = new Request(new URL('/404', url), req); status = 404; }
     else if (p === '/sitemap.xml' && !v4) alvo = new Request(new URL('/sitemap-v3.xml', url), req);

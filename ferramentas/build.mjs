@@ -5,6 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { lerPosts, paginaPost, paginaIndice, INDEXNOW_KEY } from './blog.mjs';
+import { lerKits, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills } from './skills.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = path.join(R, 'src');
@@ -78,6 +79,31 @@ for (const p of POSTS) PAGINAS.push([{ html: paginaPost(p) }, `blog/${p.slug}.ht
 PAGINAS.push([{ html: paginaIndice(POSTS) }, 'blog/index.html', 'partes/rodape-v4.html', 'v4']);
 const cssV3 = minCss('css/v3.css');
 const cssV4 = cssV3 + minCss('css/v4.css');
+// Kits de skills (#2163). A chave COMPRA_SKILLS do wrangler.jsonc decide se as páginas saem com o botão de compra
+// (a variável de ambiente troca só para o preview local).
+const VARS = JSON.parse(fs.readFileSync(path.join(R, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, '')).vars || {};
+const COMPRA = (process.env.COMPRA_SKILLS ?? VARS.COMPRA_SKILLS) === '1';
+// EMAIL_SKILLS desligado: nenhuma página promete recibo nem kit por e-mail
+const EMAIL = (process.env.EMAIL_SKILLS ?? VARS.EMAIL_SKILLS) === '1';
+const KITS = lerKits(R);
+gravarDados(R, KITS, COMPRA, EMAIL);
+PAGINAS.push(...paginasSkills(KITS, COMPRA, EMAIL));
+const cssSkills = cssV4 + minCss('css/skills.css');
+// frases que mudam com a chave (o FAQ visível e o JSON-LD têm de dizer o mesmo)
+const FATOS_SK = fatosCard(lerKits(R));
+const FAQ_VENDA = COMPRA
+  ? 'Yes, one thing: skill kits, PDF files in Portuguese with ready-made instructions for Claude, at dcsolutions.app/skills. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
+  : 'Not at the moment. This site shows our skill kits (PDF files in Portuguese, at dcsolutions.app/skills), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
+const TERMOS_VENDA = COMPRA
+  ? 'The skill kits are sold here: PDF files in Portuguese with instructions for Claude, paid once by Pix and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
+  : 'The skill kits are shown here, and purchase is not open yet. When it opens, they are PDF files in Portuguese with instructions for Claude, with a 7-day refund by email at <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.';
+const ABOUT_VENDA = 'It does not sell services. ' + (COMPRA
+  ? 'The only thing sold on this website is our <a href="/skills" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese paid by Pix.'
+  : 'This website also shows our <a href="/skills" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese; purchase here is not open yet.') + ' The other products have their own websites, terms of use and privacy policies.';
+const PRIVACIDADE_EMAIL = EMAIL
+  ? 'Your email address is also used to send you the receipt and the order link, through Resend, our email service.'
+  : 'Your email address is also used to find your purchase and to answer you about it.';
+const RODAPE_KITS = KITS.map((k) => `<li><a href="/skills/${k.slug}">${k.nome}</a></li>`).join('');
 // JSON-LD da v3: logo novo, as 5 marcas (PartiuGringa e Grimoire sem URL) e quem faz (só o nome, sem links)
 const jsonldV3 = JSON.stringify({
   ...JSON.parse(jsonld),
@@ -146,14 +172,22 @@ const GTM_NOSCRIPT = '<noscript><iframe src="https://www.googletagmanager.com/ns
 const CLARITY = '<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};c.addEventListener("load",function(){t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);});})(window,document,"clarity","script","zd7s4jl9z8");</script>';
 for (const [src, dst, rod, v3, legado] of PAGINAS) {
   const m = v3 ? marcaV3 : marca;
-  const topoV3 = v3 && ler(v3 === 'v4' ? 'partes/topo-v4.html' : v3 === 'en' ? 'partes/topo-v3-en.html' : 'partes/topo-v3.html').replaceAll('{{MARCA}}', m);
+  // 'pt4' (kits, em português) e 'priv' (compra e pedido, sem analytics) usam o visual da v4
+  const pt = v3 === 'pt4' || v3 === 'priv';
+  const topoV3 = v3 && ler(pt ? 'partes/topo-pt.html' : v3 === 'v4' ? 'partes/topo-v4.html' : v3 === 'en' ? 'partes/topo-v3-en.html' : 'partes/topo-v3.html').replaceAll('{{MARCA}}', m);
   const nome = typeof src === 'object' ? dst : src;
   let s = (typeof src === 'object' ? src.html : legado ? cabecaLegadoV3(ler(src)) : ler(src))
     .replaceAll('{{TOPO}}', v3 ? topoV3 : topo)
-    .replaceAll('{{RODAPE}}', rod ? ler(rod).replaceAll('{{MARCA}}', m) : rodape)
+    .replaceAll('{{RODAPE}}', rod ? ler(rod).replaceAll('{{MARCA}}', m).replace('<!--KITS-->', () => RODAPE_KITS) : rodape)
     .replaceAll('{{PRELOAD_V3}}', PRELOAD_V3)
     .replaceAll('{{ICONES_V3}}', ICONES_V3)
-    .replaceAll('{{CSS}}', v3 === 'v4' ? cssV4 : v3 ? cssV3 : css)
+    .replaceAll('{{CSS}}', pt ? cssSkills : v3 === 'v4' ? cssV4 : v3 ? cssV3 : css)
+    .replaceAll('{{FAQ_VENDA}}', FAQ_VENDA)
+    .replace(/\{\{(SK_[A-Z]+)\}\}/g, (_, n) => FATOS_SK[n])
+    .replaceAll('{{TERMOS_VENDA}}', TERMOS_VENDA)
+    .replaceAll('{{ABOUT_VENDA}}', ABOUT_VENDA)
+    .replaceAll('{{KITS_EMAIL}}', PRIVACIDADE_EMAIL)
+    .replaceAll('{{KITS_STATUS}}', COMPRA ? 'Live' : 'Not on sale yet')
     .replaceAll('{{CABECA_JS}}', cab)
     .replaceAll('{{CORPO_JS}}', corpo)
     .replaceAll('{{JSONLD_V3}}', jsonldV3)
@@ -162,7 +196,7 @@ for (const [src, dst, rod, v3, legado] of PAGINAS) {
     .replaceAll('{{JSONLD}}', jsonld);
   if (/\{\{[A-Z_]+\}\}/.test(s)) throw new Error('marcador sobrando em ' + nome);
   if (/ style="/.test(s)) throw new Error('style inline em ' + nome + ' (a CSP bloqueia)');
-  if (v3 === 'v4') { if (!s.includes('</head>')) throw new Error('sem </head> em ' + nome); s = s.replace('</head>', GTM + CLARITY + '</head>'); if (!/<body[^>]*>/.test(s)) throw new Error('sem <body> em ' + nome); s = s.replace(/<body[^>]*>/, (m) => m + GTM_NOSCRIPT); }
+  if (v3 === 'v4' || v3 === 'pt4') { if (!s.includes('</head>')) throw new Error('sem </head> em ' + nome); s = s.replace('</head>', GTM + CLARITY + '</head>'); if (!/<body[^>]*>/.test(s)) throw new Error('sem <body> em ' + nome); s = s.replace(/<body[^>]*>/, (m) => m + GTM_NOSCRIPT); }
   // o blog não passa pelo aperto de espaços: ele comeria o espaço entre um link e o negrito do texto do post
   if (!dst.startsWith('blog/')) s = s.replace(/>\s+</g, '><');
   fs.mkdirSync(path.dirname(path.join(D, dst)), { recursive: true });
@@ -193,7 +227,8 @@ const llmsBlog = POSTS.length
   ? '\n## Blog\n\n- [Blog](https://dcsolutions.app/blog/): Articles from DC Solutions on how we plan, build, launch and look after small digital products.\n' +
     [...POSTS].sort((a, b) => (b.data > a.data ? 1 : -1)).map((p) => `- [${p.titulo}](https://dcsolutions.app/blog/${p.slug}): ${p.descricao}\n`).join('')
   : '';
-fs.writeFileSync(path.join(D, 'llms.txt'), fs.readFileSync(path.join(S, 'llms.txt'), 'utf8').trimEnd() + '\n' + llmsBlog);
+const llmsKits = llmsSkills(KITS, COMPRA);
+fs.writeFileSync(path.join(D, 'llms.txt'), fs.readFileSync(path.join(S, 'llms.txt'), 'utf8').trimEnd() + '\n' + llmsKits + llmsBlog);
 fs.writeFileSync(path.join(D, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://dcsolutions.app/sitemap.xml\n');
 // /app-ads.txt (12/12, #1665): linha do AdMob do app Constante; texto puro, sem redirect.
 fs.writeFileSync(path.join(D, 'app-ads.txt'), fs.readFileSync(path.join(S, 'app-ads.txt'), 'utf8'));
@@ -201,12 +236,13 @@ fs.writeFileSync(path.join(D, 'app-ads.txt'), fs.readFileSync(path.join(S, 'app-
 const sitemap = (us, lm = {}) => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   us.map((u) => `<url><loc>https://dcsolutions.app/${u}</loc>${lm[u] ? `<lastmod>${lm[u]}</lastmod>` : ''}</url>`).join('') + '</urlset>\n';
 // lastmod (SEO DC-11): data real da última mudança de cada página. ATUALIZE ao publicar mudança na página.
-const LASTMOD_V4 = { '': '2026-11-13', privacy: '2026-11-18', terms: '2026-11-13', about: '2026-11-13', press: '2026-11-13' };
+const LASTMOD_V4 = { '': '2026-12-28', privacy: '2026-12-28', terms: '2026-12-28', about: '2026-12-28', press: '2026-11-13' };
 // blog: cada post com lastmod (atualizado ou data); o índice /blog/ só entra quando houver post (sem post ele tem noindex)
 const blogUrls = POSTS.map((p) => `blog/${p.slug}`);
 for (const p of POSTS) LASTMOD_V4[`blog/${p.slug}`] = p.atualizado || p.data;
+for (const u of urlsSkills(KITS)) LASTMOD_V4[u] = '2026-12-28';
 if (POSTS.length) LASTMOD_V4['blog/'] = POSTS.map((p) => p.atualizado || p.data).sort().pop();
-fs.writeFileSync(path.join(D, 'sitemap.xml'), sitemap(['', 'privacy', 'terms', 'about', 'press', ...(POSTS.length ? ['blog/', ...blogUrls] : [])], LASTMOD_V4));
+fs.writeFileSync(path.join(D, 'sitemap.xml'), sitemap(['', 'privacy', 'terms', 'about', 'press', ...urlsSkills(KITS), ...(POSTS.length ? ['blog/', ...blogUrls] : [])], LASTMOD_V4));
 // IndexNow: a chave é pública por definição (o arquivo na raiz prova que o site é nosso); o ping é ferramentas/indexnow.mjs
 fs.writeFileSync(path.join(D, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 // manifest (SEO DC-13), com os ícones da marca Anel
