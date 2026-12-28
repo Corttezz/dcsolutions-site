@@ -392,7 +392,7 @@ test('pacote instalável: só no pedido pago, o do kit certo, e a venda não pro
     assert.match(z.headers.get('content-disposition'), /filename="[A-Za-z0-9-]+-skills\.zip"/);
     assert.ok(Buffer.from(await z.arrayBuffer()).equals(fs.readFileSync(path.join(origem, id + '.zip'))), kit);
     const venda = await (await loja(m, '/' + kit)).text();
-    assert.doesNotMatch(venda, /para instalar/i, kit);
+    assert.doesNotMatch(venda, /instalar/i, kit);
     assert.match(venda, /<div class="sk-exemplo">/, 'exemplo inteiro: ' + kit);
   }
 });

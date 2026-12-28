@@ -176,7 +176,7 @@ const PERGUNTAS = [
   ['O que é uma skill?', 'Um texto de instruções que ensina a IA a fazer uma tarefa sempre do mesmo jeito.'],
   ['Como recebo o que comprei?', 'Depois que o Pix é confirmado, os botões de download aparecem na página do seu pedido. Guarde o link dela para baixar de novo.'],
   ['Preciso de quê para usar?', 'De uma conta em uma IA de conversa, como ChatGPT, Gemini ou Claude. A conta não está incluída, e os limites de uso são os do seu plano nela. Basta colar o texto da skill na conversa.'],
-  ['Funciona em qual IA?', 'Em qualquer IA de conversa: a skill é um texto de instruções. Onde a IA aceita arquivos de skill, você também pode instalar o .zip. Os recursos, como gerar arquivos, mudam de uma para outra.'],
+  ['Funciona em qual IA?', 'Em qualquer IA de conversa: a skill é um texto de instruções. O pacote também traz um .zip por skill, para usar onde a IA aceita esse tipo de arquivo. Os recursos, como gerar arquivos, mudam de uma para outra.'],
   ['Posso usar no meu negócio?', 'Sim. Só não pode revender nem distribuir o arquivo.'],
   ['Para quem não serve?', 'Para quem procura um programa instalável, um curso em vídeo ou resultado garantido. A IA pode errar: confira nomes, valores e prazos antes de usar.'],
 ];
