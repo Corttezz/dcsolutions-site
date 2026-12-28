@@ -1,6 +1,7 @@
 // Imagens da loja dos kits (#2299): desenhadas em HTML e fotografadas num Chrome, sem foto de gente.
 // Tema de IA: núcleo com as skills ligadas, janela de conversa e cartões de skill. Texto e preço saem do catálogo.
 // uso: PUPPETEER=<pasta com puppeteer-core> node ferramentas/imagens-skills.mjs
+// SO=pacote/3-conteudo,animacao/5-uso-2 refaz só essas imagens, sem mexer nas outras nem nos banners
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
@@ -19,7 +20,7 @@ const PRODUTOS = {
   atendimento: { id: 'whatsapp', cor: '#33D695', curto: 'Atendimento', frase: 'orçar, cobrar e trazer cliente de volta', uso: ['Responda bem, até quando pedem desconto', 'negociacao-sem-prejuizo'], uso2: ['Anotação solta vira orçamento claro', 'orcamento-que-fecha'] },
   emprego: { id: 'emprego', cor: '#FF7A5C', curto: 'Emprego', frase: 'currículo, recrutador e entrevista', uso: ['Um currículo ajustado para cada vaga', 'curriculo-para-vaga'], uso2: ['Treine a entrevista antes do dia', 'treino-de-entrevista'] },
   professor: { id: 'professor', cor: '#FFC940', curto: 'Professor', frase: 'aula, prova, adaptação e parecer', uso: ['Aula planejada minuto a minuto', 0], uso2: ['Prova, correção e parecer com critério', 1] },
-  animacao: { id: 'animacao', cor: '#FF66B5', curto: 'Vídeo Animado', frase: 'roteiro, desenho e legenda', uso: ['Um personagem para vender por você', 0], uso2: ['O mesmo personagem em todas as cenas', 1], nota: 'O gerador de imagem não está incluído.' },
+  animacao: { id: 'animacao', cor: '#FF66B5', curto: 'Vídeo Animado', frase: 'roteiro, desenho e legenda', uso: ['Um personagem para vender por você', 0], uso2: ['O mesmo personagem em todas as cenas', 'estilo-visual'], nota: 'O gerador de imagem não está incluído.' },
 };
 const kit = (slug) => catalogo.find((k) => k.id === PRODUTOS[slug].id);
 const COMBO = catalogo.find((k) => k.id === 'combo');
@@ -156,7 +157,7 @@ const pacoteUso = () => {
 };
 const pacoteConteudo = () => tela(COR_PACOTE, `${topo('As 30 skills do pacote', '', 72)}
 <div class="a" style="left:50px;right:50px;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:22px">
-${SOLTOS.map((s) => `<div class="vidro" style="--c:${PRODUTOS[s].cor};padding:20px 26px;height:318px"><p style="font-family:BC;font-size:34px;color:var(--c);margin-bottom:8px">Kit ${PRODUTOS[s].curto}</p>${kit(s).skills.map((x) => `<p style="font-size:24px;line-height:1.72;white-space:nowrap">${esc(nomeSkill(x.id))}</p>`).join('')}</div>`).join('')}
+${SOLTOS.map((s) => `<div class="vidro" style="--c:${PRODUTOS[s].cor};padding:16px 26px;height:318px"><p style="font-family:BC;font-size:34px;color:var(--c);margin-bottom:8px">Kit ${PRODUTOS[s].curto}</p>${kit(s).skills.map((x) => `<p style="font-size:24px;line-height:1.55;white-space:nowrap">${esc(nomeSkill(x.id))}</p>`).join('')}</div>`).join('')}
 <div class="nucleo" style="position:static;width:230px;height:230px;margin:44px auto">${faisca(120, '#fff')}</div></div>`);
 
 // banners: o lado esquerdo fica livre para o texto da página
@@ -189,7 +190,9 @@ const foto = async (html, w, h, escala = 1) => {
 const reduzida = (buf, w, h) => foto(`<style>*{margin:0}img{display:block;width:100vw;height:100vh}</style><img src="data:image/webp;base64,${Buffer.from(buf).toString('base64')}">`, w, h);
 const grava = (rel, buf) => fs.writeFileSync(path.join(SAIDA, rel), buf);
 
+const SO = process.env.SO?.split(',');
 for (const [nome, html] of Object.entries(telas)) {
+  if (SO && !SO.includes(nome)) continue;
   const grande = await foto(html, 1200, 1200);
   grava(`fotos/${nome}.webp`, grande);
   grava(`fotos/${nome}.mini.webp`, await reduzida(grande, 128, 128));
@@ -198,10 +201,10 @@ for (const [nome, html] of Object.entries(telas)) {
   // as duas capas soltas aparecem na home em inglês
   if (nome === 'vendedor/1-capa' || nome === 'pacote/1-capa') grava(`${dir}-capa.webp`, await reduzida(grande, 800, 800));
 }
-for (const [n, cor] of [['a', COR_PACOTE], ['b', '#6C8BFF']]) {
+if (!SO) for (const [n, cor] of [['a', COR_PACOTE], ['b', '#6C8BFF']]) {
   const b = await foto(bannerTela(cor), 1536, 768);
   grava(`banner/banner-${n}.webp`, b);
   grava(`banner/banner-${n}.800.webp`, await reduzida(b, 800, 400));
 }
 await navegador.close();
-console.log(Object.keys(telas).length, 'imagens e 2 banners');
+console.log(SO ? SO.join(', ') : `${Object.keys(telas).length} imagens e 2 banners`);
