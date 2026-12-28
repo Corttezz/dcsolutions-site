@@ -98,7 +98,7 @@ const capa = (k) => galeria(k)[0];
 const cardImg = (k, resto = '') => `<img src="${midia(`fotos/${k.slug}/capa.card.webp`)}" width="600" height="600" alt=""${resto}>`;
 const banner = (n, classe, resto = '') => `<img class="${classe}" src="${midia(`banner/banner-${n}.webp`)}" srcset="${midia(`banner/banner-${n}.800.webp`)} 800w, ${midia(`banner/banner-${n}.webp`)} 1536w" sizes="(max-width: 760px) 140vw, 1200px" width="1536" height="768" alt=""${resto}>`;
 // faixa do pacote, usada no início e em cada kit
-const faixaPacote = (e) => `<section class="lj-leve">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}<div><h2>Leve os ${e.n}</h2><p>${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o pacote</a></div></section>`;
+const faixaPacote = (e) => `<section class="lj-leve"><picture><source media="(max-width: 760px)" srcset="${midia('banner/banner-b.fone.webp')}" width="800" height="600">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}</picture><div><h2>Leve os ${e.n}</h2><p>${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o pacote</a></div></section>`;
 const endereco = (k) => `${LOJA}/${k.slug}`;
 
 // conta do pacote, sempre do catálogo

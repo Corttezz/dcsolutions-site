@@ -112,10 +112,10 @@ const exemplo = (s) => {
 <p class="a" style="left:70px;right:70px;bottom:50px;font-size:28px;color:#555">Exemplo ilustrativo. A resposta da IA varia: confira antes de usar.</p>`, true);
 };
 
-// o exemplo do Vídeo Animado são três quadros inteiros de um vídeo de verdade do kit
+// o exemplo do Vídeo Animado são três quadros inteiros de um vídeo de verdade do kit; o canto de baixo à direita fica livre para o contador da galeria
 const exemploVideo = () => pinta('animacao', `${topo('Animação que abre e grava no navegador')}
 ${[[1, 'Você escreve o diálogo'], [4, 'Muda personagem e cenário'], [3, 'Grava com som']].map(([n, t], i) => `<img class="a" style="left:${70 + i * 362}px;top:292px;width:336px;height:598px" src="${quadro(n)}"><p class="a bc" style="left:${70 + i * 362}px;top:912px;width:336px;font-size:44px;line-height:1.05">${t}</p>`).join('')}
-<p class="a" style="left:70px;right:70px;top:1060px;font-size:34px;line-height:1.32">Quadros de um vídeo feito com o kit. A fala aparece na legenda; o som é de vozinha de desenho, música e efeitos.</p>`);
+<p class="a" style="left:70px;right:240px;top:1032px;font-size:34px;line-height:1.32">Quadros de um vídeo feito com o kit. A fala aparece na legenda; o som é de vozinha de desenho, música e efeitos.</p>`);
 
 const conteudo = (s) => pinta(s, `${topo('As 6 skills do kit')}
 <div class="a" style="left:70px;right:70px;top:210px">${kit(s).skills.map((x) => `<div style="height:155px;padding-top:22px;border-top:4px solid ${kit(s).cor}"><p class="bc" style="font-size:50px;line-height:1.05">${esc(x.titulo)}</p><p style="margin-top:10px;font-size:32px;color:#444">“${esc(x.exemplo)}”</p></div>`).join('')}</div>`, true);
@@ -142,10 +142,12 @@ const nomeSkill = (id) => { const s = id.split('-').map((p) => ACENTOS[p] || p).
 const pacoteConteudo = () => tela(ANIL, BRANCO, `<h2 class="a" style="left:60px;top:40px;font-size:84px">As 30 skills do pacote</h2>
 <div class="a" style="left:60px;right:60px;top:146px;columns:2;column-gap:50px">${SOLTOS.map((s) => `<div style="break-inside:avoid;margin-bottom:14px;border-top:12px solid ${kit(s).cor};padding-top:8px"><p class="bc" style="font-size:44px;margin-bottom:4px">${kit(s).nome}</p>${kit(s).skills.map((x) => `<p style="font-size:37px;line-height:1.17;white-space:nowrap">${esc(nomeSkill(x.id))}</p>`).join('')}</div>`).join('')}</div>`, true);
 
-// banner a: os 5 kits; banner b: o recibo, inteiro no corte largo do computador e no 4:3 do celular. o lado esquerdo fica livre para o texto da página; mesma cor de fundo do bloco no CSS
+// banner a: os 5 kits; banner b: o recibo no corte largo do computador; no celular ele tem imagem própria, em 4:3 (banner-b.fone). o lado esquerdo fica livre para o texto da página; mesma cor de fundo do bloco no CSS
 const bannerTela = (n) => tela(ANIL, BRANCO, n === 'a'
   ? `${livro('vendedor', 750, 110, 250, 350, 0, 46)}${livro('atendimento', 1010, 110, 250, 350, 0, 46)}${livro('emprego', 1270, 110, 250, 350, 0, 46)}${livro('professor', 880, 430, 250, 350, 0, 46)}${livro('animacao', 1140, 430, 250, 350, 0, 46)}`
   : `<div class="a" style="left:0;top:0;zoom:.6">${recibo(1560, 384, 860, 2)}</div>`);
+
+const bannerFone = () => tela(ANIL, BRANCO, `<div class="a" style="left:0;top:0;zoom:.86">${recibo(35, 78, 860, 2)}</div>`);
 
 const telas = {};
 for (const s of SOLTOS) {
@@ -187,6 +189,7 @@ for (const n of ['a', 'b']) {
   const b = await foto(bannerTela(n), 1536, 768);
   grava(`banner/banner-${n}.webp`, b);
   grava(`banner/banner-${n}.800.webp`, await reduzida(b, 800, 400));
+  if (n === 'b') grava('banner/banner-b.fone.webp', await foto(bannerFone(), 800, 600));
 }
 await navegador.close();
 console.log(SO ? SO.join(', ') : `${Object.keys(telas).length} imagens e 2 banners`);
