@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
-import { KITS } from '../worker/skills-dados.js';
+import { BUILD, KITS } from '../worker/skills-dados.js';
 import { montarRecibo } from '../worker/email.js';
 import { mundo } from '../ferramentas/mock-skills.mjs';
 
@@ -171,7 +171,7 @@ test('pago há dias e sem recibo continua na conferência', async () => {
   assert.equal(m.emails.length, 1);
 });
 
-test('e-mail desligado: nada é enviado nem marcado; ao ligar, sai', async () => {
+test('e-mail desligado: nada é enviado, e quem comprou assim não recebe depois', async () => {
   const m = mundo({ EMAIL_SKILLS: '0' });
   const { url, uuid, cobranca } = await novo(m);
   cobranca.status = 'RECEIVED';
@@ -181,7 +181,35 @@ test('e-mail desligado: nada é enviado nem marcado; ao ligar, sai', async () =>
   assert.doesNotMatch(await (await ir(m, url)).text(), /vai para o seu e-mail/);
   m.env.EMAIL_SKILLS = '1';
   await m.alarme();
-  assert.equal(m.emails.length, 1);
+  assert.equal(m.emails.length, 0);
+});
+
+// frases que só valem com o recibo ligado
+const PROMETE_EMAIL = /enviamos por e-mail|vai para o seu e-mail|recibo|Resend|receipt|send you|(enviar|enviado|receber[aá]?)[^.<]{0,40}por e-mail/i;
+
+test('venda sem e-mail: paga, baixa pelo link (hoje e depois), zero envio e nenhum texto promete e-mail', { skip: BUILD.email && 'build com o e-mail' }, async () => {
+  const m = mundo({ EMAIL_SKILLS: '0', RESEND_API_KEY: undefined, ASAAS_WEBHOOK_TOKEN: undefined });
+  const paginas = ['/', '/about', '/privacy', '/terms', '/llms.txt', '/skills', '/skills/condicoes', ...Object.keys(KITS).flatMap((k) => ['/skills/' + k, ...(BUILD.compra ? ['/skills/comprar/' + k] : [])])];
+  for (const p of paginas) {
+    const r = await ir(m, p);
+    assert.equal(r.status, 200, p);
+    assert.doesNotMatch(await r.text(), PROMETE_EMAIL, p);
+  }
+  const { url, cobranca } = await novo(m);
+  assert.doesNotMatch(await (await ir(m, url)).text(), PROMETE_EMAIL, 'pedido pendente');
+  cobranca.status = 'RECEIVED';
+  const html = await (await ir(m, url)).text();
+  assert.match(html, /Baixar o PDF/);
+  assert.match(html, /Guarde o link deste pedido/);
+  assert.ok(html.includes(`value="${O}${url}"`) && html.includes('>Copiar link</button>'));
+  assert.doesNotMatch(html, PROMETE_EMAIL, 'pedido pago');
+  assert.equal((await ir(m, url + '/pdf')).status, 200);
+  const antes = m.chamadas.length;
+  await m.alarme();
+  assert.equal(m.chamadas.length, antes, 'sem consulta periódica ao Asaas');
+  m.armazenamento.dados.clear(); // o link não depende da fila, que apaga o pedido depois de 30 dias
+  assert.equal((await ir(m, url + '/pdf')).status, 200);
+  assert.equal(m.emails.length, 0);
 });
 
 test('cobrança dupla: o mesmo pedido volta enquanto o Pix está aberto; pago, gera outro', async () => {

@@ -1,12 +1,13 @@
 // Prévia dos kits com compra simulada (#2163): nenhuma cobrança nem e-mail de verdade.
 // uso: COMPRA_SKILLS=1 node ferramentas/build.mjs && node ferramentas/preview-mock.mjs [porta]
+// Sem EMAIL_SKILLS=1 (no build e aqui) a prévia roda como a venda sem e-mail.
 // Controle das cobranças e caixa de e-mails: /_mock
 import http from 'http';
 import worker from '../worker/index.js';
 import { mundo } from './mock-skills.mjs';
 
 const porta = Number(process.argv[2] || 8793);
-const m = mundo({ LIM_PEDIDOS: process.env.LIM_PEDIDOS || '30' });
+const m = mundo({ LIM_PEDIDOS: process.env.LIM_PEDIDOS || '30', ...(process.env.EMAIL_SKILLS === '1' ? {} : { EMAIL_SKILLS: '0', RESEND_API_KEY: undefined, ASAAS_WEBHOOK_TOKEN: undefined }) });
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const ESTADOS = { pagar: { status: 'RECEIVED' }, pendente: { status: 'PENDING' }, vencer: { status: 'OVERDUE' }, estornar: { status: 'REFUNDED' }, contestar: { status: 'CHARGEBACK_REQUESTED' }, 'outro-valor': { status: 'RECEIVED', value: 1 } };
 

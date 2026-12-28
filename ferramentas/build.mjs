@@ -83,9 +83,11 @@ const cssV4 = cssV3 + minCss('css/v4.css');
 // (a variável de ambiente troca só para o preview local).
 const VARS = JSON.parse(fs.readFileSync(path.join(R, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, '')).vars || {};
 const COMPRA = (process.env.COMPRA_SKILLS ?? VARS.COMPRA_SKILLS) === '1';
+// EMAIL_SKILLS desligado: nenhuma página promete recibo nem kit por e-mail
+const EMAIL = (process.env.EMAIL_SKILLS ?? VARS.EMAIL_SKILLS) === '1';
 const KITS = lerKits(R);
-gravarDados(R, KITS, COMPRA);
-PAGINAS.push(...paginasSkills(KITS, COMPRA));
+gravarDados(R, KITS, COMPRA, EMAIL);
+PAGINAS.push(...paginasSkills(KITS, COMPRA, EMAIL));
 const cssSkills = cssV4 + minCss('css/skills.css');
 // frases que mudam com a chave (o FAQ visível e o JSON-LD têm de dizer o mesmo)
 const FATOS_SK = fatosCard(lerKits(R));
@@ -98,6 +100,9 @@ const TERMOS_VENDA = COMPRA
 const ABOUT_VENDA = 'It does not sell services. ' + (COMPRA
   ? 'The only thing sold on this website is our <a href="/skills" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese paid by Pix.'
   : 'This website also shows our <a href="/skills" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese; purchase here is not open yet.') + ' The other products have their own websites, terms of use and privacy policies.';
+const PRIVACIDADE_EMAIL = EMAIL
+  ? 'Your email address is also used to send you the receipt and the order link, through Resend, our email service.'
+  : 'Your email address is also used to find your purchase and to answer you about it.';
 const RODAPE_KITS = KITS.map((k) => `<li><a href="/skills/${k.slug}">${k.nome}</a></li>`).join('');
 // JSON-LD da v3: logo novo, as 5 marcas (PartiuGringa e Grimoire sem URL) e quem faz (só o nome, sem links)
 const jsonldV3 = JSON.stringify({
@@ -181,6 +186,7 @@ for (const [src, dst, rod, v3, legado] of PAGINAS) {
     .replace(/\{\{(SK_[A-Z]+)\}\}/g, (_, n) => FATOS_SK[n])
     .replaceAll('{{TERMOS_VENDA}}', TERMOS_VENDA)
     .replaceAll('{{ABOUT_VENDA}}', ABOUT_VENDA)
+    .replaceAll('{{KITS_EMAIL}}', PRIVACIDADE_EMAIL)
     .replaceAll('{{KITS_STATUS}}', COMPRA ? 'Live' : 'Not on sale yet')
     .replaceAll('{{CABECA_JS}}', cab)
     .replaceAll('{{CORPO_JS}}', corpo)

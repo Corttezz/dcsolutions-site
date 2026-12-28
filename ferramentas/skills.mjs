@@ -40,7 +40,7 @@ export function fatosCard(kits) {
   };
 }
 
-export function gravarDados(raiz, kits, compraLigada) {
+export function gravarDados(raiz, kits, compraLigada, emailLigado) {
   const dir = process.env.SKILLS_PDF_DIR || PDF_DIR_PADRAO;
   const pdfs = {};
   for (const k of kits) {
@@ -52,7 +52,7 @@ export function gravarDados(raiz, kits, compraLigada) {
   const dados = Object.fromEntries(kits.map((k) => [k.slug, { nome: k.nome, centavos: k.centavos, arquivo: k.arquivo }]));
   fs.mkdirSync(path.join(raiz, 'worker'), { recursive: true });
   fs.writeFileSync(path.join(raiz, 'worker', 'skills-dados.js'),
-    '// gerado por ferramentas/build.mjs: não vai para o git\nexport const KITS = ' + JSON.stringify(dados) + ';\nexport const PDFS = ' + JSON.stringify(pdfs) + ';\n');
+    '// gerado por ferramentas/build.mjs: não vai para o git\nexport const KITS = ' + JSON.stringify(dados) + ';\nexport const PDFS = ' + JSON.stringify(pdfs) + ';\n// chaves com que as páginas foram montadas\nexport const BUILD = ' + JSON.stringify({ compra: !!compraLigada, email: !!emailLigado }) + ';\n');
   return Object.keys(pdfs).length;
 }
 
@@ -196,7 +196,7 @@ ${duvidas}
 </main>`);
 }
 
-function condicoes(kits, ligada) {
+function condicoes(kits, ligada, email) {
   return pagina(cabeca({
     titulo: 'Condições da compra, reembolso e privacidade · Kits de skills · DC Solutions',
     descricao: 'Como funciona a compra dos kits de skills da DC Solutions: entrega do PDF, reembolso em até 7 dias, uso do nome, e-mail e CPF, e contato.',
@@ -212,13 +212,13 @@ ${ligada ? '' : `<p><strong>${INDISPONIVEL}</strong> As condições abaixo valem
 <h2>O que você compra</h2>
 <p>Um arquivo PDF em português com textos de instruções (skills) para usar no Claude, e um guia de uso. Não é programa nem curso, e a conta no Claude não está incluída. Os preços são os de cada <a href="/skills">página de kit</a>, em reais, pagos uma vez.</p>
 <h2>Pagamento e entrega</h2>
-<p>O pagamento é por Pix, processado pelo Asaas. O PDF é liberado na página do pedido quando o pagamento é confirmado. Guarde o link dessa página: é por ele que você baixa o arquivo, inclusive depois. Depois do pagamento, enviamos por e-mail o recibo e o link do pedido. Se perder o link, escreva para nós com o nome e o e-mail usados na compra.</p>
+<p>O pagamento é por Pix, processado pelo Asaas. O PDF é liberado na página do pedido quando o pagamento é confirmado. Guarde o link dessa página: é por ele que você baixa o arquivo, inclusive depois.${email ? ' Depois do pagamento, enviamos por e-mail o recibo e o link do pedido.' : ''} Se perder o link, escreva para nós com o nome e o e-mail usados na compra.</p>
 <h2>Reembolso em até 7 dias</h2>
 <p>Você pode desistir da compra em até 7 dias corridos e receber o valor de volta, sem precisar explicar o motivo (artigo 49 do Código de Defesa do Consumidor). Escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a> com o link do pedido, ou com o nome e o e-mail usados na compra. Não envie o CPF por e-mail. Depois do reembolso, o download daquele pedido é desativado.</p>
 <h2>Uso do arquivo</h2>
 <p>Você pode usar as skills para você e no seu próprio negócio. Não pode revender nem distribuir o arquivo. Produto independente, sem vínculo com a Anthropic.</p>
 <h2 id="privacidade">Privacidade na compra</h2>
-<p>Pedimos nome, e-mail e CPF. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio. O CPF não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
+<p>Pedimos nome, e-mail e CPF. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
 <p>As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
 <p>Para pedir acesso, correção ou exclusão dos seus dados, escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>. A <a href="/privacy">política de privacidade do site</a> está em inglês.</p>
 </div>
@@ -251,7 +251,7 @@ ${migalhas([['Kits de skills', '/skills'], [k.nome, `/skills/${k.slug}`], ['Comp
 }
 
 // casca da página do pedido: o Worker troca [[CONTEUDO]] pelo estado consultado no Asaas
-const SCRIPT_PEDIDO = `<script>(function(){function copia(id,campo){var b=document.getElementById(id);if(!b)return;b.addEventListener('click',function(){var t=campo?document.getElementById(campo).value:location.href;navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado'},function(){if(campo)document.getElementById(campo).select()})})}copia('copiar-pix','pix');copia('copiar-link');var e=document.getElementById('estado');if(!e||e.getAttribute('data-e')!=='aguardando')return;var n=0,t;function conferir(){return fetch(location.pathname+'/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var mudou=j.estado&&j.estado!=='aguardando'&&j.estado!=='erro';if(mudou)location.reload();return mudou?'mudou':j.estado},function(){return'erro'})}function proxima(){clearTimeout(t);if(++n>70)return;t=setTimeout(function(){conferir().then(function(r){if(r!=='mudou')proxima()})},n<12?8000:30000)}function retomar(){n=0;proxima();return conferir()}document.addEventListener('visibilitychange',function(){if(!document.hidden)retomar()});var b=document.getElementById('conferir'),a=document.getElementById('conferido');if(b)b.addEventListener('click',function(){b.disabled=true;a.textContent='Conferindo…';retomar().then(function(r){if(r==='mudou')return;b.disabled=false;a.textContent=r==='aguardando'?'O pagamento ainda não foi confirmado. Tente de novo em instantes.':'Não foi possível conferir agora. Tente de novo em instantes.'})});proxima()})();</script>`;
+const SCRIPT_PEDIDO = `<script>(function(){function copia(id,campo){var b=document.getElementById(id);if(!b)return;b.addEventListener('click',function(){var t=campo?document.getElementById(campo).value:location.href;navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado'},function(){if(campo)document.getElementById(campo).select()})})}copia('copiar-pix','pix');copia('copiar-link','link');var e=document.getElementById('estado');if(!e||e.getAttribute('data-e')!=='aguardando')return;var n=0,t;function conferir(){return fetch(location.pathname+'/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var mudou=j.estado&&j.estado!=='aguardando'&&j.estado!=='erro';if(mudou)location.reload();return mudou?'mudou':j.estado},function(){return'erro'})}function proxima(){clearTimeout(t);if(++n>70)return;t=setTimeout(function(){conferir().then(function(r){if(r!=='mudou')proxima()})},n<12?8000:30000)}function retomar(){n=0;proxima();return conferir()}document.addEventListener('visibilitychange',function(){if(!document.hidden)retomar()});var b=document.getElementById('conferir'),a=document.getElementById('conferido');if(b)b.addEventListener('click',function(){b.disabled=true;a.textContent='Conferindo…';retomar().then(function(r){if(r==='mudou')return;b.disabled=false;a.textContent=r==='aguardando'?'O pagamento ainda não foi confirmado. Tente de novo em instantes.':'Não foi possível conferir agora. Tente de novo em instantes.'})});proxima()})();</script>`;
 
 const cascaPedido = () => pagina(cabeca({ titulo: 'Seu pedido · DC Solutions', descricao: 'Página do pedido.', noindex: true }), `<main id="content" class="doc sk-compra">
 <div class="wrap">
@@ -260,12 +260,12 @@ const cascaPedido = () => pagina(cabeca({ titulo: 'Seu pedido · DC Solutions', 
 </main>`, SCRIPT_PEDIDO);
 
 // [fonte, saída, rodapé, tipo]. 'pt4' tem analytics como o resto do site; 'priv' (compra e pedido) não tem.
-export function paginasSkills(kits, ligada) {
+export function paginasSkills(kits, ligada, email) {
   const P = (html, dst, tipo = 'pt4') => [{ html }, dst, 'partes/rodape-pt.html', tipo];
   return [
     P(indice(kits, ligada), 'skills.html'),
     ...kits.map((k) => P(paginaKit(k, kits, ligada), `skills/${k.slug}.html`)),
-    P(condicoes(kits, ligada), 'skills/condicoes.html'),
+    P(condicoes(kits, ligada, email), 'skills/condicoes.html'),
     ...(ligada ? kits.map((k) => P(comprar(k), `skills/comprar/${k.slug}.html`, 'priv')) : []),
     P(cascaPedido(), 'skills/_pedido.html', 'priv'),
   ];

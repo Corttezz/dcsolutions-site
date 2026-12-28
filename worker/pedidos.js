@@ -68,6 +68,11 @@ export class Pedidos {
     const p = await this.s.get('p:' + uuid);
     if (!p) return { estado: 'desconhecido' };
     if (p.emailEm) return { estado: 'enviado' };
+    // recibo desligado: não há o que mandar. Quem comprou assim não recebe e-mail depois, e a conferência periódica para.
+    if (this.env.EMAIL_SKILLS !== '1') {
+      await this.s.put('p:' + uuid, { ...p, fim: true });
+      return { estado: 'sem_email' };
+    }
     if (p.travadoAte > agora) return { estado: 'ocupado' };
     await this.s.put('p:' + uuid, { ...p, travadoAte: agora + 2 * MIN });
     const mudar = { travadoAte: 0, proxima: agora + (agora - p.criado < 30 * MIN ? 5 : 30) * MIN };

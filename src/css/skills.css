@@ -50,7 +50,8 @@
 .sk-compra form .btn-anil{width:100%}
 .sk-erro{margin-top:16px;padding:12px 14px;border-radius:10px;background:#fbe9e7;color:#8a1c10;font-weight:600}
 .sk-qr{display:block;width:240px;height:240px;margin-top:18px;background:#fff;border-radius:10px;border:1.5px solid var(--linha)}
-.sk-guardar{margin-top:36px;padding-top:22px;border-top:var(--pesponto) var(--linha)}
-.sk-copiar{font:inherit;font-weight:600;color:var(--anil);background:none;border:0;border-bottom:2px solid currentColor;padding:0;cursor:pointer}
+.sk-guardar{margin-top:36px;padding:20px;border:2px solid var(--anil)}
+.sk-guardar p{margin-top:0}
+.sk-guardar input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px;margin-bottom:12px;border:1px solid var(--linha);background:transparent;color:inherit;text-overflow:ellipsis}
 @media (max-width:900px){.sk-grade{grid-template-columns:1fr}.sk-produto{grid-template-columns:1fr}.sk-capa{max-width:440px}}
 @media (max-width:520px){.sk-card a,.sk-largo a{grid-template-columns:1fr}.sk-figuras{grid-template-columns:1fr}}

@@ -102,13 +102,16 @@ async function aviso(req, env) {
 const ajuda = `<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="/skills/condicoes">Condições</a></p>`;
 // pedido que não libera mais o arquivo não promete download nem e-mail
 const SEM_DOWNLOAD = ['vencido', 'estornado', 'contestado'];
-const linkDoPedido = (env) => `<p class="sk-guardar"><b>Guarde o link desta página.</b> É por ele que você volta ao pedido e baixa o arquivo.${emailLigado(env) ? ' Depois do pagamento, ele também vai para o seu e-mail.' : ''} <button class="sk-copiar" id="copiar-link" type="button">Copiar o link</button></p>
+// sem o recibo por e-mail, este endereço é o único caminho de volta ao pedido: vai em destaque
+const linkDoPedido = (env, endereco) => `<div class="sk-guardar"><p><b>Guarde o link deste pedido.</b> É por ele que você volta aqui e baixa o arquivo, hoje ou depois.${emailLigado(env) ? ' Depois do pagamento, ele também vai para o seu e-mail.' : ' Salve agora nos favoritos ou num lugar seu.'}</p>
+<input id="link" type="text" readonly value="${esc(endereco)}" aria-label="Link do pedido">
+<p><button class="btn btn-anil" id="copiar-link" type="button">Copiar link</button></p></div>
 ${ajuda}`;
 
-async function conteudo(env, token, pedido, r) {
+async function conteudo(env, url, token, pedido, r) {
   const k = KITS[pedido.kit];
   const cab = `<h1>Seu pedido</h1><p>${esc(k.nome)} · ${reais(pedido.centavos)}</p>`;
-  const estado = (titulo, texto) => `${cab}<div id="estado" data-e="${r.estado}"><h2>${titulo}</h2>${texto}</div>${SEM_DOWNLOAD.includes(r.estado) ? ajuda : linkDoPedido(env)}`;
+  const estado = (titulo, texto) => `${cab}<div id="estado" data-e="${r.estado}"><h2>${titulo}</h2>${texto}</div>${SEM_DOWNLOAD.includes(r.estado) ? ajuda : linkDoPedido(env, `${url.origin}/skills/pedido/${token}`)}`;
   const novo = `<p><a class="btn btn-anil" href="/skills/${pedido.kit}">Voltar ao kit</a></p>`;
   if (r.estado === 'pago') return estado('Pagamento confirmado', `<p><a class="btn btn-anil" href="/skills/pedido/${token}/pdf" download>Baixar o PDF</a></p>`);
   if (r.estado === 'vencido') return estado('Este Pix venceu', `<p>O pagamento não foi identificado no prazo. Se quiser o kit, faça um novo pedido.</p>${novo}`);
@@ -144,11 +147,11 @@ async function pedidoRota(env, url, token, acao) {
   if (acao === 'status') return json(r.estado === 'nao_encontrado' ? 404 : 200, { estado: r.estado });
   if (r.estado === 'nao_encontrado') return naoEncontrado(env, url);
   if (acao === 'pdf') {
-    if (r.estado !== 'pago' || !PDFS[pedido.kit]) return pagina(env, url, 403, await conteudo(env, token, pedido, r));
+    if (r.estado !== 'pago' || !PDFS[pedido.kit]) return pagina(env, url, 403, await conteudo(env, url, token, pedido, r));
     const bytes = Uint8Array.from(atob(PDFS[pedido.kit]), (c) => c.charCodeAt(0));
     return new Response(bytes, { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${KITS[pedido.kit].arquivo}"` } });
   }
-  return pagina(env, url, 200, await conteudo(env, token, pedido, r));
+  return pagina(env, url, 200, await conteudo(env, url, token, pedido, r));
 }
 
 // devolve null quando o endereço não é da compra (o site segue normal). `seg`: cabeçalhos de segurança do site.
