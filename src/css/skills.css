@@ -123,6 +123,8 @@
 .sk-resposta{overflow-wrap:break-word}
 .sk-resposta hr{border:0;border-top:1px solid var(--linha);margin:20px 0}
 .sk-resposta ul,.sk-resposta ol{padding-left:1.25em;margin:10px 0}
+.sk-resposta ul{list-style:disc}
+.sk-resposta ol{list-style:decimal}
 .sk-resposta li{margin:4px 0}
 .sk-resposta blockquote{margin:10px 0;padding:12px 16px;border-radius:12px;background:#eef8f1}
 .sk-resposta blockquote p{margin:0}
