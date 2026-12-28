@@ -216,7 +216,7 @@ async function paginaProduto(p) {
         : vazio('A coleta de recorrência deste produto ainda não enviou dados para o painel.'));
     if (rec.length > 1) out.append(grafico({ labels: rec.map((x) => x.dia), series: [{ nome: 'MRR', cor: P.cor, valores: rec.map((x) => x.mrr) }], fmt: (v, e) => (e ? num(v) : brl(v)) }, 'MRR por dia'));
   }
-  if (d.site.length) out.append(sec('Site do jogo'), grafico({ labels: d.site.map((x) => x.dia), series: [{ nome: 'Visitas', cor: P.cor, valores: d.site.map((x) => x.visitas) }, { nome: 'Cadastros', cor: '#1f2d4d', valores: d.site.map((x) => x.cadastros) }] }, 'Visitas e cadastros no site', 'runemoire.com'));
+  if (d.site.length) out.append(sec(d.siteInfo ? 'Site' : 'Site do jogo'), grafico({ labels: d.site.map((x) => x.dia), series: [{ nome: d.siteInfo ? 'Visitas humanas' : 'Visitas', cor: P.cor, valores: d.site.map((x) => x.visitas) }, { nome: 'Cadastros', cor: '#1f2d4d', valores: d.site.map((x) => x.cadastros) }] }, d.siteInfo?.titulo || 'Visitas e cadastros no site', d.siteInfo?.fonte || 'runemoire.com'));
   if (d.ab.length) out.append(sec('Testes A/B'), h('div', { class: 'card' }, tabela([{ t: 'Teste', v: (r) => r.experimento }, { t: 'Variante', v: (r) => r.variante }, { t: 'Evento', v: (r) => r.evento }, { t: 'Tela', v: (r) => r.tela }, { t: 'Pessoas', v: (r) => r.pessoas, f: (r) => num(r.pessoas) }, { t: 'Eventos', v: (r) => r.eventos, f: (r) => num(r.eventos) }], d.ab)));
   const sess = d.ga.reduce((s, x) => s + x.sessoes, 0);
   out.append(sec('Origem do tráfego', 'Google Analytics e vendas por UTM'),
@@ -380,8 +380,8 @@ async function paginaOperacao() {
   const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   return h('div', { class: 'conteudo' },
     h('div', { class: 'nota' }, `Dados que cada produto grava por dia no banco: ${dBRfull(d.periodo.de)} a ${dBRfull(d.periodo.ate)}. Onde falta dado, o motivo aparece escrito.`),
-    sec('Disponibilidade (uptime)', 'Fytform e PartiuGringa a cada 5 minutos, H2H e IQNorth de hora em hora; Runemoire pela Cloudflare'),
-    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Alvo', v: (r) => r.alvo }, { t: 'Disponibilidade', v: (r) => r.pct, f: (r) => h('span', { class: `pill ${r.pct >= 99 ? 'ok' : r.pct >= 95 ? 'warn' : 'bad'}` }, pct(r.pct, 2)) }, { t: 'Checagens', v: (r) => r.total, f: (r) => `${num(r.ok)} de ${num(r.total)}` }, { t: 'Latência média', v: (r) => r.ms, f: (r) => (r.ms == null ? '—' : `${num(r.ms)} ms`) }], d.uptime, 'Sem checagens no período.'),
+    sec('Disponibilidade (uptime)', 'H2H e IQNorth de hora em hora; Fytform, PartiuGringa e Runemoire pela Cloudflare (requisições HTTP: dado técnico, não são visitas)'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Alvo', v: (r) => r.alvo }, { t: 'Disponibilidade', v: (r) => r.pct, f: (r) => h('span', { class: `pill ${r.pct >= 99 ? 'ok' : r.pct >= 95 ? 'warn' : 'bad'}` }, pct(r.pct, 2)) }, { t: 'Checagens / requisições', v: (r) => r.total, f: (r) => `${num(r.ok)} de ${num(r.total)}` }, { t: 'Latência média', v: (r) => r.ms, f: (r) => (r.ms == null ? '—' : `${num(r.ms)} ms`) }], d.uptime, 'Sem checagens no período.'),
     sec('Pix', 'gerado contra pago'),
     T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Gerados', v: (r) => r.gerados, f: (r) => num(r.gerados) }, { t: 'Pagos', v: (r) => r.pagos, f: (r) => num(r.pagos) }, { t: 'Expirados', v: (r) => r.expirados, f: (r) => num(r.expirados) }, { t: 'Taxa de pagamento', v: (r) => r.taxa, f: (r) => pct(r.taxa) }], d.pix, 'Sem Pix no período.'),
     sec('E-mail transacional'),
