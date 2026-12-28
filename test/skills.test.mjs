@@ -268,3 +268,30 @@ test('páginas públicas: sem endereço, telefone ou link de fatura', async () =
     assert.doesNotMatch(await r.text(), /Jo[aã]o Pereira|invoiceUrl|asaas\.com\/i\//i, p);
   }
 });
+
+test('pedido que não libera o arquivo não promete download nem e-mail', async () => {
+  for (const status of ['REFUNDED', 'CHARGEBACK_REQUESTED', 'OVERDUE']) {
+    const m = mundo();
+    const { url, cobranca } = await novo(m);
+    cobranca.status = status;
+    const html = await (await ir(m, url)).text();
+    assert.doesNotMatch(html, /baixa o arquivo|vai para o seu e-mail|Guarde o link/, status);
+    assert.match(html, /contato@dcsolutions\.app/, status);
+  }
+});
+
+test('erro de dado diz o campo e o que está errado', async () => {
+  const m = mundo();
+  const erro = async (extra) => (await pedir(m, { kit: 'vendedor', ...comprador, ...extra })).json();
+  assert.equal((await erro({ nome: 'Maria' })).campo, 'nome');
+  assert.equal((await erro({ email: 'x@y' })).campo, 'email');
+  assert.match((await erro({ cpf: '123' })).erro, /11 números\. Você informou 3/);
+  assert.equal((await erro({ cpf: '111.111.111-11' })).campo, 'cpf');
+});
+
+test('rodapé em português lista os kits e /about cita os kits', async () => {
+  const m = mundo();
+  const rodape = (await (await ir(m, '/skills')).text()).split('<footer')[1];
+  for (const k of Object.keys(KITS)) assert.ok(rodape.includes(`href="/skills/${k}"`), k);
+  assert.match(await (await ir(m, '/about')).text(), /href="\/skills"/);
+});

@@ -6,9 +6,10 @@
 .sk-preco{margin-top:14px;font-family:var(--cond);font-weight:700;font-size:40px;line-height:1;color:var(--anil)}
 .sk-aviso{margin-top:16px;padding:12px 16px;border:1.5px dashed var(--linha);border-radius:10px;font-weight:600;color:var(--anil)}
 .sk-nota{margin-top:24px;font-size:15px;color:var(--cinza)}
-.btn-anil{margin-top:18px;background:var(--anil);color:var(--algodao);border:0;cursor:pointer;font-family:inherit}
-.btn-anil:hover{background:var(--anil-claro)}
-.btn-anil:disabled{opacity:.6;cursor:default}
+/* duas classes: senão ".doc a" pinta o texto do botão da cor do fundo */
+.btn.btn-anil{margin-top:18px;background:var(--anil);color:var(--algodao);border:0;cursor:pointer;font-family:inherit}
+.btn.btn-anil:hover{background:var(--anil-claro)}
+.btn.btn-anil:disabled{opacity:.6;cursor:default}
 .sk-grade{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2vw,28px)}
 .sk-card a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start;height:100%;padding:18px;border:1.5px solid var(--linha);border-radius:var(--raio);background:#fff;text-decoration:none}
 .sk-card a:hover{border-color:var(--anil)}

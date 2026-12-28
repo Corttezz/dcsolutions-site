@@ -59,6 +59,8 @@ export function gravarDados(raiz, kits, compraLigada) {
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // o exemplo do catálogo só usa <b>
 const comNegrito = (s) => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+// título: o número não se separa da palavra seguinte ("4 kits")
+const titulo = (s) => esc(s).replace(/(\d+) /g, '$1&nbsp;');
 export const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
@@ -126,7 +128,7 @@ function indice(kits, ligada) {
   const soltos = kits.filter((k) => k !== combo).reduce((s, k) => s + k.centavos, 0);
   const cartao = (k) => `<li class="sk-card${k === combo ? ' sk-largo' : ''}"><a href="/skills/${k.slug}">
 <img src="/assets/v4/skills/${k.slug}-capa.webp" width="800" height="800" alt="" loading="${k.slug === 'vendedor' ? 'eager' : 'lazy'}" decoding="async">
-<div><h2>${esc(k.nome)}</h2><p>${esc(k.resumo)}</p><p class="sk-preco">${reais(k.centavos)}</p>${k === combo ? `<p class="sk-menor">Separados, os ${kits.length - 1} kits somam ${reais(soltos)}.</p>` : ''}<span class="sk-ver">Ver o que vem</span></div></a></li>`;
+<div><h2>${titulo(k.nome)}</h2><p>${esc(k.resumo)}</p><p class="sk-preco">${reais(k.centavos)}</p>${k === combo ? `<p class="sk-menor">Separados, os ${kits.length - 1} kits somam ${reais(soltos)}.</p>` : ''}<span class="sk-ver">Ver o que vem</span></div></a></li>`;
   const descricao = 'Kits em PDF com skills em português para o Claude: vender online, atender clientes, procurar emprego e dar aula. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
   const passos = ligada
     ? `<ol class="sk-passos"><li>Escolha o kit e informe nome, e-mail e CPF.</li><li>Pague por Pix. O código aparece na página do pedido.</li><li>Pagamento confirmado, baixe o PDF na mesma página. Guarde o link dela.</li></ol>`
@@ -176,7 +178,7 @@ ${migalhas([['DC Solutions', '/'], ['Kits de skills', '/skills'], [k.nome]])}
 <div class="sk-produto">
 <img class="sk-capa" src="/assets/v4/skills/${k.slug}-capa.webp" width="800" height="800" alt="Capa do ${esc(k.nome)}." decoding="async">
 <div>
-<h1>${esc(k.nome)}</h1>
+<h1>${titulo(k.nome)}</h1>
 <p class="sk-sub">${esc(k.resumo)}</p>
 <p class="sk-menor">Arquivo digital em PDF, em português, com ${n} skills e um guia de uso.</p>
 <p class="sk-preco">${reais(k.centavos)}</p>
@@ -223,13 +225,13 @@ ${ligada ? '' : `<p><strong>${INDISPONIVEL}</strong> As condições abaixo valem
 </main>`);
 }
 
-const SCRIPT_COMPRA = `<script>(function(){var f=document.getElementById('compra'),b=f.querySelector('button'),m=document.getElementById('erro');function erro(t){m.textContent=t;m.hidden=false;b.disabled=false;b.textContent=b.getAttribute('data-t')}f.addEventListener('submit',function(ev){ev.preventDefault();m.hidden=true;b.disabled=true;b.textContent='Gerando o Pix…';fetch('/api/skills/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kit:f.getAttribute('data-kit'),nome:f.nome.value,email:f.email.value,cpf:f.cpf.value})}).then(function(r){return r.json()}).then(function(j){if(j.url)location.assign(j.url);else erro(j.erro||'Não deu certo. Tente de novo em instantes.')}).catch(function(){erro('Sem conexão. Confira a internet e tente de novo.')})});window.addEventListener('pageshow',function(e){if(e.persisted){b.disabled=false;b.textContent=b.getAttribute('data-t')}})})();</script>`;
+const SCRIPT_COMPRA = `<script>(function(){var f=document.getElementById('compra'),b=f.querySelector('button'),m=document.getElementById('erro');function erro(t,c){m.textContent=t;m.hidden=false;b.disabled=false;b.textContent=b.getAttribute('data-t');var i=c&&f.elements[c];if(i){i.setAttribute('aria-invalid','true');i.focus()}}f.addEventListener('input',function(ev){ev.target.removeAttribute('aria-invalid')});f.addEventListener('submit',function(ev){ev.preventDefault();m.hidden=true;b.disabled=true;b.textContent='Gerando o Pix…';fetch('/api/skills/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kit:f.getAttribute('data-kit'),nome:f.nome.value,email:f.email.value,cpf:f.cpf.value})}).then(function(r){return r.json()}).then(function(j){if(j.url)location.assign(j.url);else erro(j.erro||'Não deu certo. Tente de novo em instantes.',j.campo)}).catch(function(){erro('Sem conexão. Confira a internet e tente de novo.')})});window.addEventListener('pageshow',function(e){if(e.persisted){b.disabled=false;b.textContent=b.getAttribute('data-t')}})})();</script>`;
 
 function comprar(k) {
   return pagina(cabeca({ titulo: `Comprar ${k.nome} · DC Solutions`, descricao: `Compra do ${k.nome} por Pix.`, noindex: true }), `<main id="content" class="doc sk-compra">
 <div class="wrap">
 ${migalhas([['Kits de skills', '/skills'], [k.nome, `/skills/${k.slug}`], ['Compra']])}
-<h1>Comprar ${esc(k.nome)}</h1>
+<h1>Comprar ${titulo(k.nome)}</h1>
 <p>Arquivo digital em PDF · <b>${reais(k.centavos)}</b> · pagamento por Pix.</p>
 <form id="compra" method="post" data-kit="${k.slug}">
 <label for="nome">Nome completo</label>
@@ -249,7 +251,7 @@ ${migalhas([['Kits de skills', '/skills'], [k.nome, `/skills/${k.slug}`], ['Comp
 }
 
 // casca da página do pedido: o Worker troca [[CONTEUDO]] pelo estado consultado no Asaas
-const SCRIPT_PEDIDO = `<script>(function(){function copia(id,campo){var b=document.getElementById(id);if(!b)return;b.addEventListener('click',function(){var t=campo?document.getElementById(campo).value:location.href;navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado'},function(){if(campo)document.getElementById(campo).select()})})}copia('copiar-pix','pix');copia('copiar-link');var e=document.getElementById('estado');if(e&&e.getAttribute('data-e')==='aguardando'){var n=0;var v=function(){if(++n>70)return;setTimeout(function(){fetch(location.pathname+'/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.estado&&j.estado!=='aguardando'&&j.estado!=='erro')location.reload();else v()},v)},n<12?8000:30000)};v()}})();</script>`;
+const SCRIPT_PEDIDO = `<script>(function(){function copia(id,campo){var b=document.getElementById(id);if(!b)return;b.addEventListener('click',function(){var t=campo?document.getElementById(campo).value:location.href;navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado'},function(){if(campo)document.getElementById(campo).select()})})}copia('copiar-pix','pix');copia('copiar-link');var e=document.getElementById('estado');if(!e||e.getAttribute('data-e')!=='aguardando')return;var n=0,t;function conferir(){return fetch(location.pathname+'/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var mudou=j.estado&&j.estado!=='aguardando'&&j.estado!=='erro';if(mudou)location.reload();return mudou?'mudou':j.estado},function(){return'erro'})}function proxima(){clearTimeout(t);if(++n>70)return;t=setTimeout(function(){conferir().then(function(r){if(r!=='mudou')proxima()})},n<12?8000:30000)}function retomar(){n=0;proxima();return conferir()}document.addEventListener('visibilitychange',function(){if(!document.hidden)retomar()});var b=document.getElementById('conferir'),a=document.getElementById('conferido');if(b)b.addEventListener('click',function(){b.disabled=true;a.textContent='Conferindo…';retomar().then(function(r){if(r==='mudou')return;b.disabled=false;a.textContent=r==='aguardando'?'O pagamento ainda não foi confirmado. Tente de novo em instantes.':'Não foi possível conferir agora. Tente de novo em instantes.'})});proxima()})();</script>`;
 
 const cascaPedido = () => pagina(cabeca({ titulo: 'Seu pedido · DC Solutions', descricao: 'Página do pedido.', noindex: true }), `<main id="content" class="doc sk-compra">
 <div class="wrap">

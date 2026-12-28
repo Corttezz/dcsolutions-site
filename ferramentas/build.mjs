@@ -95,6 +95,10 @@ const FAQ_VENDA = COMPRA
 const TERMOS_VENDA = COMPRA
   ? 'The skill kits are sold here: PDF files in Portuguese with instructions for Claude, paid once by Pix and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
   : 'The skill kits are shown here, and purchase is not open yet. When it opens, they are PDF files in Portuguese with instructions for Claude, with a 7-day refund by email at <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.';
+const ABOUT_VENDA = 'It does not sell services. ' + (COMPRA
+  ? 'The only thing sold on this website is our <a href="/skills" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese paid by Pix.'
+  : 'This website also shows our <a href="/skills" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese; purchase here is not open yet.') + ' The other products have their own websites, terms of use and privacy policies.';
+const RODAPE_KITS = KITS.map((k) => `<li><a href="/skills/${k.slug}">${k.nome}</a></li>`).join('');
 // JSON-LD da v3: logo novo, as 5 marcas (PartiuGringa e Grimoire sem URL) e quem faz (só o nome, sem links)
 const jsonldV3 = JSON.stringify({
   ...JSON.parse(jsonld),
@@ -169,13 +173,15 @@ for (const [src, dst, rod, v3, legado] of PAGINAS) {
   const nome = typeof src === 'object' ? dst : src;
   let s = (typeof src === 'object' ? src.html : legado ? cabecaLegadoV3(ler(src)) : ler(src))
     .replaceAll('{{TOPO}}', v3 ? topoV3 : topo)
-    .replaceAll('{{RODAPE}}', rod ? ler(rod).replaceAll('{{MARCA}}', m) : rodape)
+    .replaceAll('{{RODAPE}}', rod ? ler(rod).replaceAll('{{MARCA}}', m).replace('<!--KITS-->', () => RODAPE_KITS) : rodape)
     .replaceAll('{{PRELOAD_V3}}', PRELOAD_V3)
     .replaceAll('{{ICONES_V3}}', ICONES_V3)
     .replaceAll('{{CSS}}', pt ? cssSkills : v3 === 'v4' ? cssV4 : v3 ? cssV3 : css)
     .replaceAll('{{FAQ_VENDA}}', FAQ_VENDA)
     .replace(/\{\{(SK_[A-Z]+)\}\}/g, (_, n) => FATOS_SK[n])
     .replaceAll('{{TERMOS_VENDA}}', TERMOS_VENDA)
+    .replaceAll('{{ABOUT_VENDA}}', ABOUT_VENDA)
+    .replaceAll('{{KITS_STATUS}}', COMPRA ? 'Live' : 'Not on sale yet')
     .replaceAll('{{CABECA_JS}}', cab)
     .replaceAll('{{CORPO_JS}}', corpo)
     .replaceAll('{{JSONLD_V3}}', jsonldV3)
@@ -224,7 +230,7 @@ fs.writeFileSync(path.join(D, 'app-ads.txt'), fs.readFileSync(path.join(S, 'app-
 const sitemap = (us, lm = {}) => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   us.map((u) => `<url><loc>https://dcsolutions.app/${u}</loc>${lm[u] ? `<lastmod>${lm[u]}</lastmod>` : ''}</url>`).join('') + '</urlset>\n';
 // lastmod (SEO DC-11): data real da última mudança de cada página. ATUALIZE ao publicar mudança na página.
-const LASTMOD_V4 = { '': '2026-12-28', privacy: '2026-12-28', terms: '2026-12-28', about: '2026-11-13', press: '2026-11-13' };
+const LASTMOD_V4 = { '': '2026-12-28', privacy: '2026-12-28', terms: '2026-12-28', about: '2026-12-28', press: '2026-11-13' };
 // blog: cada post com lastmod (atualizado ou data); o índice /blog/ só entra quando houver post (sem post ele tem noindex)
 const blogUrls = POSTS.map((p) => `blog/${p.slug}`);
 for (const p of POSTS) LASTMOD_V4[`blog/${p.slug}`] = p.atualizado || p.data;

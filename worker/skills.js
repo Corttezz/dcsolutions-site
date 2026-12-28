@@ -56,9 +56,11 @@ async function criarPedido(req, env, url) {
   const email = typeof b?.email === 'string' ? b.email.trim() : '';
   const cpf = typeof b?.cpf === 'string' ? b.cpf.replace(/\D/g, '') : '';
   if (!kit || !PDFS[kit]) return json(400, { erro: 'Kit não encontrado.' });
-  if (nome.length < 3 || nome.length > 100 || !/\p{L}.* .*\p{L}/u.test(nome)) return json(400, { erro: 'Informe nome e sobrenome.' });
-  if (email.length > 150 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)) return json(400, { erro: 'Confira o e-mail.' });
-  if (!cpfValido(cpf)) return json(400, { erro: 'Confira o CPF.' });
+  const invalido = (campo, erro) => json(400, { campo, erro });
+  if (nome.length < 3 || nome.length > 100 || !/\p{L}.* .*\p{L}/u.test(nome)) return invalido('nome', 'Informe nome e sobrenome.');
+  if (email.length > 150 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)) return invalido('email', 'O e-mail está incompleto ou com erro. Use o formato nome@exemplo.com.');
+  if (cpf.length !== 11) return invalido('cpf', `O CPF precisa ter 11 números. Você informou ${cpf.length}.`);
+  if (!cpfValido(cpf)) return invalido('cpf', 'Esse CPF não é válido: os números não conferem. Digite de novo.');
   const { centavos, nome: nomeKit } = KITS[kit]; // o preço é sempre o do catálogo no servidor
   const chave = await hmac(env.PEDIDO_SEGREDO, `dup|${kit}|${email.toLowerCase()}|${cpf}`);
   const endereco = async (uuid) => json(200, { url: '/skills/pedido/' + (await montarToken(env.PEDIDO_SEGREDO, kit, uuid, centavos)) });
@@ -97,13 +99,16 @@ async function aviso(req, env) {
   return json(200, { ok: true });
 }
 
+const ajuda = `<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="/skills/condicoes">Condições</a></p>`;
+// pedido que não libera mais o arquivo não promete download nem e-mail
+const SEM_DOWNLOAD = ['vencido', 'estornado', 'contestado'];
 const linkDoPedido = (env) => `<p class="sk-guardar"><b>Guarde o link desta página.</b> É por ele que você volta ao pedido e baixa o arquivo.${emailLigado(env) ? ' Depois do pagamento, ele também vai para o seu e-mail.' : ''} <button class="sk-copiar" id="copiar-link" type="button">Copiar o link</button></p>
-<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="/skills/condicoes">Condições</a></p>`;
+${ajuda}`;
 
 async function conteudo(env, token, pedido, r) {
   const k = KITS[pedido.kit];
   const cab = `<h1>Seu pedido</h1><p>${esc(k.nome)} · ${reais(pedido.centavos)}</p>`;
-  const estado = (titulo, texto) => `${cab}<div id="estado" data-e="${r.estado}"><h2>${titulo}</h2>${texto}</div>${linkDoPedido(env)}`;
+  const estado = (titulo, texto) => `${cab}<div id="estado" data-e="${r.estado}"><h2>${titulo}</h2>${texto}</div>${SEM_DOWNLOAD.includes(r.estado) ? ajuda : linkDoPedido(env)}`;
   const novo = `<p><a class="btn btn-anil" href="/skills/${pedido.kit}">Voltar ao kit</a></p>`;
   if (r.estado === 'pago') return estado('Pagamento confirmado', `<p><a class="btn btn-anil" href="/skills/pedido/${token}/pdf" download>Baixar o PDF</a></p>`);
   if (r.estado === 'vencido') return estado('Este Pix venceu', `<p>O pagamento não foi identificado no prazo. Se quiser o kit, faça um novo pedido.</p>${novo}`);
@@ -117,7 +122,7 @@ async function conteudo(env, token, pedido, r) {
 <label for="pix">Pix copia e cola</label><textarea id="pix" rows="4" readonly>${esc(pix.payload)}</textarea>
 <p><button class="btn btn-anil" id="copiar-pix" type="button">Copiar o código Pix</button></p>`
     : '<p>O código Pix não carregou. Atualize a página.</p>';
-  return estado('Aguardando o pagamento', `<p>Pague pelo aplicativo do seu banco. Esta página libera o download sozinha quando o pagamento for confirmado.</p>${qr}<p class="sk-menor">Valor: ${reais(pedido.centavos)}. No banco, o recebedor aparece como DC SOLUTIONS LTDA.</p>`);
+  return estado('Aguardando o pagamento', `<p>Pague pelo aplicativo do seu banco. Esta página libera o download sozinha quando o pagamento for confirmado.</p>${qr}<p><button class="btn btn-anil" id="conferir" type="button">Já paguei, conferir</button></p><p class="sk-menor" id="conferido" role="status"></p><p class="sk-menor">Valor: ${reais(pedido.centavos)}. No banco, o recebedor aparece como DC SOLUTIONS LTDA.</p>`);
 }
 
 async function pagina(env, url, status, html) {
