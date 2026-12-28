@@ -112,12 +112,11 @@ async function aviso(req, env) {
   return json(200, { ok: true });
 }
 
-const GUIA = 'https://support.claude.com/en/articles/12512180-use-skills-in-claude';
 const instalar = (kit, token) => `<p><a class="btn btn-linha" href="/skills/pedido/${token}/zip" download>Baixar skills para instalar (.zip)</a></p>
-<h3>Como instalar no Claude</h3>
+<h3>Como instalar na sua IA</h3>
 <ol class="sk-passos"><li>Extraia o pacote que você baixou.${kit === 'pacote' ? ' Dentro há uma pasta para cada kit.' : ''}</li>
-<li>Envie ao Claude os arquivos .zip de dentro, um por um, sem extrair esses. Não envie o pacote inteiro.</li>
-<li>A execução de código precisa estar ativada na sua conta. Onde ficam os menus está no <a href="${GUIA}" rel="noopener">guia oficial do Claude</a> (em inglês).</li></ol>
+<li>Se a sua IA aceita arquivos de skill, envie os .zip de dentro, um por um, sem extrair esses. Não envie o pacote inteiro.</li>
+<li>Os nomes dos menus mudam de uma IA para outra: procure por “Skills” nas configurações ou na ajuda dela.</li></ol>
 <p class="sk-menor">Se preferir não instalar, abra o PDF, copie o texto da skill e cole na conversa.</p>`;
 const ajuda = `<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="https://skills.dcsolutions.app/condicoes">Condições</a></p>`;
 // pedido que não libera mais o arquivo não promete download nem e-mail

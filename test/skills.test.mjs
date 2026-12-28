@@ -383,7 +383,8 @@ test('pacote instalável: só no pedido pago, o do kit certo, e a venda não pro
     const html = await (await ir(m, url)).text();
     assert.match(html, /Baixar skills para instalar \(\.zip\)/);
     assert.match(html, /um por um/);
-    assert.ok(html.includes('support.claude.com/en/articles/12512180'));
+    assert.match(html, /Como instalar na sua IA/);
+    assert.doesNotMatch(html, /Claude/);
     const z = await ir(m, url + '/zip');
     assert.equal(z.status, 200, kit);
     assert.equal(z.headers.get('content-type'), 'application/zip');
