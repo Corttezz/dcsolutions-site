@@ -24,6 +24,8 @@
 .sk-largo a{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
 .sk-produto{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
 .sk-capa{width:100%;height:auto;border-radius:var(--raio)}
+.sk-demo{margin:0 auto;width:100%;max-width:340px}
+.sk-demo video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:var(--raio);background:#1f2d4d}
 .sk-texto{max-width:780px;margin-top:clamp(32px,4vw,56px)}
 .sk-texto h2{margin-top:44px;padding-top:28px;border-top:var(--pesponto) var(--linha);font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.05;color:var(--anil)}
 .sk-texto h2:first-child{margin-top:0}
@@ -55,5 +57,5 @@
 .sk-guardar{margin-top:36px;padding:20px;border:2px solid var(--anil)}
 .sk-guardar p{margin-top:0}
 .sk-guardar input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px;margin-bottom:12px;border:1px solid var(--linha);background:transparent;color:inherit;text-overflow:ellipsis}
-@media (max-width:900px){.sk-grade{grid-template-columns:1fr}.sk-produto{grid-template-columns:1fr}.sk-capa{max-width:440px}}
+@media (max-width:900px){.sk-grade{grid-template-columns:1fr}.sk-produto{grid-template-columns:1fr}.sk-capa{max-width:440px}.sk-demo{max-width:270px}}
 @media (max-width:520px){.sk-card a,.sk-largo a{grid-template-columns:1fr}.sk-figuras{grid-template-columns:1fr}}

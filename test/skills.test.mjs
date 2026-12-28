@@ -392,3 +392,26 @@ test('pacote instalável: só no pedido pago, o do kit certo, e a venda não pro
     assert.ok(exemplo > 0 && exemplo < venda.indexOf('<h2>O que vem</h2>'), 'exemplo antes da lista: ' + kit);
   }
 });
+
+test('vídeo do kit de vídeo: toca só a pedido, CSP libera e o servidor atende Range', async () => {
+  const m = mundo();
+  const r = await ir(m, '/skills/animacao');
+  const html = await r.text();
+  assert.match(r.headers.get('Content-Security-Policy'), /media-src 'self'/);
+  const video = /<video [^>]*>/.exec(html)[0];
+  assert.match(video, /controls playsinline preload="metadata"/);
+  assert.doesNotMatch(video, /autoplay/);
+  assert.match(html, /vozinha de desenho, sem palavras/);
+  assert.doesNotMatch(html, /sem som|\b3D\b|voz humana/i);
+  const src = /<source src="([^"]+)"/.exec(html)[1];
+  const inteiro = await ir(m, src);
+  const n = (await inteiro.arrayBuffer()).byteLength;
+  assert.equal(inteiro.headers.get('Accept-Ranges'), 'bytes');
+  for (const [range, ini, fim] of [['bytes=0-1', 0, 1], ['bytes=100-', 100, n - 1], ['bytes=-50', n - 50, n - 1]]) {
+    const p = await ir(m, src, { headers: { Range: range } });
+    assert.equal(p.status, 206);
+    assert.equal(p.headers.get('Content-Range'), `bytes ${ini}-${fim}/${n}`);
+    assert.equal((await p.arrayBuffer()).byteLength, fim - ini + 1);
+  }
+  assert.equal((await ir(m, src, { headers: { Range: `bytes=${n}-` } })).status, 416);
+});

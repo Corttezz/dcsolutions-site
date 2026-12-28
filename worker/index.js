@@ -14,6 +14,26 @@ const SEG = {
   'X-Frame-Options': 'DENY',
 };
 
+// o Safari do iPhone só toca vídeo se o servidor atender pedido parcial (Range -> 206), e os assets da Cloudflare devolvem inteiro
+async function parcial(req, res) {
+  res.headers.set('Accept-Ranges', 'bytes');
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') || '');
+  if (!m || (!m[1] && !m[2])) return res;
+  const bytes = await res.arrayBuffer();
+  const n = bytes.byteLength;
+  const ini = m[1] ? Number(m[1]) : Math.max(0, n - Number(m[2]));
+  const fim = m[1] && m[2] ? Math.min(Number(m[2]), n - 1) : n - 1;
+  const h = new Headers(res.headers);
+  if (ini > fim) {
+    h.set('Content-Range', `bytes */${n}`);
+    h.delete('Content-Length');
+    return new Response(null, { status: 416, headers: h });
+  }
+  h.set('Content-Range', `bytes ${ini}-${fim}/${n}`);
+  h.set('Content-Length', String(fim - ini + 1));
+  return new Response(bytes.slice(ini, fim + 1), { status: 206, headers: h });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -84,6 +104,7 @@ export default {
     if (p.startsWith('/assets/')) res.headers.set('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400');
     else if (/\.(svg|png|xml|txt)$/.test(p)) res.headers.set('Cache-Control', 'public, max-age=86400');
     else res.headers.set('Cache-Control', 'public, max-age=0, must-revalidate, no-transform');
+    if (p.endsWith('.mp4') && res.status === 200) return parcial(req, res);
     // SEO DC-12 (13/11): charset no Content-Type do HTML.
     const ct = res.headers.get('Content-Type') || '';
     const html = ct.startsWith('text/html');

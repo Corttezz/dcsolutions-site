@@ -3,9 +3,15 @@
 // SKILLS_PDF_DIR (e os pacotes instaláveis de SKILLS_ZIP_DIR) e grava worker/skills-dados.js (ignorado pelo git), que só o Worker lê.
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
+import { fileURLToPath } from 'url';
 
 const SITE = 'https://dcsolutions.app';
 export const PDF_DIR_PADRAO = '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine/saida';
+
+// imagens e vídeo ficam 30 dias em cache: o endereço muda quando o arquivo muda
+const ASSETS_SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src/assets/v4/skills');
+const midia = (nome) => `/assets/v4/skills/${nome}?v=${crypto.createHash('sha256').update(fs.readFileSync(path.join(ASSETS_SKILLS, nome))).digest('hex').slice(0, 8)}`;
 
 // id do catálogo -> endereço, pasta e nome do PDF
 const MAPA = {
@@ -117,7 +123,11 @@ const migalhas = (itens) => `<nav class="migalhas" aria-label="Você está em"><
 
 // o que o kit de vídeo entrega e o que fica de fora
 const SOBRE_VIDEO = `<h2>Sobre o kit de vídeo</h2>
-<p>O kit entrega roteiro, descrições de imagem, legenda e texto do post. A skill de animação em código grava um vídeo simples, sem som, direto no navegador do computador. Para os outros estilos, você usa um gerador de imagem ou vídeo à parte, que não está incluído.</p>`;
+<p>O kit entrega roteiro, descrições de imagem, legenda e texto do post. A skill de animação em código grava um vídeo com personagens, cenários, legenda, música e efeitos, direto no navegador do computador. Os personagens fazem uma vozinha de desenho, sem palavras: a fala aparece na legenda. Para os outros estilos, você usa um gerador de imagem ou vídeo à parte, que não está incluído.</p>`;
+
+// demonstração no lugar da capa; não toca sozinha
+const demo = () => `<figure class="sk-demo"><video controls playsinline preload="metadata" width="720" height="1280" poster="${midia('animacao-demo-poster.webp')}" aria-label="Demonstração: desenho animado curto de uma marmitaria, com legenda."><source src="${midia('animacao-demo.mp4')}" type="video/mp4"></video>
+<figcaption class="sk-menor">Demonstração feita com o modelo do kit e renderizada quadro a quadro. Na gravação pelo navegador, o resultado varia conforme o computador: num teste nosso, com a máquina carregada, o vídeo saiu em 720x1280 e com cerca de 10 quadros por segundo.</figcaption></figure>`;
 
 const PRECISA = `<h2>O que você precisa</h2>
 <p>Uma conta no Claude, que tem plano gratuito com limite de uso. A conta não está incluída.</p>
@@ -149,7 +159,7 @@ function indice(kits, ligada) {
   // com número ímpar de kits avulsos o pacote fecha a grade; largo sozinho deixaria um card órfão
   const largo = (k) => k === combo && t.kits % 2 === 0;
   const cartao = (k) => `<li class="sk-card${largo(k) ? ' sk-largo' : ''}"><a href="/skills/${k.slug}">
-<img src="/assets/v4/skills/${k.slug}-capa.webp" width="800" height="800" alt="" loading="${k.slug === 'vendedor' ? 'eager' : 'lazy'}" decoding="async">
+<img src="${midia(k.slug + '-capa.webp')}" width="800" height="800" alt="" loading="${k.slug === 'vendedor' ? 'eager' : 'lazy'}" decoding="async">
 <div><h2>${titulo(k.nome)}</h2><p>${esc(k.resumo)}</p><p class="sk-preco">${reais(k.centavos)}</p>${k === combo ? `<p class="sk-menor">Separados, os ${kits.length - 1} kits somam ${reais(soltos)}.</p>` : ''}<span class="sk-ver">Ver o que vem</span></div></a></li>`;
   const descricao = 'Kits em PDF com skills em português para o Claude: vender online, atender clientes, procurar emprego, dar aula e fazer vídeo curto. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
   const passos = ligada
@@ -186,7 +196,7 @@ function paginaKit(k, kits, ligada) {
   const modelo = combo ? kits.find((x) => x.id === 'vendedor') : k; // o pacote não tem exemplo próprio
   const exemplo = modelo.exemplo ? `<h2>${combo ? `Um exemplo do ${esc(modelo.nome)}` : 'Um exemplo'}</h2>
 <div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p><p>${esc(modelo.exemplo.de)}</p></div><div><p class="sk-rotulo">O Claude devolve</p>${modelo.exemplo.para.map((l) => `<p>${comNegrito(l)}</p>`).join('')}</div></div>` : '';
-  const figuras = combo ? `<h2>Dois exemplos</h2><div class="sk-figuras">${imagens.map((n, i) => `<img src="/assets/v4/skills/${k.slug}-${n}.webp" width="800" height="800" alt="Exemplo ${i + 1} do pacote: o pedido escrito e o texto que o Claude devolve." loading="lazy" decoding="async">`).join('')}</div>` : '';
+  const figuras = combo ? `<h2>Dois exemplos</h2><div class="sk-figuras">${imagens.map((n, i) => `<img src="${midia(`${k.slug}-${n}.webp`)}" width="800" height="800" alt="Exemplo ${i + 1} do pacote: o pedido escrito e o texto que o Claude devolve." loading="lazy" decoding="async">`).join('')}</div>` : '';
   const n = grupos.reduce((s, g) => s + g.skills.length, 0);
   return pagina(cabeca({
     titulo: `${k.nome}: ${n} skills em PDF para o Claude · DC Solutions`, descricao: k.resumo, url: `${SITE}/skills/${k.slug}`,
@@ -199,7 +209,7 @@ function paginaKit(k, kits, ligada) {
 <div class="wrap">
 ${migalhas([['DC Solutions', '/'], ['Kits de skills', '/skills'], [k.nome]])}
 <div class="sk-produto">
-<img class="sk-capa" src="/assets/v4/skills/${k.slug}-capa.webp" width="800" height="800" alt="Capa do ${esc(k.nome)}." decoding="async">
+${k.slug === 'animacao' ? demo() : `<img class="sk-capa" src="${midia(k.slug + '-capa.webp')}" width="800" height="800" alt="Capa do ${esc(k.nome)}." decoding="async">`}
 <div>
 <h1>${titulo(k.nome)}</h1>
 <p class="sk-sub">${esc(k.resumo)}</p>
