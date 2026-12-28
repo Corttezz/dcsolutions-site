@@ -1,10 +1,12 @@
 // Kits de skills (#2163): compra por Pix e e-mail, tudo simulado. uso: node ferramentas/build.mjs && node --test test/
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'fs';
+import path from 'path';
 import worker from '../worker/index.js';
 import { BUILD, KITS } from '../worker/skills-dados.js';
 import { montarRecibo } from '../worker/email.js';
-import { mundo } from '../ferramentas/mock-skills.mjs';
+import { mundo, RAIZ } from '../ferramentas/mock-skills.mjs';
 
 const O = 'https://dcsolutions.app';
 const comprador = { nome: 'Maria de Teste', email: 'maria@example.com', cpf: '529.982.247-25' };
@@ -23,9 +25,11 @@ async function novo(m, kit = 'vendedor', extra = {}) {
 const aviso = (m, ref, token = 'token-de-teste') => ir(m, '/api/skills/asaas', { method: 'POST', headers: { 'asaas-access-token': token }, body: JSON.stringify({ event: 'PAYMENT_RECEIVED', payment: { externalReference: ref } }) });
 const estado = async (m, url) => (await (await ir(m, url + '/status')).json()).estado;
 async function semPdf(m, url) {
-  const r = await ir(m, url + '/pdf');
-  assert.notEqual(r.status, 200);
-  assert.ok(!(r.headers.get('content-type') || '').includes('pdf'));
+  for (const [acao, tipo] of [['/pdf', 'pdf'], ['/zip', 'zip']]) {
+    const r = await ir(m, url + acao);
+    assert.notEqual(r.status, 200, url + acao);
+    assert.ok(!(r.headers.get('content-type') || '').includes(tipo), url + acao);
+  }
 }
 
 test('pedido novo: preço do catálogo, referência dcskills, cliente novo sem avisos e sem "H2H"', async () => {
@@ -127,7 +131,7 @@ test('id inventado, link adulterado e PDF por endereço direto não abrem nada',
     assert.equal((await ir(m, '/skills/pedido/' + t)).status, 404, t);
     await semPdf(m, '/skills/pedido/' + t);
   }
-  for (const p of ['/skills/vendedor.pdf', '/Kit-Vendedor-Online.pdf', '/assets/v4/skills/Kit-Vendedor-Online.pdf', '/saida/vendedor/Kit-Vendedor-Online.pdf', '/skills/_pedido', '/worker/skills-dados.js']) {
+  for (const p of ['/skills/vendedor.pdf', '/Kit-Vendedor-Online.pdf', '/assets/v4/skills/Kit-Vendedor-Online.pdf', '/saida/vendedor/Kit-Vendedor-Online.pdf', '/skills/_pedido', '/worker/skills-dados.js', '/skills/vendedor.zip', '/vendedor.zip', '/instalaveis/combo.zip', '/assets/v4/skills/vendedor.zip']) {
     assert.equal((await ir(m, p)).status, 404, p);
   }
 });
@@ -313,7 +317,8 @@ test('erro de dado diz o campo e o que está errado', async () => {
   const erro = async (extra) => (await pedir(m, { kit: 'vendedor', ...comprador, ...extra })).json();
   assert.equal((await erro({ nome: 'Maria' })).campo, 'nome');
   assert.equal((await erro({ email: 'x@y' })).campo, 'email');
-  assert.match((await erro({ cpf: '123' })).erro, /11 números\. Você informou 3/);
+  assert.match((await erro({ cpf: '123' })).erro, /11 números e o CNPJ tem 14\. Você informou 3/);
+  assert.match((await erro({ cpf: '63.680.570/0001-91' })).erro, /Esse CNPJ não é válido/);
   assert.equal((await erro({ cpf: '111.111.111-11' })).campo, 'cpf');
 });
 
@@ -322,4 +327,91 @@ test('rodapé em português lista os kits e /about cita os kits', async () => {
   const rodape = (await (await ir(m, '/skills')).text()).split('<footer')[1];
   for (const k of Object.keys(KITS)) assert.ok(rodape.includes(`href="/skills/${k}"`), k);
   assert.match(await (await ir(m, '/about')).text(), /href="\/skills"/);
+});
+
+test('compra com CNPJ e razão social', async () => {
+  const m = mundo();
+  const r = await pedir(m, { kit: 'vendedor', nome: 'Empresa', email: comprador.email, cpf: '63.680.570/0001-90' });
+  assert.equal(r.status, 200);
+  assert.equal([...m.clientes.values()][0].cpfCnpj, '63680570000190');
+});
+
+test('os 6 PDFs: nome sem acento no download, só depois de pago', async () => {
+  const slugs = Object.keys(KITS);
+  assert.deepEqual(slugs.sort(), ['animacao', 'atendimento', 'emprego', 'pacote', 'professor', 'vendedor']);
+  for (const k of slugs) {
+    const m = mundo();
+    const r = await pedir(m, { kit: k, ...comprador });
+    const { url } = await r.json();
+    await semPdf(m, url);
+    [...m.cobrancas.values()][0].status = 'RECEIVED';
+    const pdf = await ir(m, url + '/pdf');
+    assert.equal(pdf.status, 200, k);
+    const nome = /filename="([^"]+)"/.exec(pdf.headers.get('content-disposition'))[1];
+    assert.match(nome, /^[A-Za-z0-9-]+\.pdf$/, k);
+    assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 4).toString(), '%PDF', k);
+  }
+});
+
+test('quantidades saem do catálogo: 5 kits, 30 skills, em todas as páginas', async () => {
+  const cat = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/skills/catalogo.json'), 'utf8'));
+  const lista = JSON.stringify(cat);
+  assert.ok(lista.includes('30 skills'));
+  const m = mundo();
+  for (const p of ['/', '/skills', '/skills/condicoes', '/llms.txt']) {
+    const t = await (await ir(m, p)).text();
+    assert.match(t, /30 skills/, p);
+    assert.doesNotMatch(t, /\b16 skills|\b4 kits/, p);
+  }
+  assert.match(fs.readFileSync(path.join(RAIZ, 'PRODUCT.md'), 'utf8'), /5 kits with 30 skills/);
+});
+
+test('pacote instalável: só no pedido pago, o do kit certo, e a venda não promete instalação', async () => {
+  const origem = process.env.SKILLS_ZIP_DIR || '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine/instalaveis';
+  const ids = { vendedor: 'vendedor', atendimento: 'whatsapp', emprego: 'emprego', professor: 'professor', animacao: 'animacao', pacote: 'combo' };
+  for (const [kit, id] of Object.entries(ids)) {
+    const m = mundo();
+    const r = await pedir(m, { kit, ...comprador });
+    const { url } = await r.json();
+    await semPdf(m, url);
+    assert.doesNotMatch(await (await ir(m, url)).text(), /\/zip|instalar/, 'pendente');
+    [...m.cobrancas.values()][0].status = 'RECEIVED';
+    const html = await (await ir(m, url)).text();
+    assert.match(html, /Baixar skills para instalar \(\.zip\)/);
+    assert.match(html, /um por um/);
+    assert.ok(html.includes('support.claude.com/en/articles/12512180'));
+    const z = await ir(m, url + '/zip');
+    assert.equal(z.status, 200, kit);
+    assert.equal(z.headers.get('content-type'), 'application/zip');
+    assert.match(z.headers.get('cache-control'), /no-store/);
+    assert.match(z.headers.get('content-disposition'), /filename="[A-Za-z0-9-]+-skills\.zip"/);
+    assert.ok(Buffer.from(await z.arrayBuffer()).equals(fs.readFileSync(path.join(origem, id + '.zip'))), kit);
+    const venda = await (await ir(m, '/skills/' + kit)).text();
+    assert.doesNotMatch(venda, /para instalar|\.zip/i, kit);
+    const exemplo = venda.indexOf('<div class="sk-exemplo">');
+    assert.ok(exemplo > 0 && exemplo < venda.indexOf('<h2>O que vem</h2>'), 'exemplo antes da lista: ' + kit);
+  }
+});
+
+test('vídeo do kit de vídeo: toca só a pedido, CSP libera e o servidor atende Range', async () => {
+  const m = mundo();
+  const r = await ir(m, '/skills/animacao');
+  const html = await r.text();
+  assert.match(r.headers.get('Content-Security-Policy'), /media-src 'self'/);
+  const video = /<video [^>]*>/.exec(html)[0];
+  assert.match(video, /controls playsinline preload="metadata"/);
+  assert.doesNotMatch(video, /autoplay/);
+  assert.match(html, /vozinha de desenho, sem palavras/);
+  assert.doesNotMatch(html, /sem som|\b3D\b|voz humana/i);
+  const src = /<source src="([^"]+)"/.exec(html)[1];
+  const inteiro = await ir(m, src);
+  const n = (await inteiro.arrayBuffer()).byteLength;
+  assert.equal(inteiro.headers.get('Accept-Ranges'), 'bytes');
+  for (const [range, ini, fim] of [['bytes=0-1', 0, 1], ['bytes=100-', 100, n - 1], ['bytes=-50', n - 50, n - 1]]) {
+    const p = await ir(m, src, { headers: { Range: range } });
+    assert.equal(p.status, 206);
+    assert.equal(p.headers.get('Content-Range'), `bytes ${ini}-${fim}/${n}`);
+    assert.equal((await p.arrayBuffer()).byteLength, fim - ini + 1);
+  }
+  assert.equal((await ir(m, src, { headers: { Range: `bytes=${n}-` } })).status, 416);
 });

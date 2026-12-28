@@ -65,8 +65,13 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
   await p.click('#conferir');
   await p.waitForFunction(() => /ainda não foi confirmado/.test(document.getElementById('conferido').textContent));
   cobranca.status = 'RECEIVED';
-  await Promise.all([p.waitForNavigation(), p.click('#conferir')]);
-  assert.ok(await p.$('a[href$="/pdf"]'));
+  // depois de pago, o botão do PDF aparece na tela mesmo que a pessoa estivesse no fim da página
+  await p.setViewport({ width: 390, height: 700 });
+  await p.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  assert.ok(await p.evaluate(() => window.scrollY > 0));
+  await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.evaluate(() => document.getElementById('conferir').click())]);
+  await new Promise((r) => setTimeout(r, 500));
+  assert.ok(await p.$eval('a[href$="/pdf"]', (a) => { const c = a.getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight; }), 'botão do PDF fora da tela');
 
   // voltar à aba confere de novo
   const outro = await novoPedido();
@@ -85,6 +90,8 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
       await p.waitForSelector('#erro:not([hidden])');
       assert.match(await p.$eval('#erro', (e) => e.textContent), texto);
       assert.equal(await p.evaluate(() => document.activeElement.id), campo);
+      await p.keyboard.type('1');
+      assert.ok(await p.$eval('#erro', (e) => e.hidden), 'o erro antigo continua na tela');
     }
   });
 });

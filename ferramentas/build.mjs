@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { lerPosts, paginaPost, paginaIndice, INDEXNOW_KEY } from './blog.mjs';
-import { lerKits, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills } from './skills.mjs';
+import { lerKits, totais, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills } from './skills.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = path.join(R, 'src');
@@ -91,9 +91,11 @@ PAGINAS.push(...paginasSkills(KITS, COMPRA, EMAIL));
 const cssSkills = cssV4 + minCss('css/skills.css');
 // frases que mudam com a chave (o FAQ visível e o JSON-LD têm de dizer o mesmo)
 const FATOS_SK = fatosCard(lerKits(R));
+const SK = totais(KITS);
+const QTD = `${SK.kits} kits, ${SK.skills} skills`;
 const FAQ_VENDA = COMPRA
-  ? 'Yes, one thing: skill kits, PDF files in Portuguese with ready-made instructions for Claude, at dcsolutions.app/skills. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
-  : 'Not at the moment. This site shows our skill kits (PDF files in Portuguese, at dcsolutions.app/skills), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
+  ? 'Yes, one thing: skill kits (' + QTD + '), PDF files in Portuguese with ready-made instructions for Claude, at dcsolutions.app/skills. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
+  : 'Not at the moment. This site shows our skill kits (' + QTD + ', PDF files in Portuguese, at dcsolutions.app/skills), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
 const TERMOS_VENDA = COMPRA
   ? 'The skill kits are sold here: PDF files in Portuguese with instructions for Claude, paid once by Pix and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
   : 'The skill kits are shown here, and purchase is not open yet. When it opens, they are PDF files in Portuguese with instructions for Claude, with a 7-day refund by email at <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.';
@@ -267,6 +269,7 @@ const csp = [
   `style-src ${[...sty].join(' ')}`,
   "img-src 'self' data: https://*.clarity.ms https://c.bing.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://ad.doubleclick.net https://www.google.com.br https://www.google.co.uk https://www.google.de https://www.google.fr https://www.google.es https://www.google.it https://www.google.pt https://www.google.nl https://www.google.pl https://www.google.ca https://www.google.com.mx https://www.google.com.ar https://www.google.cl https://www.google.com.co https://www.google.com.pe https://www.google.co.in https://www.google.com.au https://www.google.co.jp https://www.google.com.tr https://www.google.co.id",
   "font-src 'self'",
+  "media-src 'self'", // vídeo de demonstração em /skills/animacao
   "connect-src 'self' https://*.clarity.ms https://c.bing.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://ad.doubleclick.net",
   "frame-src https://www.googletagmanager.com https://td.doubleclick.net",
   "manifest-src 'self'",

@@ -1,7 +1,7 @@
 // Compra e entrega dos kits de skills (#2163). O endereço do pedido é assinado e a verdade é a cobrança no Asaas; a fila
-// (pedidos.js) só cuida da cobrança dupla e do e-mail. O CPF vai direto ao Asaas: nunca é guardado, registrado em log ou
+// (pedidos.js) só cuida da cobrança dupla e do e-mail. O CPF (ou CNPJ) vai direto ao Asaas: nunca é guardado, registrado em log ou
 // posto em URL.
-import { KITS, PDFS } from './skills-dados.js';
+import { KITS, PDFS, ZIPS } from './skills-dados.js';
 import { PREFIXO, asaas, consultar, registrar } from './asaas.js';
 import { hmac, iguais, lerToken, montarToken } from './token.js';
 import { fila } from './pedidos.js';
@@ -22,6 +22,18 @@ export function cpfValido(v) {
     return r === 10 ? 0 : r;
   };
   return dig(9) === Number(d[9]) && dig(10) === Number(d[10]);
+}
+
+export function cnpjValido(v) {
+  const d = String(v).replace(/\D/g, '');
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const dig = (n) => {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += Number(d[i]) * (((n - 1 - i) % 8) + 2);
+    const r = s % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  return dig(12) === Number(d[12]) && dig(13) === Number(d[13]);
 }
 
 // limite de criação de pedido: o da Cloudflare (LIM_SKILLS) e uma contagem na memória deste isolado, de reserva
@@ -57,10 +69,11 @@ async function criarPedido(req, env, url) {
   const cpf = typeof b?.cpf === 'string' ? b.cpf.replace(/\D/g, '') : '';
   if (!kit || !PDFS[kit]) return json(400, { erro: 'Kit não encontrado.' });
   const invalido = (campo, erro) => json(400, { campo, erro });
-  if (nome.length < 3 || nome.length > 100 || !/\p{L}.* .*\p{L}/u.test(nome)) return invalido('nome', 'Informe nome e sobrenome.');
+  const empresa = cpf.length === 14; // o campo aceita CPF ou CNPJ; razão social pode ter uma palavra só
+  if (nome.length < 3 || nome.length > 100 || !(empresa ? /\p{L}/u : /\p{L}.* .*\p{L}/u).test(nome)) return invalido('nome', 'Informe nome e sobrenome, ou a razão social.');
   if (email.length > 150 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)) return invalido('email', 'O e-mail está incompleto ou com erro. Use o formato nome@exemplo.com.');
-  if (cpf.length !== 11) return invalido('cpf', `O CPF precisa ter 11 números. Você informou ${cpf.length}.`);
-  if (!cpfValido(cpf)) return invalido('cpf', 'Esse CPF não é válido: os números não conferem. Digite de novo.');
+  if (cpf.length !== 11 && !empresa) return invalido('cpf', `O CPF tem 11 números e o CNPJ tem 14. Você informou ${cpf.length}.`);
+  if (!(empresa ? cnpjValido(cpf) : cpfValido(cpf))) return invalido('cpf', `Esse ${empresa ? 'CNPJ' : 'CPF'} não é válido: os números não conferem. Digite de novo.`);
   const { centavos, nome: nomeKit } = KITS[kit]; // o preço é sempre o do catálogo no servidor
   const chave = await hmac(env.PEDIDO_SEGREDO, `dup|${kit}|${email.toLowerCase()}|${cpf}`);
   const endereco = async (uuid) => json(200, { url: '/skills/pedido/' + (await montarToken(env.PEDIDO_SEGREDO, kit, uuid, centavos)) });
@@ -82,7 +95,7 @@ async function criarPedido(req, env, url) {
   } catch (e) {
     registrar('criar', e);
     if (uuid) await fila(env, 'liberar', { uuid }).catch(() => {});
-    return json(502, { erro: e.status === 400 ? 'O pagamento não aceitou os dados. Confira o nome, o e-mail e o CPF.' : 'Não foi possível gerar o Pix agora. Tente de novo em instantes.' });
+    return json(502, { erro: e.status === 400 ? 'O pagamento não aceitou os dados. Confira o nome, o e-mail e o CPF ou CNPJ.' : 'Não foi possível gerar o Pix agora. Tente de novo em instantes.' });
   }
   return endereco(uuid);
 }
@@ -99,6 +112,13 @@ async function aviso(req, env) {
   return json(200, { ok: true });
 }
 
+const GUIA = 'https://support.claude.com/en/articles/12512180-use-skills-in-claude';
+const instalar = (kit, token) => `<p><a class="btn btn-linha" href="/skills/pedido/${token}/zip" download>Baixar skills para instalar (.zip)</a></p>
+<h3>Como instalar no Claude</h3>
+<ol class="sk-passos"><li>Extraia o pacote que você baixou.${kit === 'pacote' ? ' Dentro há uma pasta para cada kit.' : ''}</li>
+<li>Envie ao Claude os arquivos .zip de dentro, um por um, sem extrair esses. Não envie o pacote inteiro.</li>
+<li>A execução de código precisa estar ativada na sua conta. Onde ficam os menus está no <a href="${GUIA}" rel="noopener">guia oficial do Claude</a> (em inglês).</li></ol>
+<p class="sk-menor">Se preferir não instalar, abra o PDF, copie o texto da skill e cole na conversa.</p>`;
 const ajuda = `<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="/skills/condicoes">Condições</a></p>`;
 // pedido que não libera mais o arquivo não promete download nem e-mail
 const SEM_DOWNLOAD = ['vencido', 'estornado', 'contestado'];
@@ -113,7 +133,7 @@ async function conteudo(env, url, token, pedido, r) {
   const cab = `<h1>Seu pedido</h1><p>${esc(k.nome)} · ${reais(pedido.centavos)}</p>`;
   const estado = (titulo, texto) => `${cab}<div id="estado" data-e="${r.estado}"><h2>${titulo}</h2>${texto}</div>${SEM_DOWNLOAD.includes(r.estado) ? ajuda : linkDoPedido(env, `${url.origin}/skills/pedido/${token}`)}`;
   const novo = `<p><a class="btn btn-anil" href="/skills/${pedido.kit}">Voltar ao kit</a></p>`;
-  if (r.estado === 'pago') return estado('Pagamento confirmado', `<p><a class="btn btn-anil" href="/skills/pedido/${token}/pdf" download>Baixar o PDF</a></p>`);
+  if (r.estado === 'pago') return estado('Pagamento confirmado', `<p><a class="btn btn-anil" href="/skills/pedido/${token}/pdf" download>Baixar o PDF</a></p>${ZIPS[pedido.kit] ? instalar(pedido.kit, token) : ''}`);
   if (r.estado === 'vencido') return estado('Este Pix venceu', `<p>O pagamento não foi identificado no prazo. Se quiser o kit, faça um novo pedido.</p>${novo}`);
   if (r.estado === 'estornado') return estado('Pagamento estornado', `<p>O valor deste pedido foi devolvido, ou a devolução está em andamento. O download foi desativado.</p>`);
   if (r.estado === 'contestado') return estado('Pagamento contestado', `<p>Este pagamento está em contestação. O download fica desativado. Fale com ${CONTATO}.</p>`);
@@ -146,10 +166,12 @@ async function pedidoRota(env, url, token, acao) {
   }
   if (acao === 'status') return json(r.estado === 'nao_encontrado' ? 404 : 200, { estado: r.estado });
   if (r.estado === 'nao_encontrado') return naoEncontrado(env, url);
-  if (acao === 'pdf') {
-    if (r.estado !== 'pago' || !PDFS[pedido.kit]) return pagina(env, url, 403, await conteudo(env, url, token, pedido, r));
-    const bytes = Uint8Array.from(atob(PDFS[pedido.kit]), (c) => c.charCodeAt(0));
-    return new Response(bytes, { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${KITS[pedido.kit].arquivo}"` } });
+  if (acao === 'pdf' || acao === 'zip') {
+    // arquivo sempre decidido aqui pelo kit do pedido, e só com o pagamento relido no Asaas
+    const [dados, tipo, nome] = acao === 'pdf' ? [PDFS, 'application/pdf', KITS[pedido.kit].arquivo] : [ZIPS, 'application/zip', KITS[pedido.kit].pacote];
+    if (r.estado !== 'pago' || !dados[pedido.kit]) return pagina(env, url, 403, await conteudo(env, url, token, pedido, r));
+    const bytes = Uint8Array.from(atob(dados[pedido.kit]), (c) => c.charCodeAt(0));
+    return new Response(bytes, { headers: { 'Content-Type': tipo, 'Content-Disposition': `attachment; filename="${nome}"` } });
   }
   return pagina(env, url, 200, await conteudo(env, url, token, pedido, r));
 }
@@ -163,7 +185,7 @@ export async function rotaSkills(req, env, url, seg) {
   } else if (p === '/api/skills/asaas') {
     res = req.method === 'POST' ? await aviso(req, env) : json(405, { erro: 'Método não aceito.' });
   } else if (p.startsWith('/skills/pedido')) {
-    const m = /^\/skills\/pedido\/([A-Za-z0-9._-]+)(?:\/(status|pdf))?$/.exec(p);
+    const m = /^\/skills\/pedido\/([A-Za-z0-9._-]+)(?:\/(status|pdf|zip))?$/.exec(p);
     if (req.method !== 'GET' && req.method !== 'HEAD') res = json(405, { erro: 'Método não aceito.' });
     else res = m ? await pedidoRota(env, url, m[1], m[2]) : await naoEncontrado(env, url);
   } else return null;
