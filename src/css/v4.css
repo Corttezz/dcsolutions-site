@@ -157,7 +157,7 @@
 .p-sk{--bg:#e3e6e0;--fg:#1f2d4d;--fg2:#2b2f36;--tom:#1f2d4d;--sobre-tom:#f1f2ee;--palco:var(--anil)}
 .prod.p-sk .palco{display:flex;align-items:center;justify-content:center;padding:28px 20px}
 .sk-capas{display:flex;justify-content:center;align-items:center;width:100%;max-width:460px}
-.sk-capas img{width:58%;height:auto;border-radius:6px;box-shadow:0 24px 34px -20px rgba(0,0,0,.65)}
+.sk-capas img{width:58%;height:auto;border-radius:6px;border:3px solid #fff;box-shadow:0 24px 34px -20px rgba(0,0,0,.65)}
 .sk-capas img:first-child{transform:rotate(-4deg);margin-right:-10%}
 .sk-capas img:last-child{transform:rotate(3deg)}
 
