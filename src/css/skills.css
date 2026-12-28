@@ -19,10 +19,10 @@
 .lj-sec>p{margin-top:12px}
 .lj-estreita{max-width:800px}
 
-.lj-destaque{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(380px,40vw,520px);background:#090d1c;color:#fff;border-radius:var(--raio)}
+.lj-destaque{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(380px,40vw,520px);background:var(--anil);color:#fff;border-radius:var(--raio)}
 .sk .lj-destaque h1{color:#fff}
-.sk .lj-destaque .sk-sub{color:#c5ccf0}
-.sk .lj-destaque .btn.btn-anil{background:#fff;color:#090d1c}
+.sk .lj-destaque .sk-sub{color:#dfe3ec}
+.sk .lj-destaque .btn.btn-anil{background:#fff;color:var(--anil)}
 .sk .lj-destaque .btn.btn-linha{background:transparent;color:#fff;border-color:#fff}
 .lj-destaque-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
 .lj-destaque>div{position:relative;width:46%;padding:clamp(22px,4vw,56px)}
@@ -95,8 +95,8 @@
 .lj-lista li{display:flex;gap:10px;align-items:flex-start;margin:0}
 .lj-lista .lj-ic{width:19px;height:19px}
 
-.lj-leve{position:relative;overflow:hidden;display:flex;align-items:center;min-height:300px;margin-top:clamp(48px,6vw,80px);background:#090d1c;color:#fff;border-radius:var(--raio)}
-.lj-leve-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 30%}
+.lj-leve{position:relative;overflow:hidden;display:flex;align-items:center;min-height:300px;margin-top:clamp(48px,6vw,80px);background:var(--anil);color:#fff;border-radius:var(--raio)}
+.lj-leve-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 10%}
 .lj-leve>div{position:relative;width:52%;padding:clamp(22px,4vw,48px)}
 .lj-leve h2{color:#fff}
 .lj-leve p{margin-top:10px}
