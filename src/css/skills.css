@@ -19,9 +19,13 @@
 .lj-sec>p{margin-top:12px}
 .lj-estreita{max-width:800px}
 
-.lj-destaque{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(380px,40vw,520px);background:#efe9dd;border-radius:var(--raio)}
+.lj-destaque{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(380px,40vw,520px);background:#090d1c;color:#fff;border-radius:var(--raio)}
+.sk .lj-destaque h1{color:#fff}
+.sk .lj-destaque .sk-sub{color:#c5ccf0}
+.sk .lj-destaque .btn.btn-anil{background:#fff;color:#090d1c}
+.sk .lj-destaque .btn.btn-linha{background:transparent;color:#fff;border-color:#fff}
 .lj-destaque-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
-.lj-destaque>div{position:relative;width:52%;padding:clamp(22px,4vw,56px)}
+.lj-destaque>div{position:relative;width:46%;padding:clamp(22px,4vw,56px)}
 .lj-botoes{display:flex;flex-wrap:wrap;gap:0 12px}
 .lj-beneficios{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .lj-beneficios li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:#fff;border:1.5px solid var(--linha);border-radius:14px}
@@ -91,7 +95,7 @@
 .lj-lista li{display:flex;gap:10px;align-items:flex-start;margin:0}
 .lj-lista .lj-ic{width:19px;height:19px}
 
-.lj-leve{position:relative;overflow:hidden;display:flex;align-items:center;min-height:300px;margin-top:clamp(48px,6vw,80px);background:#0f2140;color:#fff;border-radius:var(--raio)}
+.lj-leve{position:relative;overflow:hidden;display:flex;align-items:center;min-height:300px;margin-top:clamp(48px,6vw,80px);background:#090d1c;color:#fff;border-radius:var(--raio)}
 .lj-leve-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 30%}
 .lj-leve>div{position:relative;width:52%;padding:clamp(22px,4vw,48px)}
 .lj-leve h2{color:#fff}
@@ -174,7 +178,7 @@
 .lj-caixa .btn.lj-comprar{margin-top:12px}
 .lj-passos{grid-template-columns:minmax(0,1fr)}
 .lj-destaque,.lj-leve{display:block;min-height:0}
-.lj-destaque-foto,.lj-leve-foto{position:static;display:block;height:auto;aspect-ratio:4/3;object-position:82% center}
+.lj-destaque-foto,.lj-leve-foto{position:static;display:block;height:auto;aspect-ratio:4/3;object-position:right center}
 .lj-destaque>div,.lj-leve>div{width:auto;padding:20px}
 .lj-duas{grid-template-columns:minmax(0,1fr);gap:8px}
 .lj-duas>div{grid-row:2}

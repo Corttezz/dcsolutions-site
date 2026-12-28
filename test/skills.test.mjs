@@ -328,7 +328,7 @@ test('rodapé em português lista os kits e /about cita os kits', async () => {
   const m = mundo();
   const rodape = (await (await loja(m, '/')).text()).split('<footer')[1];
   for (const k of Object.keys(KITS)) assert.ok(rodape.includes(`href="${L}/${k}"`), k);
-  assert.match(rodape, /Fotos ilustrativas geradas por IA\./);
+  assert.doesNotMatch(rodape, /Fotos ilustrativas/);
   assert.match(await (await ir(m, '/about')).text(), /href="https:\/\/skills\.dcsolutions\.app\/"/);
 });
 

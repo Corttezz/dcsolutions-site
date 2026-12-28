@@ -1,8 +1,8 @@
 {
- "_": "Imagens de cada produto (pelo endereço dele), na ordem da galeria; a primeira é a capa. Arquivos em src/assets/v4/skills/fotos/<produto>/, com a miniatura <nome>.mini.webp e a capa.card.webp. Fotos ilustrativas geradas por IA (#2299).",
+ "_": "Imagens de cada produto (pelo endereço dele), na ordem da galeria; a primeira é a capa. Arquivos em src/assets/v4/skills/fotos/<produto>/, com a miniatura <nome>.mini.webp e a capa.card.webp. Desenhadas por ferramentas/imagens-skills.mjs (#2299, #2300).",
  "vendedor": [
   {"arquivo": "1-capa.webp", "alt": "Kit Vendedor Online: 6 skills de IA para anunciar, responder e lucrar"},
-  {"arquivo": "2-uso.webp", "alt": "Quanto sobra de verdade em cada venda. Preço, lucro por unidade e desconto possível"},
+  {"arquivo": "2-uso.webp", "alt": "Quanto sobra de verdade em cada venda. Comparação: sem a skill você explica o contexto a cada conversa; com a skill o passo a passo já está no arquivo"},
   {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a pessoa pergunta se pode dar 10% de desconto numa caneca de R$ 39,90 e a resposta mostra que ainda sobram R$ 7,51"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Vendedor Online"},
   {"arquivo": "5-uso-2.webp", "alt": "Saiba quando repor e quanto comprar. A conta sai das suas vendas e do seu estoque"},
@@ -11,7 +11,7 @@
  ],
  "atendimento": [
   {"arquivo": "1-capa.webp", "alt": "Kit Atendimento que Vende: 6 skills de IA para orçar, cobrar e trazer cliente de volta"},
-  {"arquivo": "2-uso.webp", "alt": "Responda bem, até quando pedem desconto. Mensagens prontas para mandar, no seu tom"},
+  {"arquivo": "2-uso.webp", "alt": "Responda bem, até quando pedem desconto. Comparação: sem a skill você explica o contexto a cada conversa; com a skill o passo a passo já está no arquivo"},
   {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a pessoa conta que João deve R$ 350 há 10 dias e recebe uma mensagem de cobrança educada"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Atendimento que Vende"},
   {"arquivo": "5-uso-2.webp", "alt": "Anotação solta vira orçamento claro. Você escreve do seu jeito, a IA organiza"},
@@ -20,7 +20,7 @@
  ],
  "emprego": [
   {"arquivo": "1-capa.webp", "alt": "Kit Emprego Novo: 6 skills de IA para currículo, recrutador e entrevista"},
-  {"arquivo": "2-uso.webp", "alt": "Um currículo ajustado para cada vaga. Com o que você já viveu, sem inventar experiência"},
+  {"arquivo": "2-uso.webp", "alt": "Um currículo ajustado para cada vaga. Comparação: sem a skill você explica o contexto a cada conversa; com a skill o passo a passo já está no arquivo"},
   {"arquivo": "3-exemplo.webp", "alt": "Exemplo: dois anos no caixa de uma padaria viram três linhas prontas de currículo"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Emprego Novo"},
   {"arquivo": "5-uso-2.webp", "alt": "Treine a entrevista antes do dia. Simulação com nota e correção"},
@@ -29,7 +29,7 @@
  ],
  "professor": [
   {"arquivo": "1-capa.webp", "alt": "Kit Professor: 6 skills de IA para aula, prova, adaptação e parecer"},
-  {"arquivo": "2-uso.webp", "alt": "Aula planejada minuto a minuto. Plano com atividade e gabarito"},
+  {"arquivo": "2-uso.webp", "alt": "Aula planejada minuto a minuto. Comparação: sem a skill você explica o contexto a cada conversa; com a skill o passo a passo já está no arquivo"},
   {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a anotação \"é preguiçoso\" vira um parecer com o fato, 2 das 6 tarefas entregues"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Professor"},
   {"arquivo": "5-uso-2.webp", "alt": "Prova, correção e parecer com critério. Você revisa e usa"},
@@ -38,10 +38,10 @@
  ],
  "animacao": [
   {"arquivo": "1-capa.webp", "alt": "Kit Vídeo Animado: 6 skills de IA para roteiro, desenho e legenda"},
-  {"arquivo": "2-uso.webp", "alt": "Um personagem para vender por você. O kit escreve o roteiro e o pedido da cena. Imagem ilustrativa: o gerador não está incluído."},
+  {"arquivo": "2-uso.webp", "alt": "Um personagem para vender por você. Janela de uma skill do kit com um exemplo de pedido. O gerador de imagem não está incluído."},
   {"arquivo": "3-exemplo.webp", "alt": "Três quadros de um vídeo feito com a skill de animação do kit: conversa na sala, entrega da marmita e tela final"},
   {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Vídeo Animado"},
-  {"arquivo": "5-uso-2.webp", "alt": "O mesmo personagem em todas as cenas. Doze estilos descritos. Imagem ilustrativa: o gerador não está incluído."},
+  {"arquivo": "5-uso-2.webp", "alt": "O mesmo personagem em todas as cenas. Janela de uma skill do kit com um exemplo de pedido. O gerador de imagem não está incluído."},
   {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra no Claude"},
   {"arquivo": "7-garantia.webp", "alt": "Compra garantida: 7 dias para desistir e receber o valor de volta"}
  ],
