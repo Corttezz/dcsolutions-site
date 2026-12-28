@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { lerPosts, paginaPost, paginaIndice, INDEXNOW_KEY } from './blog.mjs';
-import { lerKits, gravarDados, paginasSkills, urlsSkills, llmsSkills } from './skills.mjs';
+import { lerKits, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills } from './skills.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = path.join(R, 'src');
@@ -88,6 +88,7 @@ gravarDados(R, KITS, COMPRA);
 PAGINAS.push(...paginasSkills(KITS, COMPRA));
 const cssSkills = cssV4 + minCss('css/skills.css');
 // frases que mudam com a chave (o FAQ visível e o JSON-LD têm de dizer o mesmo)
+const FATOS_SK = fatosCard(lerKits(R));
 const FAQ_VENDA = COMPRA
   ? 'Yes, one thing: skill kits, PDF files in Portuguese with ready-made instructions for Claude, at dcsolutions.app/skills. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
   : 'Not at the moment. This site shows our skill kits (PDF files in Portuguese, at dcsolutions.app/skills), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
@@ -173,6 +174,7 @@ for (const [src, dst, rod, v3, legado] of PAGINAS) {
     .replaceAll('{{ICONES_V3}}', ICONES_V3)
     .replaceAll('{{CSS}}', pt ? cssSkills : v3 === 'v4' ? cssV4 : v3 ? cssV3 : css)
     .replaceAll('{{FAQ_VENDA}}', FAQ_VENDA)
+    .replace(/\{\{(SK_[A-Z]+)\}\}/g, (_, n) => FATOS_SK[n])
     .replaceAll('{{TERMOS_VENDA}}', TERMOS_VENDA)
     .replaceAll('{{CABECA_JS}}', cab)
     .replaceAll('{{CORPO_JS}}', corpo)

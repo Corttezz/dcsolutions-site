@@ -25,6 +25,21 @@ export function lerKits(raiz) {
   });
 }
 
+// números do card da home, tirados do catálogo
+export function fatosCard(kits) {
+  const combo = kits.find((k) => k.id === 'combo');
+  const soltos = kits.filter((k) => k !== combo);
+  const porKit = [...new Set(soltos.map((k) => k.skills.length))];
+  const total = soltos.reduce((s, k) => s + k.skills.length, 0);
+  const en = (c) => 'R$' + (c / 100).toFixed(2);
+  const precos = [...new Set(soltos.map((k) => k.centavos))];
+  return {
+    SK_CONTEUDO: porKit.length === 1 ? `${soltos.length} kits with ${porKit[0]} skills each, or all ${total} in one bundle` : `${soltos.length} kits with ${total} skills, or all of them in one bundle`,
+    SK_PRECOS: `${precos.length > 1 ? 'From ' : ''}${en(Math.min(...precos))} per kit · ${en(combo.centavos)} for the bundle`,
+    SK_ALT: `Cover of the bundle with ${soltos.length} kits and ${total} skills, in Portuguese.`,
+  };
+}
+
 export function gravarDados(raiz, kits, compraLigada) {
   const dir = process.env.SKILLS_PDF_DIR || PDF_DIR_PADRAO;
   const pdfs = {};
@@ -111,7 +126,7 @@ function indice(kits, ligada) {
   const soltos = kits.filter((k) => k !== combo).reduce((s, k) => s + k.centavos, 0);
   const cartao = (k) => `<li class="sk-card${k === combo ? ' sk-largo' : ''}"><a href="/skills/${k.slug}">
 <img src="/assets/v4/skills/${k.slug}-capa.webp" width="800" height="800" alt="" loading="${k.slug === 'vendedor' ? 'eager' : 'lazy'}" decoding="async">
-<div><h2>${esc(k.nome)}</h2><p>${esc(k.resumo)}</p><p class="sk-preco">${reais(k.centavos)}</p>${k === combo ? `<p class="sk-menor">Separados, os 4 kits somam ${reais(soltos)}.</p>` : ''}<span class="sk-ver">Ver o que vem</span></div></a></li>`;
+<div><h2>${esc(k.nome)}</h2><p>${esc(k.resumo)}</p><p class="sk-preco">${reais(k.centavos)}</p>${k === combo ? `<p class="sk-menor">Separados, os ${kits.length - 1} kits somam ${reais(soltos)}.</p>` : ''}<span class="sk-ver">Ver o que vem</span></div></a></li>`;
   const descricao = 'Kits em PDF com skills em português para o Claude: vender online, atender clientes, procurar emprego e dar aula. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
   const passos = ligada
     ? `<ol class="sk-passos"><li>Escolha o kit e informe nome, e-mail e CPF.</li><li>Pague por Pix. O código aparece na página do pedido.</li><li>Pagamento confirmado, baixe o PDF na mesma página. Guarde o link dela.</li></ol>`
