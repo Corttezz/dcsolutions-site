@@ -2,7 +2,7 @@
 // Mostram o que o kit entrega: recibo de custo, mensagem, currículo, parecer, quadro de vídeo e página do PDF.
 // Cor chapada do kit, sem brilho, degradê, estrela de IA nem janela falsa. Texto e preço saem do catálogo.
 // uso: PUPPETEER=<pasta com puppeteer-core> PAGINAS=<pasta> QUADROS=<pasta> node ferramentas/imagens-skills.mjs
-// SO=pacote/3-conteudo,animacao/5-uso-2 refaz só essas imagens, sem mexer nas outras nem nos banners
+// SO=pacote/3-conteudo,animacao/5-uso-2 refaz só essas imagens, sem mexer nas outras; banner-a e banner-b também valem
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
@@ -22,7 +22,7 @@ const kitDe = (id) => catalogo.find((k) => k.id === id);
 const COMBO = kitDe('combo');
 const centavos = (k) => (k.preco > 1000 ? k.preco / 100 : k.preco);
 const imagem = (arq, tipo) => `data:image/${tipo};base64,${fs.readFileSync(arq).toString('base64')}`;
-// PAGINAS: páginas dos PDFs à venda em <slug>-pagina.png; QUADROS: quadros do vídeo de demonstração, 1.jpg a 3.jpg
+// PAGINAS: páginas dos PDFs à venda em <slug>-pagina.png; QUADROS: quadros do vídeo de demonstração, 1.jpg a 4.jpg (4 é a cena da noite; o 3 sai aos 15,8 s, sem confete em cima do texto)
 const pagina1 = (slug) => imagem(path.join(process.env.PAGINAS, `${slug}-pagina.png`), 'png');
 const quadro = (n) => imagem(path.join(process.env.QUADROS, `${n}.jpg`), 'jpeg');
 
@@ -79,7 +79,8 @@ const entrevista = (y) => `<div class="papel" style="left:70px;right:70px;top:${
 const prova = (y) => `<div class="papel" style="left:70px;right:70px;top:${y}px;padding:44px 50px;font-size:34px"><p><b>2)</b> Um tênis custa R$ 120,00 e está com 25% de desconto. O preço final é:</p>
 <div style="margin:18px 0 0 40px;line-height:1.6">a) R$ 95,00<br><span style="outline:5px solid #d8432b;outline-offset:4px;border-radius:30px;padding:0 10px;margin-left:-10px">b) R$ 90,00</span><br>c) R$ 30,00<br>d) R$ 150,00</div>
 <p style="margin-top:28px;padding-top:24px;border-top:2px solid #ddd"><b>Gabarito:</b> 25% de 120 = 30, e 120 - 30 = 90. Quem marcou a tirou 25 reais, não 25%. Quem marcou c parou no valor do desconto.</p></div>`;
-const estilo = (y) => `<img class="a" style="left:70px;top:${y}px;width:1060px;height:${1200 - y}px;object-fit:cover;object-position:center 72%" src="${quadro(2)}">`;
+// o mesmo personagem recortado de três cenas: x, y e largura no quadro de 720 x 1280, sempre com a cabeça inteira
+const estilo = (y) => [[1, 45, 420, 345], [4, 45, 420, 360], [3, 35, 470, 325]].map(([n, cx, cy, cw], i) => `<div class="a" style="left:${70 + i * 362}px;top:${y}px;width:336px;height:680px;overflow:hidden"><img class="a" style="width:${720 * 336 / cw}px;left:${-cx * 336 / cw}px;top:${-cy * 336 / cw}px" src="${quadro(n)}"></div>`).join('');
 
 const PRODUTOS = {
   vendedor: { id: 'vendedor', nome: ['Kit', 'Vendedor Online'], frase: 'Anunciar, responder e saber quanto sobra', tinta: BRANCO, capa: () => recibo(330, 545, 800, -3), uso2: 'Quando repor e quanto comprar', pedido2: 'Vendi 60 canecas em 30 dias mas fiquei 10 dias sem. Tenho 40. Fornecedor demora 12 dias. Custa 14.', peca2: cartaoConta },
@@ -97,7 +98,7 @@ const capa = (s) => { const p = PRODUTOS[s]; return pinta(s, `<h1 class="a" styl
 
 const pedido = (texto, y, t = 38) => `<p class="a" style="left:70px;right:70px;top:${y}px;font-size:${t}px;line-height:1.32"><b>Você escreve:</b> ${esc(texto)}</p>`;
 // segundo uso: pedido de verdade e o que volta
-const uso2 = (s) => { const p = PRODUTOS[s]; return pinta(s, `${topo(p.uso2)}${p.peca2 ? pedido(p.pedido2, 290) + p.peca2(480) : `<p class="a" style="left:70px;right:70px;top:300px;font-size:36px">Quadro de um vídeo feito com o kit. ${esc(p.nota)}</p>${estilo(430)}`}`); };
+const uso2 = (s) => { const p = PRODUTOS[s]; return pinta(s, `${topo(p.uso2)}${p.peca2 ? pedido(p.pedido2, 290) + p.peca2(480) : `<p class="a" style="left:70px;right:70px;top:300px;font-size:36px">Três cenas de um vídeo feito com o kit. ${esc(p.nota)}</p>${estilo(430)}`}`); };
 
 // uma página do PDF como ela é
 const pagina = (s) => pinta(s, `${topo('Uma página do PDF')}<div class="a" style="left:120px;top:230px;width:960px;height:970px;overflow:hidden;background:#fff"><img style="width:960px;display:block" src="${pagina1(s)}"></div>`);
@@ -123,7 +124,7 @@ const garantia = (cor, tinta) => tela(cor, tinta, `<p class="a bc" style="left:6
 // capa de cada PDF, com a cor e o nome que ele tem
 const livro = (s, x, y, w, h, giro, t) => `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${giro}deg);background:${kit(s).cor};color:${PRODUTOS[s].tinta};box-shadow:0 0 0 3px #fff;padding:${t * 0.55}px ${t * 0.5}px"><p class="bc" style="font-size:${t}px">${kit(s).nome}</p><p style="margin-top:${t * 0.3}px;font-size:${t * 0.42}px;line-height:1.25">6 skills de IA</p></div>`;
 const pacoteCapa = () => tela(ANIL, BRANCO, `<h1 class="a" style="left:66px;top:56px;font-size:190px;white-space:nowrap">Pacote com<br>30 skills</h1><p class="a" style="left:70px;top:442px;font-size:46px;font-weight:600">Os 5 kits num pagamento só</p>
-${livro('vendedor', 70, 590, 330, 470, 0, 62)}${livro('atendimento', 435, 590, 330, 470, 0, 62)}${livro('emprego', 800, 590, 330, 470, 0, 62)}${livro('professor', 252, 860, 330, 470, 0, 62)}${livro('animacao', 618, 860, 330, 470, 0, 62)}`);
+${livro('vendedor', 70, 560, 330, 470, 0, 62)}${livro('atendimento', 435, 560, 330, 470, 0, 62)}${livro('emprego', 800, 560, 330, 470, 0, 62)}${livro('professor', 252, 880, 330, 470, 0, 62)}${livro('animacao', 618, 880, 330, 470, 0, 62)}`);
 const pacoteUso = () => {
   const soma = SOLTOS.reduce((n, s) => n + centavos(kit(s)), 0);
   return tela(ANIL, BRANCO, `${topo('Os 5 kits juntos', 120)}
@@ -136,10 +137,10 @@ const nomeSkill = (id) => { const s = id.split('-').map((p) => ACENTOS[p] || p).
 const pacoteConteudo = () => tela(ANIL, BRANCO, `${topo('As 30 skills do pacote')}
 <div class="a" style="left:70px;right:70px;top:215px;columns:2;column-gap:60px">${SOLTOS.map((s) => `<div style="break-inside:avoid;margin-bottom:26px;border-top:12px solid ${kit(s).cor};padding-top:12px"><p class="bc" style="font-size:42px;margin-bottom:8px">${kit(s).nome}</p>${kit(s).skills.map((x) => `<p style="font-size:28px;line-height:1.28;white-space:nowrap">${esc(nomeSkill(x.id))}</p>`).join('')}</div>`).join('')}</div>`, true);
 
-// banner a: os 5 kits; banner b: duas entregas (parecer e recibo). o lado esquerdo fica livre para o texto da página; mesma cor de fundo do bloco no CSS
+// banner a: os 5 kits; banner b: o recibo, inteiro no corte largo do computador e no 4:3 do celular. o lado esquerdo fica livre para o texto da página; mesma cor de fundo do bloco no CSS
 const bannerTela = (n) => tela(ANIL, BRANCO, n === 'a'
   ? `${livro('vendedor', 750, 110, 250, 350, 0, 46)}${livro('atendimento', 1010, 110, 250, 350, 0, 46)}${livro('emprego', 1270, 110, 250, 350, 0, 46)}${livro('professor', 880, 430, 250, 350, 0, 46)}${livro('animacao', 1140, 430, 250, 350, 0, 46)}`
-  : `<div class="a" style="left:0;top:0;zoom:.62">${parecer(1310, 655, 870, -2)}${recibo(1560, 120, 800, 3)}</div>`);
+  : `<div class="a" style="left:0;top:0;zoom:.6">${recibo(1560, 384, 860, 2)}</div>`);
 
 const telas = {};
 for (const s of SOLTOS) {
@@ -177,7 +178,8 @@ for (const [nome, html] of Object.entries(telas)) {
   // as duas capas soltas aparecem na home em inglês
   if (nome === 'vendedor/1-capa' || nome === 'pacote/1-capa') grava(`${dir}-capa.webp`, await reduzida(grande, 800, 800));
 }
-if (!SO) for (const n of ['a', 'b']) {
+for (const n of ['a', 'b']) {
+  if (SO && !SO.includes(`banner-${n}`)) continue;
   const b = await foto(bannerTela(n), 1536, 768);
   grava(`banner/banner-${n}.webp`, b);
   grava(`banner/banner-${n}.800.webp`, await reduzida(b, 800, 400));
