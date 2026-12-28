@@ -1,0 +1,272 @@
+[
+ {
+  "id": "vendedor",
+  "nome": "Kit Vendedor Online",
+  "preco": 29.9,
+  "resumo": "Para quem vende em marketplace ou loja virtual e perde tempo com anúncio, pergunta repetida e conta de lucro.",
+  "skills": [
+   {
+    "id": "anuncio-que-vende",
+    "kit": "vendedor",
+    "titulo": "Título, descrição e lista de fotos do anúncio",
+    "exemplo": "Crie o anúncio desta garrafa térmica de 1 litro para o Mercado Livre."
+   },
+   {
+    "id": "resposta-ao-comprador",
+    "kit": "vendedor",
+    "titulo": "Respostas curtas para perguntas de clientes",
+    "exemplo": "Responda estas 5 perguntas de compradores."
+   },
+   {
+    "id": "reclamacao-resolvida",
+    "kit": "vendedor",
+    "titulo": "Resposta firme e educada para reclamações",
+    "exemplo": "O cliente diz que chegou quebrado. O que respondo?"
+   },
+   {
+    "id": "preco-e-margem",
+    "kit": "vendedor",
+    "titulo": "Preço, lucro por unidade e desconto possível",
+    "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?"
+   }
+  ],
+  "exemplo": {
+   "de": "Compro a caneca por 14, gasto 2 de embalagem e vendo a 39,90. A plataforma leva 12% mais 6,65 por venda, e pago 4% de imposto. Posso dar 10% de desconto?",
+   "para": [
+    "Pode. Hoje sobram <b>R$ 10,87</b> por caneca (27,2%).",
+    "Com 10% de desconto, o preço vai a R$ 35,91 e ainda sobram <b>R$ 7,51</b> (20,9%).",
+    "Abaixo de <b>R$ 26,97</b> você perde dinheiro."
+   ]
+  },
+  "cor": "#1F3FD6"
+ },
+ {
+  "id": "whatsapp",
+  "nome": "Kit Atendimento que Vende",
+  "preco": 29.9,
+  "resumo": "Para autônomos e pequenos negócios que orçam, cobram e atendem por mensagem, no WhatsApp ou onde o cliente estiver.",
+  "skills": [
+   {
+    "id": "orcamento-que-fecha",
+    "kit": "whatsapp",
+    "titulo": "Orçamento claro a partir de anotações soltas",
+    "exemplo": "Monte o orçamento: pintura de 2 quartos, 4 dias, R$ 1.800."
+   },
+   {
+    "id": "cobranca-educada",
+    "kit": "whatsapp",
+    "titulo": "Cobrança por etapas, sem constranger",
+    "exemplo": "O João me deve R$ 350 há 10 dias."
+   },
+   {
+    "id": "cliente-de-volta",
+    "kit": "whatsapp",
+    "titulo": "Retomada de quem parou de responder",
+    "exemplo": "Ela viu o orçamento e sumiu. O que mando?"
+   },
+   {
+    "id": "avaliacao-respondida",
+    "kit": "whatsapp",
+    "titulo": "Respostas para avaliações boas e ruins",
+    "exemplo": "Responda estas avaliações do Google."
+   }
+  ],
+  "exemplo": {
+   "de": "o João me deve 350 da instalação do ventilador, venceu faz 10 dias. já falei uma vez. como cobro sem ficar chato?",
+   "para": [
+    "Oi, João, tudo bem? O pagamento de <b>R$ 350,00</b> da instalação do ventilador venceu há 10 dias e ainda não apareceu aqui.",
+    "Qual dia desta semana fica bom para você acertar?",
+    "Se já pagou, me envie o comprovante, por favor, que eu dou baixa."
+   ]
+  },
+  "cor": "#0B7A4B"
+ },
+ {
+  "id": "emprego",
+  "nome": "Kit Emprego Novo",
+  "preco": 29.9,
+  "resumo": "Para quem busca o primeiro emprego, recolocação ou mudança de área e precisa de um currículo para cada vaga.",
+  "skills": [
+   {
+    "id": "curriculo-para-vaga",
+    "kit": "emprego",
+    "titulo": "Currículo ajustado para cada vaga",
+    "exemplo": "Adapte meu currículo para esta vaga."
+   },
+   {
+    "id": "mensagem-ao-recrutador",
+    "kit": "emprego",
+    "titulo": "Carta, e-mail e retorno sobre a vaga",
+    "exemplo": "Escreva para a recrutadora da vaga de caixa."
+   },
+   {
+    "id": "treino-de-entrevista",
+    "kit": "emprego",
+    "titulo": "Simulação com nota e correção",
+    "exemplo": "Tenho entrevista na sexta. Vamos treinar?"
+   },
+   {
+    "id": "perfil-linkedin",
+    "kit": "emprego",
+    "titulo": "Título e \"sobre\" do LinkedIn",
+    "exemplo": "Reescreva meu perfil para vagas de logística."
+   }
+  ],
+  "exemplo": {
+   "de": "Trabalhei 2 anos numa padaria. Ficava no caixa, umas 80 pessoas por dia, e ensinei 2 novatos.",
+   "para": [
+    "<b>Operador de caixa, padaria (2 anos)</b>",
+    "Atendi cerca de 80 clientes por dia no caixa.",
+    "Treinei 2 novos funcionários na rotina de atendimento."
+   ]
+  },
+  "cor": "#D8432B"
+ },
+ {
+  "id": "professor",
+  "nome": "Kit Professor",
+  "preco": 29.9,
+  "resumo": "Para professores e coordenadores que levam planejamento, prova e parecer para casa.",
+  "skills": [
+   {
+    "id": "plano-de-aula",
+    "kit": "professor",
+    "titulo": "Plano com minutos, atividade e gabarito",
+    "exemplo": "Aula de frações para o 5º ano, 50 minutos."
+   },
+   {
+    "id": "prova-com-gabarito",
+    "kit": "professor",
+    "titulo": "Prova conferida e gabarito comentado",
+    "exemplo": "Prova de ciências, 8 questões, valendo 10."
+   },
+   {
+    "id": "atividade-adaptada",
+    "kit": "professor",
+    "titulo": "Adaptação que mantém o objetivo",
+    "exemplo": "Adapte esta atividade para quem lê frases curtas."
+   },
+   {
+    "id": "recado-e-parecer",
+    "kit": "professor",
+    "titulo": "Parecer, recado e pauta de reunião",
+    "exemplo": "Transforme estas anotações em parecer."
+   }
+  ],
+  "exemplo": {
+   "de": "[ALUNO] é preguiçoso. Entregou 2 das 6 tarefas do bimestre, mas participa bem quando o trabalho é em grupo.",
+   "para": [
+    "[ALUNO] participa bem das atividades em grupo.",
+    "No bimestre, entregou <b>2 das 6 tarefas</b> individuais, ponto que segue em desenvolvimento.",
+    "<b>Falta me contar:</b> o que a escola fará e o que a família pode acompanhar."
+   ]
+  },
+  "cor": "#F2B705"
+ },
+ {
+  "id": "combo",
+  "nome": "Pacote 4 kits, 16 skills",
+  "preco": 79.9,
+  "resumo": "Os 4 kits em um arquivo só: Vendedor Online, Atendimento que Vende, Emprego Novo e Professor.",
+  "skills": [
+   {
+    "id": "anuncio-que-vende",
+    "kit": "vendedor",
+    "titulo": "Título, descrição e lista de fotos do anúncio",
+    "exemplo": "Crie o anúncio desta garrafa térmica de 1 litro para o Mercado Livre."
+   },
+   {
+    "id": "resposta-ao-comprador",
+    "kit": "vendedor",
+    "titulo": "Respostas curtas para perguntas de clientes",
+    "exemplo": "Responda estas 5 perguntas de compradores."
+   },
+   {
+    "id": "reclamacao-resolvida",
+    "kit": "vendedor",
+    "titulo": "Resposta firme e educada para reclamações",
+    "exemplo": "O cliente diz que chegou quebrado. O que respondo?"
+   },
+   {
+    "id": "preco-e-margem",
+    "kit": "vendedor",
+    "titulo": "Preço, lucro por unidade e desconto possível",
+    "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?"
+   },
+   {
+    "id": "orcamento-que-fecha",
+    "kit": "whatsapp",
+    "titulo": "Orçamento claro a partir de anotações soltas",
+    "exemplo": "Monte o orçamento: pintura de 2 quartos, 4 dias, R$ 1.800."
+   },
+   {
+    "id": "cobranca-educada",
+    "kit": "whatsapp",
+    "titulo": "Cobrança por etapas, sem constranger",
+    "exemplo": "O João me deve R$ 350 há 10 dias."
+   },
+   {
+    "id": "cliente-de-volta",
+    "kit": "whatsapp",
+    "titulo": "Retomada de quem parou de responder",
+    "exemplo": "Ela viu o orçamento e sumiu. O que mando?"
+   },
+   {
+    "id": "avaliacao-respondida",
+    "kit": "whatsapp",
+    "titulo": "Respostas para avaliações boas e ruins",
+    "exemplo": "Responda estas avaliações do Google."
+   },
+   {
+    "id": "curriculo-para-vaga",
+    "kit": "emprego",
+    "titulo": "Currículo ajustado para cada vaga",
+    "exemplo": "Adapte meu currículo para esta vaga."
+   },
+   {
+    "id": "mensagem-ao-recrutador",
+    "kit": "emprego",
+    "titulo": "Carta, e-mail e retorno sobre a vaga",
+    "exemplo": "Escreva para a recrutadora da vaga de caixa."
+   },
+   {
+    "id": "treino-de-entrevista",
+    "kit": "emprego",
+    "titulo": "Simulação com nota e correção",
+    "exemplo": "Tenho entrevista na sexta. Vamos treinar?"
+   },
+   {
+    "id": "perfil-linkedin",
+    "kit": "emprego",
+    "titulo": "Título e \"sobre\" do LinkedIn",
+    "exemplo": "Reescreva meu perfil para vagas de logística."
+   },
+   {
+    "id": "plano-de-aula",
+    "kit": "professor",
+    "titulo": "Plano com minutos, atividade e gabarito",
+    "exemplo": "Aula de frações para o 5º ano, 50 minutos."
+   },
+   {
+    "id": "prova-com-gabarito",
+    "kit": "professor",
+    "titulo": "Prova conferida e gabarito comentado",
+    "exemplo": "Prova de ciências, 8 questões, valendo 10."
+   },
+   {
+    "id": "atividade-adaptada",
+    "kit": "professor",
+    "titulo": "Adaptação que mantém o objetivo",
+    "exemplo": "Adapte esta atividade para quem lê frases curtas."
+   },
+   {
+    "id": "recado-e-parecer",
+    "kit": "professor",
+    "titulo": "Parecer, recado e pauta de reunião",
+    "exemplo": "Transforme estas anotações em parecer."
+   }
+  ],
+  "exemplo": null,
+  "cor": null
+ }
+]

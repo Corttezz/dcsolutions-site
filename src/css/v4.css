@@ -153,6 +153,13 @@
 /* Constante: roxo do app, com o amarelo das imagens da loja no palco e no botão */
 .p-cst{--bg:#221a4a;--fg:#f7f4ff;--fg2:rgba(247,244,255,.76);--tom:#fcc93a;--sobre-tom:#1c1640;--palco:linear-gradient(160deg,#fcc93a,#f0a21a)}
 
+/* kits de skills (#2163): card na home, em algodão mais escuro, com duas capas sobrepostas */
+.p-sk{--bg:#e3e6e0;--fg:#1f2d4d;--fg2:#2b2f36;--tom:#1f2d4d;--sobre-tom:#f1f2ee;--palco:var(--anil)}
+.sk-capas{display:flex;justify-content:center;align-items:center;width:100%;max-width:460px}
+.sk-capas img{width:58%;height:auto;border-radius:6px;box-shadow:0 24px 34px -20px rgba(0,0,0,.65)}
+.sk-capas img:first-child{transform:rotate(-4deg);margin-right:-10%}
+.sk-capas img:last-child{transform:rotate(3deg)}
+
 /* blog (13/11): índice /blog/ e posts /blog/<slug>, sobre o layout .doc das páginas legais */
 .migalhas ol{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--cinza)}
 .migalhas li{margin-top:0}

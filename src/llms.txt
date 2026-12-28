@@ -1,8 +1,8 @@
 # DC Solutions
 
-> DC Solutions (DC SOLUTIONS LTDA, Brazil) is a digital products company. It builds and looks after each product, from code to customer support. This website (dcsolutions.app) presents the company and its products; it sells nothing. Each product has its own website, terms of use and privacy policy.
+> DC Solutions (DC SOLUTIONS LTDA, Brazil) is a digital products company. It builds and looks after each product, from code to customer support. This website (dcsolutions.app) presents the company and its products, and shows its skill kits for Claude (in Portuguese). Each other product has its own website, terms of use and privacy policy.
 
-Run by Daniel Cortez. Contact: contato@dcsolutions.app. Language of this website: English.
+Run by Daniel Cortez. Contact: contato@dcsolutions.app. Language of this website: English (the skill kit pages are in Portuguese).
 
 ## Products
 

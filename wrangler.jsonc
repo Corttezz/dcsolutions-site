@@ -15,6 +15,8 @@
     { "pattern": "dcsolutions.app", "custom_domain": true },
     { "pattern": "www.dcsolutions.app", "custom_domain": true }
   ],
-  "vars": { "VITRINE_V2": "1", "VITRINE_V3": "1", "VITRINE_V4": "1" },
+  // COMPRA_SKILLS "1" liga a compra dos kits (exige os segredos ASAAS_API_KEY e PEDIDO_SEGREDO e um build novo)
+  "vars": { "VITRINE_V2": "1", "VITRINE_V3": "1", "VITRINE_V4": "1", "COMPRA_SKILLS": "0", "ASAAS_ENV": "production" },
+  "ratelimits": [{ "name": "LIM_SKILLS", "namespace_id": "2163", "simple": { "limit": 5, "period": 60 } }],
   "observability": { "enabled": true }
 }

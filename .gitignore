@@ -1,4 +1,5 @@
 dist/
+worker/skills-dados.js
 .wrangler/
 node_modules/
 .dev.vars
