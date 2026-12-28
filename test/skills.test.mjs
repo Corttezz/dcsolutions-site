@@ -7,6 +7,7 @@ import worker from '../worker/index.js';
 import { BUILD, KITS } from '../worker/skills-dados.js';
 import { montarRecibo } from '../worker/email.js';
 import { mundo, RAIZ } from '../ferramentas/mock-skills.mjs';
+import { porSecao, lerKits } from '../ferramentas/skills.mjs';
 
 const O = 'https://dcsolutions.app';
 const L = 'https://skills.dcsolutions.app';
@@ -483,4 +484,18 @@ test('gatilhos só os verdadeiros, conta do pacote pelo catálogo e galeria comp
   assert.match(inicio, /R\$&nbsp;149,50, comprando um por um/);
   assert.match(inicio, /R\$&nbsp;69,60 a menos \(46%\)/);
   assert.match(inicio, /R\$&nbsp;15,98/);
+});
+
+test('início por seções (sem seção vazia) e um bloco por skill, com imagem, na página de cada kit', () => {
+  const kits = lerKits(RAIZ);
+  const secoes = porSecao(kits);
+  const inicio = fs.readFileSync(path.join(RAIZ, 'dist/skills.html'), 'utf8');
+  assert.deepEqual([...inicio.matchAll(/class="lj-grupo" id="([a-z]+)"/g)].map((m) => m[1]), secoes.map((s) => s.id));
+  assert.ok(!secoes.some((s) => s.id === 'personagem' || s.id === 'apps'), 'seção sem kit à venda');
+  for (const k of kits) {
+    const html = fs.readFileSync(path.join(RAIZ, 'dist/skills', k.slug + '.html'), 'utf8');
+    const blocos = [...html.matchAll(/<li class="lj-skill[^"]*"><img [^>]*loading="lazy"/g)];
+    assert.equal(blocos.length, k.skills.length, k.slug);
+  }
+  assert.throws(() => porSecao([{ id: 'x', secao: 'outra' }]), /sem seção/);
 });

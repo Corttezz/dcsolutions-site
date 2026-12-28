@@ -25,6 +25,14 @@ const MAPA = {
   combo: { slug: 'pacote', pdf: 'combo/Pacote-5-Kits-30-Skills.pdf' },
 };
 
+// seções do início, nesta ordem (campo "secao" do catálogo); a que não tem kit à venda não aparece
+export const SECOES = [['video', 'Vídeo'], ['personagem', 'Personagem'], ['apps', 'Apps'], ['negocios', 'Negócios'], ['carreira', 'Carreira e educação'], ['pacotes', 'Pacotes']];
+export function porSecao(kits) {
+  const fora = kits.find((k) => !SECOES.some(([id]) => id === k.secao));
+  if (fora) throw new Error('kit sem seção: ' + fora.id);
+  return SECOES.map(([id, nome]) => ({ id, nome, kits: kits.filter((k) => k.secao === id) })).filter((s) => s.kits.length);
+}
+
 // o nome do download vai no cabeçalho HTTP: só ASCII
 const semAcento = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
 
@@ -182,7 +190,7 @@ const PERGUNTAS = [
 ];
 const duvidas = () => `<section class="lj-sec" id="duvidas"><h2>Dúvidas comuns</h2><div class="lj-duvidas">${PERGUNTAS.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('')}</div><p class="sk-nota">Produto independente, sem vínculo com as empresas de IA citadas.</p></section>`;
 
-const passos = (ligada) => `<section class="lj-sec" id="como-funciona"><h2>Como funciona</h2>${ligada
+const passos = (ligada, nome = 'Como funciona') => `<section class="lj-sec" id="como-funciona"><h2>${nome}</h2>${ligada
   ? '<ol class="lj-passos"><li><b>Escolha o kit</b><span>Informe nome, e-mail e CPF ou CNPJ.</span></li><li><b>Pague por Pix</b><span>QR Code e copia e cola na página do pedido.</span></li><li><b>Baixe</b><span>O download aparece na mesma página quando o pagamento é confirmado.</span></li></ol>'
   : `<p>${INDISPONIVEL} Você já pode ver o que vem em cada kit e os preços.</p>`}</section>`;
 
@@ -206,6 +214,31 @@ const quadroPacote = (kits) => {
 <p><a class="btn btn-anil" href="/${e.combo.slug}">Ver o pacote</a></p></section>`;
 };
 
+// uma seção por assunto, com atalho para cada uma
+function secoes(kits, ligada, e) {
+  const lista = porSecao(kits);
+  return `<section class="lj-sec" id="kits"><h2>Escolha o seu kit</h2>
+<nav class="lj-atalhos" aria-label="Seções da loja"><ul>${lista.map((s) => `<li><a href="#${s.id}">${s.nome}</a></li>`).join('')}</ul></nav>
+${lista.map((s) => `<section class="lj-grupo" id="${s.id}" aria-labelledby="t-${s.id}"><h3 id="t-${s.id}">${s.nome}</h3>
+<ul class="lj-grade${s.kits.length === 1 ? ' lj-uma' : ''}">${s.kits.map((k) => cartao(k, ligada, k === e.combo ? `<span class="lj-economia">${preco(e.valor)} a menos que um por um</span>` : '')).join('')}</ul></section>`).join('\n')}
+</section>`;
+}
+
+// imagem da skill: a do catálogo ("imagem": "x.webp", com x.card.webp ao lado, na pasta do kit) ou, enquanto não houver, a capa do kit
+function fotoSkill(kit, s, compacta) {
+  if (!s.imagem) return `<img src="${midia(`fotos/${kit.slug}/capa.card.webp`)}" width="600" height="600" alt="" loading="lazy" decoding="async">`;
+  const grande = `fotos/${kit.slug}/${s.imagem}`;
+  const card = grande.replace(/\.webp$/, '.card.webp');
+  const tamanho = compacta ? '' : ` srcset="${midia(card)} 600w, ${midia(grande)} 1200w" sizes="(max-width: 760px) 92vw, 380px"`;
+  return `<img src="${midia(card)}"${tamanho} width="600" height="600" alt="${esc(s.alt || `Exemplo da skill ${s.nome}`)}" loading="lazy" decoding="async">`;
+}
+
+// um bloco por skill: imagem, nome, o que entrega e exemplo de pedido. compacta: miniatura ao lado (pacote)
+function blocos(kit, nivel, compacta) {
+  return `<ul class="lj-skills${compacta ? ' lj-compacta' : ''}">${kit.skills.map((s) => `<li class="lj-skill${s.imagem ? ' lj-com-foto' : ''}">${fotoSkill(kit, s, compacta)}
+<div><h${nivel}>${esc(s.nome || s.titulo)}</h${nivel}>${s.nome ? `<p class="lj-entrega">${esc(s.titulo)}</p>` : ''}<p class="lj-pedir"><span>Exemplo de pedido</span>“${esc(s.exemplo)}”</p></div></li>`).join('')}</ul>`;
+}
+
 function indice(kits, ligada) {
   const e = economia(kits);
   const t = totais(kits);
@@ -223,9 +256,7 @@ ${banner('a', 'lj-destaque-foto', ' fetchpriority="high"')}
 <p class="lj-botoes"><a class="btn btn-anil" href="#kits">Ver os kits</a><a class="btn btn-linha" href="/${e.combo.slug}">Os ${e.n} por ${preco(e.combo.centavos)}</a></p></div>
 </section>
 ${beneficios()}
-<section class="lj-sec" id="kits"><h2>Escolha o seu kit</h2>
-<ul class="lj-grade">${e.soltos.map((k) => cartao(k, ligada)).join('')}${cartao(e.combo, ligada, `<span class="lj-economia">${preco(e.valor)} a menos que um por um</span>`)}</ul></section>
-${faixaPacote(e)}
+${secoes(kits, ligada, e)}
 ${quadroPacote(kits)}
 ${passos(ligada)}
 ${garantia()}
@@ -265,9 +296,11 @@ function paginaKit(k, kits, ligada) {
   const e = economia(kits);
   const combo = k === e.combo || k.id === 'combo';
   const paginas = conteudoJson('fichas.json')[k.id].paginas;
-  const grupos = combo ? e.soltos.map((x) => ({ titulo: x.nome, skills: x.skills })) : [{ titulo: null, skills: k.skills }];
-  const n = grupos.reduce((s, g) => s + g.skills.length, 0);
-  const lista = (g) => `${g.titulo ? `<h3>${esc(g.titulo)}</h3>` : ''}<ul class="sk-skills">${g.skills.map((s) => `<li><b>${esc(s.titulo)}</b><span>Exemplo de pedido: “${esc(s.exemplo)}”</span></li>`).join('')}</ul>`;
+  const n = combo ? e.soltos.reduce((s, x) => s + x.skills.length, 0) : k.skills.length;
+  const skills = combo
+    ? `<nav class="lj-atalhos" aria-label="Kits do pacote"><ul>${e.soltos.map((x) => `<li><a href="#kit-${x.slug}">${esc(x.nome.replace(/^Kit /, ''))}</a></li>`).join('')}</ul></nav>
+${e.soltos.map((x) => `<div class="lj-grupo" id="kit-${x.slug}"><h3>${esc(x.nome)} <small>${x.skills.length} skills · <a href="/${x.slug}">ver o kit</a></small></h3>${blocos(x, 4, true)}</div>`).join('\n')}`
+    : blocos(k, 3, k.skills.length > 6); // acima de 6, miniaturas
   const botao = ligada
     ? `<a class="btn btn-anil lj-comprar" id="comprar" href="/comprar/${k.slug}">Comprar agora</a><p class="sk-menor lj-pix">Pix · download na página do pedido</p>`
     : `<p class="sk-aviso">${INDISPONIVEL}</p>`;
@@ -303,11 +336,13 @@ ${garantia()}
 <ul class="lj-lista"><li>${I.baixar}PDF e ZIP liberados após a confirmação</li><li>${I.pix}Cobrança pelo Asaas, em nome de DC SOLUTIONS LTDA</li></ul></aside>
 <div class="lj-resumo"><p class="sk-sub">${esc(k.resumo)}</p><ul class="lj-lista"><li>${I.uma}${n} skills prontas, em português</li><li>${I.uma}PDF de ${paginas} páginas com guia de uso</li><li>${I.uma}ZIP com as mesmas skills</li></ul>${k.id === 'animacao' ? '<p class="sk-menor">Gerador de imagem ou vídeo não incluído.</p>' : ''}</div>
 </div>
-<section class="lj-sec lj-estreita" id="recebe"><h2>O que você recebe</h2>${grupos.map(lista).join('')}</section>
+<section class="lj-sec" id="skills"><h2>As ${n} skills, uma por uma</h2>${skills}</section>
+${passos(ligada, 'Como você recebe')}
+${garantia()}
 ${k.id === 'animacao' ? demo() : ''}
 ${exemploInteiro(k, kits)}
 <section class="lj-sec lj-estreita" id="caracteristicas"><h2>Características</h2><div class="lj-tabela lj-ficha"><table><tbody>${linhas.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div></section>
-<div class="lj-estreita">${garantia()}${duvidas()}</div>
+<div class="lj-estreita">${duvidas()}</div>
 <section class="lj-sec" id="outros"><h2>${combo ? 'Prefere um kit só?' : 'Veja também os outros kits'}</h2><ul class="lj-grade">${outros.map((x) => cartao(x, ligada)).join('')}</ul></section>
 ${combo ? '' : faixaPacote(e)}
 </div>

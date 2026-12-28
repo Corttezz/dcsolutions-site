@@ -2,42 +2,49 @@
  {
   "id": "vendedor",
   "nome": "Kit Vendedor Online",
+  "secao": "negocios",
   "preco": 29.9,
   "resumo": "Para quem vende em marketplace ou loja virtual e perde tempo com anúncio, pergunta repetida e conta de lucro.",
   "skills": [
    {
     "id": "anuncio-que-vende",
     "kit": "vendedor",
+    "nome": "Anúncio que vende",
     "titulo": "Título, descrição e lista de fotos do anúncio",
     "exemplo": "Crie o anúncio desta garrafa térmica de 1 litro para o Mercado Livre."
    },
    {
     "id": "resposta-ao-comprador",
     "kit": "vendedor",
+    "nome": "Resposta ao comprador",
     "titulo": "Respostas curtas para perguntas de clientes",
     "exemplo": "Responda estas 5 perguntas de compradores."
    },
    {
     "id": "reclamacao-resolvida",
     "kit": "vendedor",
+    "nome": "Reclamação resolvida",
     "titulo": "Resposta firme e educada para reclamações",
     "exemplo": "O cliente diz que chegou quebrado. O que respondo?"
    },
    {
     "id": "preco-e-margem",
     "kit": "vendedor",
+    "nome": "Preço e margem",
     "titulo": "Preço, lucro por unidade e desconto possível",
     "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?"
    },
    {
     "id": "raio-x-do-concorrente",
     "kit": "vendedor",
+    "nome": "Raio-X do concorrente",
     "titulo": "Nota do seu anúncio diante dos concorrentes",
     "exemplo": "Compare meu anúncio com estes dois."
    },
    {
     "id": "estoque-e-reposicao",
     "kit": "vendedor",
+    "nome": "Estoque e reposição",
     "titulo": "Quando repor e quantas unidades comprar",
     "exemplo": "Vendi 60 em 30 dias e tenho 40. Compro quantas?"
    }
@@ -55,42 +62,49 @@
  {
   "id": "whatsapp",
   "nome": "Kit Atendimento que Vende",
+  "secao": "negocios",
   "preco": 29.9,
   "resumo": "Para autônomos e pequenos negócios que orçam, cobram e atendem por mensagem, no WhatsApp ou onde o cliente estiver.",
   "skills": [
    {
     "id": "orcamento-que-fecha",
     "kit": "whatsapp",
+    "nome": "Orçamento que fecha",
     "titulo": "Orçamento claro a partir de anotações soltas",
     "exemplo": "Monte o orçamento: pintura de 2 quartos, 4 dias, R$ 1.800."
    },
    {
     "id": "cobranca-educada",
     "kit": "whatsapp",
+    "nome": "Cobrança educada",
     "titulo": "Cobrança por etapas, sem constranger",
     "exemplo": "O João me deve R$ 350 há 10 dias."
    },
    {
     "id": "cliente-de-volta",
     "kit": "whatsapp",
+    "nome": "Cliente de volta",
     "titulo": "Retomada de quem parou de responder",
     "exemplo": "Ela viu o orçamento e sumiu. O que mando?"
    },
    {
     "id": "avaliacao-respondida",
     "kit": "whatsapp",
+    "nome": "Avaliação respondida",
     "titulo": "Respostas para avaliações boas e ruins",
     "exemplo": "Responda estas avaliações do Google."
    },
    {
     "id": "respostas-prontas",
     "kit": "whatsapp",
+    "nome": "Respostas prontas",
     "titulo": "Respostas rápidas para as perguntas de sempre",
     "exemplo": "Monte minhas respostas rápidas do salão."
    },
    {
     "id": "negociacao-sem-prejuizo",
     "kit": "whatsapp",
+    "nome": "Negociação sem prejuízo",
     "titulo": "Resposta para quem pede desconto",
     "exemplo": "Ela quer por R$ 1.500. Meu mínimo é R$ 1.650."
    }
@@ -108,42 +122,49 @@
  {
   "id": "emprego",
   "nome": "Kit Emprego Novo",
+  "secao": "carreira",
   "preco": 29.9,
   "resumo": "Para quem busca o primeiro emprego, recolocação ou mudança de área e precisa de um currículo para cada vaga.",
   "skills": [
    {
     "id": "curriculo-para-vaga",
     "kit": "emprego",
+    "nome": "Currículo para a vaga",
     "titulo": "Currículo ajustado para cada vaga",
     "exemplo": "Adapte meu currículo para esta vaga."
    },
    {
     "id": "mensagem-ao-recrutador",
     "kit": "emprego",
+    "nome": "Mensagem ao recrutador",
     "titulo": "Carta, e-mail e retorno sobre a vaga",
     "exemplo": "Escreva para a recrutadora da vaga de caixa."
    },
    {
     "id": "treino-de-entrevista",
     "kit": "emprego",
+    "nome": "Treino de entrevista",
     "titulo": "Simulação com nota e correção",
     "exemplo": "Tenho entrevista na sexta. Vamos treinar?"
    },
    {
     "id": "perfil-linkedin",
     "kit": "emprego",
+    "nome": "Perfil do LinkedIn",
     "titulo": "Título e “sobre” do LinkedIn",
     "exemplo": "Reescreva meu perfil para vagas de logística."
    },
    {
     "id": "leitura-da-vaga",
     "kit": "emprego",
+    "nome": "Leitura da vaga",
     "titulo": "O quanto você combina e sinais de golpe",
     "exemplo": "Vale a pena me candidatar a esta vaga?"
    },
    {
     "id": "proposta-e-salario",
     "kit": "emprego",
+    "nome": "Proposta e salário",
     "titulo": "CLT ou PJ, na ponta do lápis",
     "exemplo": "CLT de R$ 4.000 ou PJ de R$ 5.500?"
    }
@@ -161,42 +182,49 @@
  {
   "id": "professor",
   "nome": "Kit Professor",
+  "secao": "carreira",
   "preco": 29.9,
   "resumo": "Para professores e coordenadores que levam planejamento, prova e parecer para casa.",
   "skills": [
    {
     "id": "plano-de-aula",
     "kit": "professor",
+    "nome": "Plano de aula",
     "titulo": "Plano com minutos, atividade e gabarito",
     "exemplo": "Aula de frações para o 5º ano, 50 minutos."
    },
    {
     "id": "prova-com-gabarito",
     "kit": "professor",
+    "nome": "Prova com gabarito",
     "titulo": "Prova conferida e gabarito comentado",
     "exemplo": "Prova de ciências, 8 questões, valendo 10."
    },
    {
     "id": "atividade-adaptada",
     "kit": "professor",
+    "nome": "Atividade adaptada",
     "titulo": "Adaptação que mantém o objetivo",
     "exemplo": "Adapte esta atividade para quem lê frases curtas."
    },
    {
     "id": "recado-e-parecer",
     "kit": "professor",
+    "nome": "Recado e parecer",
     "titulo": "Parecer, recado e pauta de reunião",
     "exemplo": "Transforme estas anotações em parecer."
    },
    {
     "id": "correcao-com-devolutiva",
     "kit": "professor",
+    "nome": "Correção com devolutiva",
     "titulo": "Correção com critério e comentário por aluno",
     "exemplo": "Corrija estas respostas. Vale 2 pontos."
    },
    {
     "id": "revisao-da-turma",
     "kit": "professor",
+    "nome": "Revisão da turma",
     "titulo": "Plano de revisão a partir dos erros",
     "exemplo": "Só 9 de 30 acertaram a questão 2."
    }
@@ -214,42 +242,49 @@
  {
   "id": "animacao",
   "nome": "Kit Vídeo Animado",
+  "secao": "video",
   "preco": 29.9,
   "resumo": "Para quem divulga o próprio negócio com vídeo curto e trava no roteiro, no visual ou na legenda.",
   "skills": [
    {
     "id": "esquete-que-vende",
     "kit": "animacao",
+    "nome": "Esquete que vende",
     "titulo": "Roteiro de humor que termina em venda",
     "exemplo": "Roteiro engraçado de 30 segundos para minha marmitaria."
    },
    {
     "id": "objeto-que-fala",
     "kit": "animacao",
+    "nome": "Objeto que fala",
     "titulo": "Objeto falante com antes e depois",
     "exemplo": "Quero o sofá sujo falando do meu serviço de limpeza."
    },
    {
     "id": "historia-no-quadro",
     "kit": "animacao",
+    "nome": "História no quadro",
     "titulo": "Sua história desenhada no quadro branco",
     "exemplo": "Conte a história da minha confeitaria em 45 segundos."
    },
    {
     "id": "animacao-em-codigo",
     "kit": "animacao",
+    "nome": "Animação em código",
     "titulo": "Animação que abre e grava no navegador",
     "exemplo": "Anime este diálogo entre a cliente e a manicure."
    },
    {
     "id": "estilo-visual",
     "kit": "animacao",
+    "nome": "Estilo visual",
     "titulo": "Doze estilos e personagem sempre igual",
     "exemplo": "Quero estilo massinha, com a mesma avó em 2 cenas."
    },
    {
     "id": "video-pronto-para-postar",
     "kit": "animacao",
+    "nome": "Vídeo pronto para postar",
     "titulo": "Legenda, capa, descrição e revisão",
     "exemplo": "Faça a legenda SRT e a descrição deste vídeo."
    }
@@ -267,6 +302,7 @@
  {
   "id": "combo",
   "nome": "Pacote 5 kits, 30 skills",
+  "secao": "pacotes",
   "preco": 79.9,
   "resumo": "Os 5 kits em um arquivo só: Vendedor Online, Atendimento que Vende, Emprego Novo, Professor e Vídeo Animado.",
   "skills": [
