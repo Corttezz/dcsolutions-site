@@ -199,8 +199,20 @@ test('cobrança dupla: o mesmo pedido volta enquanto o Pix está aberto; pago, g
 test('dois cliques ao mesmo tempo geram uma cobrança só', async () => {
   const m = mundo();
   const r = await Promise.all([pedir(m, { kit: 'vendedor', ...comprador }), pedir(m, { kit: 'vendedor', ...comprador })]);
-  assert.deepEqual(r.map((x) => x.status).sort(), [200, 409]);
+  assert.ok(r.some((x) => x.status === 200) && r.every((x) => x.status === 200 || x.status === 409), r.map((x) => x.status).join());
   assert.equal(m.cobrancas.size, 1);
+  // enquanto a primeira ainda está criando a cobrança, a segunda recebe o pedido de espera
+  const lento = mundo();
+  const falso = lento.asaasFetch;
+  let soltar;
+  const porta = new Promise((ok) => (soltar = ok));
+  lento.asaasFetch = async (...a) => { await porta; return falso(...a); };
+  const primeira = pedir(lento, { kit: 'vendedor', ...comprador });
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.equal((await pedir(lento, { kit: 'vendedor', ...comprador })).status, 409);
+  soltar();
+  assert.equal((await primeira).status, 200);
+  assert.equal(lento.cobrancas.size, 1);
 });
 
 test('falha no Asaas libera a trava e permite tentar de novo', async () => {
