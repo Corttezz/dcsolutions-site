@@ -141,10 +141,10 @@ const garantia = (cor) => tela(cor, `${topo('Compra garantida', '', 100)}
 <p class="a" style="left:120px;right:120px;top:950px;text-align:center;font-size:42px;line-height:1.35">Para desistir e receber o valor de volta,<br>sem precisar explicar o motivo.</p>`);
 
 const kitsEmVolta = () => SOLTOS.map((s) => ({ nome: PRODUTOS[s].curto, cor: PRODUTOS[s].cor }));
-const caixa = (s, x, y, giro) => { const p = PRODUTOS[s]; return `<div class="a vidro" style="--c:${p.cor};left:${x}px;top:${y}px;width:280px;height:390px;transform:rotate(${giro}deg);padding:30px 24px;text-align:center;border-width:3px">${faisca(96, p.cor)}<p style="margin-top:22px;font-size:26px;color:#c5ccf0">Kit</p><p style="font-family:BC;font-size:${p.curto.length > 9 ? 44 : 50}px;line-height:1.02;color:var(--c)">${p.curto}</p><p style="margin-top:18px;font-weight:600;font-size:26px">6 skills</p></div>`; };
+const caixa = (s, x, y, giro) => { const p = PRODUTOS[s]; return `<div class="a vidro" style="--c:${p.cor};left:${x}px;top:${y}px;width:280px;height:360px;transform:rotate(${giro}deg);padding:30px 24px;text-align:center;border-width:3px">${faisca(96, p.cor)}<p style="margin-top:22px;font-size:26px;color:#c5ccf0">Kit</p><p style="font-family:BC;font-size:${p.curto.length > 9 ? 44 : 50}px;line-height:1.02;color:var(--c)">${p.curto}</p><p style="margin-top:18px;font-weight:600;font-size:26px">6 skills</p></div>`; };
 const pacoteCapa = () => tela(COR_PACOTE, `<div class="a" style="left:30px;right:30px;top:46px;text-align:center"><span class="selo">${faisca(26, COR_PACOTE)}Skills de IA para o Claude</span>
 <h1 style="margin-top:28px;font-size:128px">Pacote com <em>30 skills</em></h1><p style="margin-top:10px;font-size:36px;color:#c5ccf0">Os 5 kits num pagamento só</p></div>
-${caixa('vendedor', 120, 340, -5)}${caixa('atendimento', 460, 320, 0)}${caixa('emprego', 800, 340, 5)}${caixa('professor', 280, 700, -3)}${caixa('animacao', 640, 700, 3)}
+${caixa('vendedor', 120, 368, -5)}${caixa('atendimento', 460, 356, 0)}${caixa('emprego', 800, 368, 5)}${caixa('professor', 280, 712, -3)}${caixa('animacao', 640, 712, 3)}
 ${chips([reais(centavos(COMBO)), 'Pagamento único', 'Garantia de 7 dias'])}`);
 
 const centavos = (k) => (k.preco > 1000 ? k.preco / 100 : k.preco);

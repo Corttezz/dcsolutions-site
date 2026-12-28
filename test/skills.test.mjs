@@ -318,6 +318,7 @@ test('erro de dado diz o campo e o que está errado', async () => {
   const m = mundo();
   const erro = async (extra) => (await pedir(m, { kit: 'vendedor', ...comprador, ...extra })).json();
   assert.equal((await erro({ nome: 'Maria' })).campo, 'nome');
+  assert.equal((await erro({ nome: 'Padaria', cpf: '112223330001' })).campo, 'cpf'); // CNPJ incompleto com razão social
   assert.equal((await erro({ email: 'x@y' })).campo, 'email');
   assert.match((await erro({ cpf: '123' })).erro, /11 números e o CNPJ tem 14\. Você informou 3/);
   assert.match((await erro({ cpf: '63.680.570/0001-91' })).erro, /Esse CNPJ não é válido/);
@@ -370,7 +371,7 @@ test('quantidades saem do catálogo: 5 kits, 30 skills, em todas as páginas', a
 });
 
 test('pacote instalável: só no pedido pago, o do kit certo, e a venda não promete instalação', async () => {
-  const origem = process.env.SKILLS_ZIP_DIR || '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine/instalaveis';
+  const origem = process.env.SKILLS_ZIP_DIR || '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine-proxima/instalaveis';
   const ids = { vendedor: 'vendedor', atendimento: 'whatsapp', emprego: 'emprego', professor: 'professor', animacao: 'animacao', pacote: 'combo' };
   for (const [kit, id] of Object.entries(ids)) {
     const m = mundo();

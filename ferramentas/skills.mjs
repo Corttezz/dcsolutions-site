@@ -72,7 +72,7 @@ export function gravarDados(raiz, kits, compraLigada, emailLigado) {
     ler(pdfs, k.slug, path.join(dir, k.pdf));
     ler(zips, k.slug, path.join(dirZip, k.id + '.zip'));
   }
-  const dados = Object.fromEntries(kits.map((k) => [k.slug, { nome: k.nome, centavos: k.centavos, arquivo: k.arquivo, pacote: k.arquivo.replace(/\.pdf$/, '-skills.zip'), skills: k.skills.length }]));
+  const dados = Object.fromEntries(kits.map((k) => [k.slug, { nome: k.nome, centavos: k.centavos, arquivo: k.arquivo, pacote: k.arquivo.replace(/(-skills)?\.pdf$/i, '-skills.zip'), skills: k.skills.length }]));
   fs.mkdirSync(path.join(raiz, 'worker'), { recursive: true });
   fs.writeFileSync(path.join(raiz, 'worker', 'skills-dados.js'),
     '// gerado por ferramentas/build.mjs: não vai para o git\nexport const KITS = ' + JSON.stringify(dados) + ';\nexport const PDFS = ' + JSON.stringify(pdfs) + ';\nexport const ZIPS = ' + JSON.stringify(zips) + ';\n// chaves com que as páginas foram montadas\nexport const BUILD = ' + JSON.stringify({ compra: !!compraLigada, email: !!emailLigado }) + ';\n');
@@ -285,7 +285,7 @@ function paginaKit(k, kits, ligada) {
   ];
   const outros = e.soltos.filter((x) => x !== k);
   return pagina(cabeca({
-    titulo: `${k.nome}: ${n} skills em PDF para o Claude · DC Solutions`, descricao: k.resumo, url: endereco(k),
+    titulo: `${combo ? `Pacote com ${e.soltos.length} kits e ${n} skills` : `${k.nome}: ${n} skills`} em PDF para o Claude · DC Solutions`, descricao: k.resumo, url: endereco(k),
     imagem: `${LOJA}/assets/v4/skills/${capa(k).arquivo}`,
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'Product', name: k.nome, description: k.resumo, image: galeria(k).map((f) => `${LOJA}/assets/v4/skills/${f.arquivo}`), sku: 'dcskills-' + k.slug, category: 'Arquivo digital (PDF)', brand: { '@type': 'Brand', name: 'DC Solutions' }, offers: offer(k, ligada) },
