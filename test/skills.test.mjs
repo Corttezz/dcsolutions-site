@@ -1,4 +1,4 @@
-// Kits de skills (#2163): compra por Pix e e-mail, tudo simulado. uso: node ferramentas/build.mjs && node --test test/
+// Kits de skills (#2163): compra por Pix ou cartão e e-mail, tudo simulado. uso: node ferramentas/build.mjs && node --test test/
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
@@ -529,7 +529,8 @@ test('SEO da loja (#2338): título e descrição únicos, dados estruturados, ll
   const attr = (s) => s.replace(/&/g, '&amp;');
   for (const [p, s] of Object.entries(seo)) {
     const html = await (await loja(m, '/' + p)).text();
-    for (const t of [`<title>${attr(s.titulo)}</title>`, `name="description" content="${attr(s.descricao)}"`, `property="og:title" content="${attr(s.titulo)}"`, `property="og:description" content="${attr(s.descricao)}"`, `<p class="lj-busca">${s.linha}</p>`]) assert.ok(html.includes(t), p + ': ' + t);
+    const descricao = BUILD.cartao ? s.descricao.replace('pagamento único por Pix', 'pagamento único, por Pix ou cartão') : s.descricao;
+    for (const t of [`<title>${attr(s.titulo)}</title>`, `name="description" content="${attr(descricao)}"`, `property="og:title" content="${attr(s.titulo)}"`, `property="og:description" content="${attr(descricao)}"`, `<p class="lj-busca">${s.linha}</p>`]) assert.ok(html.includes(t), p + ': ' + t);
     if (p) assert.ok(s.descricao.includes(reais(KITS[p].centavos)), 'preço da descrição: ' + p);
     const dados = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((x) => JSON.parse(x[1]));
     assert.deepEqual(dados.map((d) => d['@type']), p ? ['Product', 'BreadcrumbList'] : ['WebSite', 'Organization', 'ItemList'], p);
@@ -565,5 +566,243 @@ test('guias (#2338): índice e 7 guias prontos, no sitemap e nos llms.txt, com l
     assert.ok(ler('llms.txt').includes(`/guias/${g.slug}`), g.slug);
     assert.equal(g.relacionados.length, 2, g.slug);
     assert.ok(g.relacionados.every((r) => slugs.has(r) && r !== g.slug), g.slug);
+  }
+});
+
+// ---- cartão de crédito (#2163, critério 8) ----
+
+const CARTAO = { titular: 'MARIA DE TESTE', numero: '4539 6560 4839 2220', validade: '12/35', cvv: '737' };
+const DADOS = { cep: '01310-100', numeroEndereco: '100', telefone: '(11) 98888-7777' };
+const SEGREDOS = /4539\s?6560\s?4839\s?2220|4539656048392220|\b737\b|MARIA DE TESTE|01310-?100|98888-?7777/;
+const comCartao = (titular = CARTAO.titular, extra = {}, envio = crypto.randomUUID()) => ({ kit: 'vendedor', ...comprador, meio: 'cartao', envio, cartao: { ...CARTAO, titular, ...extra }, ...DADOS });
+const pagarCartao = async (m, titular, extra, envio) => {
+  const r = await pedir(m, comCartao(titular, extra, envio));
+  return { status: r.status, ...(await r.json()) };
+};
+const cobrancas = (m) => [...m.cobrancas.values()];
+const posts = (m) => m.chamadas.filter((c) => c === 'POST /payments').length;
+// junta tudo o que o Worker escreveu no log durante a chamada
+async function comLog(fn) {
+  const antes = console.log, erro = console.error, linhas = [];
+  console.log = console.error = (...a) => linhas.push(a.map(String).join(' '));
+  try { await fn(); } finally { console.log = antes; console.error = erro; }
+  return linhas.join('\n');
+}
+
+test('cartão aprovado: à vista, preço do servidor, IP do comprador, baixa só com a cobrança confirmada', async () => {
+  const m = mundo();
+  let r;
+  const log = await comLog(async () => { r = await pedir(m, { ...comCartao(), value: 1, installmentCount: 12 }, { 'CF-Connecting-IP': '203.0.113.9' }); });
+  assert.equal(r.status, 200);
+  const { url } = await r.json();
+  const [c] = cobrancas(m);
+  assert.equal(c.billingType, 'CREDIT_CARD');
+  assert.equal(Math.round(c.value * 100), KITS.vendedor.centavos);
+  assert.ok(!('installmentCount' in c));
+  assert.equal(m.cartoes[0].remoteIp, '203.0.113.9');
+  assert.deepEqual(m.cartoes[0].creditCard, { holderName: 'MARIA DE TESTE', number: '4539656048392220', expiryMonth: '12', expiryYear: '2035', ccv: '737' });
+  assert.equal(m.cartoes[0].creditCardHolderInfo.postalCode, '01310100');
+  assert.equal(await estado(m, url), 'pago');
+  assert.equal((await ir(m, url + '/pdf')).status, 200);
+  const html = await (await ir(m, url)).text();
+  await aviso(m, c.externalReference);
+  await aviso(m, c.externalReference);
+  await m.alarme();
+  assert.equal(m.emails.length, 1);
+  assert.match(m.emails[0].text, /por cartão de crédito/);
+  for (const [onde, t] of [['fila', JSON.stringify([...m.armazenamento.dados])], ['url', url], ['página', html], ['e-mail', JSON.stringify(m.emails)], ['log', log], ['cobrança', JSON.stringify(c)]]) assert.doesNotMatch(t, SEGREDOS, onde);
+});
+
+test('cartão recusado: mensagem genérica, nada liberado, pode tentar de novo', async () => {
+  const m = mundo();
+  let r;
+  const log = await comLog(async () => { r = await pagarCartao(m, 'CLIENTE RECUSADO'); });
+  assert.equal(r.status, 402);
+  assert.match(r.erro, /não foi aprovado/);
+  assert.doesNotMatch(JSON.stringify(r) + log, /Saldo|autorizada|4539/);
+  assert.equal(r.url, undefined);
+  assert.equal(cobrancas(m).length, 0);
+  assert.equal((await pagarCartao(m)).status, 200);
+});
+
+for (const [titular, esperado] of [['EM ANALISE', 'em_analise'], ['FOI REPROVADO', 'recusado']]) {
+  test(`cartão ${esperado}: sem PDF e sem e-mail`, async () => {
+    const m = mundo();
+    const r = await pagarCartao(m, titular);
+    assert.equal(r.status, 200);
+    assert.equal(await estado(m, r.url), esperado);
+    await semPdf(m, r.url);
+    await aviso(m, cobrancas(m)[0].externalReference);
+    await m.alarme();
+    assert.equal(m.emails.length, 0);
+    const html = await (await ir(m, r.url)).text();
+    assert.doesNotMatch(html, /QR Code|copia e cola/);
+    assert.doesNotMatch(html, PROIBIDO);
+    assert.ok(!m.chamadas.some((c) => c.includes('pixQrCode')));
+  });
+}
+
+test('cartão em análise não deixa pagar de novo; aprovado depois, libera e manda um e-mail', async () => {
+  const m = mundo();
+  const envio = crypto.randomUUID();
+  const a = await pagarCartao(m, 'EM ANALISE', {}, envio);
+  assert.equal((await pagarCartao(m, 'EM ANALISE', {}, envio)).url, a.url, 'mesma tela volta ao pedido');
+  const outro = await pagarCartao(m);
+  assert.equal(outro.status, 409);
+  assert.equal(outro.url, undefined, 'outra tela não recebe o link do pedido');
+  const pix = await pedir(m, { kit: 'vendedor', ...comprador });
+  assert.equal(pix.status, 409);
+  assert.equal(posts(m), 1);
+  cobrancas(m)[0].status = 'CONFIRMED';
+  await aviso(m, cobrancas(m)[0].externalReference);
+  await m.alarme();
+  assert.equal(m.emails.length, 1);
+  assert.equal(await estado(m, a.url), 'pago');
+});
+
+test('tempo esgotado com a cobrança criada: consulta e segue no mesmo pedido, sem cobrar de novo', async () => {
+  const m = mundo();
+  const r = await pagarCartao(m, 'SEM RESPOSTA');
+  assert.equal(r.status, 200);
+  assert.equal(await estado(m, r.url), 'pago');
+  assert.equal(posts(m), 1);
+});
+
+test('tempo esgotado sem cobrança: reserva fica; só depois da espera e de nova consulta deixa tentar', async () => {
+  const m = mundo();
+  const envio = crypto.randomUUID();
+  const a = await pagarCartao(m, 'SEM RESPOSTA NADA', {}, envio);
+  assert.equal(a.status, 502);
+  assert.match(a.erro, /Não pague de novo agora/);
+  assert.ok(a.pedido);
+  assert.equal(await estado(m, a.pedido), 'conferindo');
+  await semPdf(m, a.pedido);
+  // logo em seguida conta como em andamento; depois disso, como sem resposta
+  assert.equal((await pagarCartao(m)).status, 409);
+  const envelhecer = (min) => { for (const [k, v] of m.armazenamento.dados) if (/^[pd]:/.test(k)) m.armazenamento.dados.set(k, { ...v, criado: v.criado - min * 60000 }); };
+  envelhecer(2);
+  assert.equal((await pagarCartao(m)).status, 502);
+  assert.equal((await pedir(m, { kit: 'vendedor', ...comprador })).status, 502);
+  assert.equal(posts(m), 1);
+  envelhecer(4);
+  assert.equal((await pagarCartao(m)).status, 200);
+  assert.equal(posts(m), 2);
+});
+
+test('clique duplo no cartão: uma cobrança só', async () => {
+  const m = mundo();
+  const falso = m.asaasFetch;
+  let soltar;
+  const porta = new Promise((ok) => (soltar = ok));
+  m.asaasFetch = async (...a) => { await porta; return falso(...a); };
+  const corpo = comCartao();
+  const um = pedir(m, corpo);
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.equal((await pedir(m, corpo)).status, 409);
+  soltar();
+  assert.equal((await um).status, 200);
+  assert.equal(posts(m), 1);
+});
+
+test('estorno de compra no cartão desativa o download', async () => {
+  const m = mundo();
+  const r = await pagarCartao(m);
+  cobrancas(m)[0].status = 'REFUNDED';
+  assert.equal(await estado(m, r.url), 'estornado');
+  await semPdf(m, r.url);
+});
+
+test('Pix aberto e depois cartão: o Pix é cancelado antes, o link é o mesmo e só um meio fica de pé', async () => {
+  const m = mundo();
+  const pix = await novo(m);
+  const r = await pagarCartao(m);
+  assert.equal(r.status, 200);
+  assert.equal(r.url, pix.url);
+  const [a, b] = cobrancas(m);
+  assert.equal(a.deleted, true);
+  assert.equal(b.billingType, 'CREDIT_CARD');
+  assert.equal(b.externalReference, a.externalReference);
+  assert.ok(m.chamadas.indexOf('DELETE /payments/' + a.id) < m.chamadas.lastIndexOf('POST /payments'));
+  assert.equal(await estado(m, r.url), 'pago');
+});
+
+test('Pix aberto e cartão recusado: avisa que o Pix foi cancelado; novo Pix funciona', async () => {
+  const m = mundo();
+  await novo(m);
+  const r = await pagarCartao(m, 'CLIENTE RECUSADO');
+  assert.equal(r.status, 402);
+  assert.match(r.erro, /Pix que estava aberto foi cancelado/);
+  const de_novo = await novo(m);
+  assert.equal(de_novo.cobranca.billingType, 'PIX');
+  assert.equal(de_novo.cobranca.deleted, false);
+});
+
+test('Pix pago e ainda sem recibo: o cartão da mesma compra não cobra de novo', async () => {
+  const m = mundo();
+  const pix = await novo(m);
+  pix.cobranca.status = 'RECEIVED';
+  const r = await pagarCartao(m);
+  assert.equal(r.status, 409);
+  assert.equal(posts(m), 1);
+  assert.equal(pix.cobranca.deleted, false);
+});
+
+test('tentativas repetidas de cartão são barradas por endereço e no total de recusas', async () => {
+  const m = mundo({ LIM_CARTAO: undefined, LIM_RECUSAS: undefined });
+  const de = (ip) => pedir(m, comCartao('CLIENTE RECUSADO'), { 'CF-Connecting-IP': ip });
+  const st = [];
+  for (let i = 0; i < 6; i++) st.push((await de('198.51.100.7')).status);
+  assert.deepEqual(st, [402, 402, 402, 402, 402, 429]);
+  for (let i = 0; i < 25; i++) assert.equal((await de('198.51.101.' + i)).status, 402);
+  assert.equal((await de('198.51.102.1')).status, 429);
+  assert.doesNotMatch(JSON.stringify([...m.armazenamento.dados]), /198\.51/);
+  assert.equal((await pedir(m, { kit: 'vendedor', ...comprador })).status, 200, 'o Pix segue');
+});
+
+test('dados do cartão errados: diz o campo sem repetir o valor e não chama o Asaas', async () => {
+  const m = mundo();
+  for (const [campo, extra, dados] of [['cartao-numero', { numero: '4539 6560 4839 2221' }], ['cartao-validade', { validade: '01/20' }], ['cartao-cvv', { cvv: '1' }], ['cartao-titular', { titular: '4539' }], ['cep', {}, { cep: '1' }], ['numero-endereco', {}, { numeroEndereco: '' }], ['telefone', {}, { telefone: '1' }]]) {
+    const r = await pedir(m, { ...comCartao(CARTAO.titular, extra), ...dados });
+    assert.equal(r.status, 400, campo);
+    const j = await r.json();
+    assert.equal(j.campo, campo);
+    assert.doesNotMatch(JSON.stringify(j), SEGREDOS);
+  }
+  assert.equal(m.chamadas.length, 0);
+});
+
+test('cartão desligado: recusa o cartão e o Pix segue igual', async () => {
+  const m = mundo({ CARTAO_SKILLS: '0' });
+  assert.equal((await pagarCartao(m)).status, 503);
+  assert.equal(m.chamadas.length, 0);
+  assert.equal((await novo(m)).cobranca.billingType, 'PIX');
+});
+
+test('formulário: cartão sem name, nada no armazenamento do navegador e CSP sem terceiros na compra e no pedido', { skip: !(BUILD.compra && BUILD.cartao) && 'build sem cartão' }, async () => {
+  const m = mundo();
+  const r = await loja(m, '/comprar/vendedor');
+  const html = await r.text();
+  for (const id of ['cartao-numero', 'cartao-validade', 'cartao-cvv', 'cartao-titular']) {
+    const input = new RegExp(`<input id="${id}"[^>]*>`).exec(html)[0];
+    assert.doesNotMatch(input, /\bname=/, id);
+  }
+  assert.match(html, /value="cartao"/);
+  assert.doesNotMatch(html, /<script[^>]+src=|googletagmanager|clarity\.ms/);
+  assert.doesNotMatch(html, /localStorage|sessionStorage|document\.cookie/);
+  const pix = await novo(m);
+  for (const x of [r, await ir(m, pix.url), await ir(m, pix.url + '/status')]) {
+    const csp = x.headers.get('Content-Security-Policy');
+    assert.match(csp, /connect-src 'self';/);
+    assert.doesNotMatch(csp, /https:\/\//);
+  }
+  assert.match((await loja(m, '/vendedor')).headers.get('Content-Security-Policy'), /googletagmanager/);
+});
+
+test('textos: com cartão, a loja e as páginas do site dizem Pix ou cartão', { skip: !BUILD.cartao && 'build sem cartão' }, async () => {
+  const m = mundo();
+  for (const [abre, p] of [[loja, '/'], [loja, '/vendedor'], [loja, '/condicoes'], [loja, '/llms.txt'], [ir, '/llms.txt'], [ir, '/terms'], [ir, '/privacy']]) {
+    const t = await (await abre(m, p)).text();
+    assert.match(t, /Pix ou (no )?cartão|Pix or credit card|cartão de crédito/i, p);
+    assert.doesNotMatch(t, /único por Pix\.|by Pix[,.;]|issue the Pix charge|\{\{/, p);
   }
 });

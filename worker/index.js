@@ -1,5 +1,5 @@
 // Worker do dcsolutions.app e do skills.dcsolutions.app: www -> apex, cabeçalhos de segurança e cache dos assets estáticos.
-import { CSP } from './csp.js';
+import { CSP, CSP_COMPRA } from './csp.js';
 import { rotaSkills } from './skills.js';
 import { KITS } from './skills-dados.js';
 
@@ -14,6 +14,9 @@ const SEG = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'X-Frame-Options': 'DENY',
 };
+// compra e pedido: sem nada de terceiros (o cartão é digitado aqui)
+const SEG_COMPRA = { ...SEG, 'Content-Security-Policy': CSP_COMPRA };
+const COMPRA = /^\/(skills\/)?comprar\//;
 
 // Loja dos kits (#2299): endereço próprio, com os caminhos curtos. O aviso do Asaas (/api/skills/asaas) e os links de pedido
 // (/skills/pedido/...) respondem nos dois endereços, sem redirecionamento.
@@ -50,7 +53,7 @@ async function parcial(req, res) {
 // cabeçalhos, cache, pedido parcial do vídeo, charset e gzip: igual nos dois endereços
 async function finalizar(req, p, r, status) {
   const res = new Response(r.body, { status, headers: r.headers });
-  for (const [k, v] of Object.entries(SEG)) res.headers.set(k, v);
+  for (const [k, v] of Object.entries(COMPRA.test(p) ? SEG_COMPRA : SEG)) res.headers.set(k, v);
   if (p.startsWith('/assets/')) res.headers.set('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400');
   else if (/\.(svg|png|xml|txt)$/.test(p)) res.headers.set('Cache-Control', 'public, max-age=86400');
   else res.headers.set('Cache-Control', 'public, max-age=0, must-revalidate, no-transform');
@@ -98,7 +101,7 @@ export default {
     const post = /^\/blog\/([a-z0-9-]+)(\/|\.html)$/.exec(p);
     if (post) return redir(url.origin + '/blog/' + post[1] + url.search);
     // Kits de skills (#2163): criação do pedido, página do pedido e download. A casca da página do pedido não abre direto.
-    const skills = await rotaSkills(req, env, url, SEG);
+    const skills = await rotaSkills(req, env, url, SEG_COMPRA);
     if (skills) return skills;
     // o que o navegador pode buscar dentro da loja, e de onde vem
     if (url.hostname === HOST_LOJA) {

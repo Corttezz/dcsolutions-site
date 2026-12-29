@@ -20,7 +20,7 @@ export const ASSETS = {
 };
 
 export function mundo(extra = {}) {
-  const m = { clientes: new Map(), cobrancas: new Map(), emails: [], chamadas: [], resendForaDoAr: false, asaasForaDoAr: false };
+  const m = { clientes: new Map(), cobrancas: new Map(), emails: [], chamadas: [], resendForaDoAr: false, asaasForaDoAr: false, cartoes: [] };
   let n = 0;
 
   m.asaasFetch = async (endereco, { method = 'GET', body } = {}) => {
@@ -35,11 +35,27 @@ export function mundo(extra = {}) {
       return resposta(c);
     }
     if (method === 'POST' && caminho === '/payments') {
-      const c = { id: 'pay_' + ++n, status: 'PENDING', deleted: false, ...corpo };
+      const { creditCard, creditCardHolderInfo, remoteIp, ...resto } = corpo;
+      const c = { id: 'pay_' + ++n, status: 'PENDING', deleted: false, ...resto };
+      if (corpo.billingType === 'CREDIT_CARD') {
+        m.cartoes.push({ creditCard, creditCardHolderInfo, remoteIp });
+        // o desfecho do simulado vem do nome do titular (ou é a recusa dos cartões de teste da documentação do Asaas)
+        const nome = String(creditCard.holderName).toUpperCase();
+        if (nome.includes('SEM RESPOSTA NADA')) throw new DOMException('tempo esgotado', 'TimeoutError');
+        if (nome.includes('RECUSADO') || ['5184019740373151', '4916561358240741'].includes(creditCard.number)) return resposta({ errors: [{ code: 'invalid_creditCard', description: 'Transação não autorizada. Saldo insuficiente.' }] }, 400);
+        c.status = nome.includes('ANALISE') ? 'AWAITING_RISK_ANALYSIS' : nome.includes('REPROVADO') ? 'REPROVED_BY_RISK_ANALYSIS' : 'CONFIRMED';
+        m.cobrancas.set(c.id, c);
+        if (nome.includes('SEM RESPOSTA')) throw new DOMException('tempo esgotado', 'TimeoutError');
+        return resposta(c);
+      }
       m.cobrancas.set(c.id, c);
       return resposta(c);
     }
     let r;
+    if (method === 'DELETE' && (r = /^\/payments\/([^/]+)$/.exec(caminho)) && m.cobrancas.has(r[1])) {
+      m.cobrancas.get(r[1]).deleted = true;
+      return resposta({ deleted: true, id: r[1] });
+    }
     if (caminho === '/payments') return resposta({ data: [...m.cobrancas.values()].filter((c) => c.externalReference === u.searchParams.get('externalReference')) });
     if ((r = /^\/payments\/([^/]+)\/pixQrCode$/.exec(caminho))) return resposta({ encodedImage: QR, payload: '00020126-PIX-DE-TESTE-' + r[1] });
     if ((r = /^\/customers\/([^/]+)$/.exec(caminho)) && m.clientes.has(r[1])) return resposta(m.clientes.get(r[1]));
@@ -70,7 +86,7 @@ export function mundo(extra = {}) {
   m.env = {
     ASSETS,
     VITRINE_V2: '1', VITRINE_V3: '1', VITRINE_V4: '1',
-    COMPRA_SKILLS: '1', EMAIL_SKILLS: '1', LIM_PEDIDOS: '1000',
+    COMPRA_SKILLS: '1', EMAIL_SKILLS: '1', CARTAO_SKILLS: '1', LIM_PEDIDOS: '1000', LIM_CARTAO: '1000', LIM_RECUSAS: '1000',
     ASAAS_API_KEY: 'chave-falsa', PEDIDO_SEGREDO: 'segredo-de-teste', ASAAS_WEBHOOK_TOKEN: 'token-de-teste', RESEND_API_KEY: 're_falsa',
     ASAAS_FETCH: (...a) => m.asaasFetch(...a),
     RESEND_FETCH: (...a) => m.resendFetch(...a),
