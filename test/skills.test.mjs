@@ -512,3 +512,12 @@ test('início por seções (sem seção vazia) e um bloco por skill, com imagem,
   }
   assert.throws(() => porSecao([{ id: 'x', secao: 'outra' }]), /sem seção/);
 });
+
+test('faixa do pacote: a imagem acompanha os pacotes oferecidos, com versão própria para celular', async () => {
+  const m = mundo();
+  for (const [slug, n] of [['animacao', 'd'], ['vendedor', 'b'], ['personagem', 'c']]) {
+    const faixa = /<section class="lj-leve">[\s\S]*?<\/section>/.exec(await (await loja(m, '/' + slug)).text())[0];
+    assert.match(faixa, new RegExp(`<source media="\\(max-width: 760px\\)" srcset="[^"]*banner-${n}\\.fone\\.webp`), slug);
+    assert.match(faixa, new RegExp(`src="[^"]*banner-${n}\\.webp`), slug);
+  }
+});

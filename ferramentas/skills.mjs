@@ -131,10 +131,12 @@ export function economia(kits, combo) {
 }
 const pacotesDe = (kits, k) => kits.filter((p) => ehPacote(p) && p.kits.includes(k.id)).map((p) => economia(kits, p));
 
-// o recibo é do Kit Vendedor: só aparece onde a faixa oferece o pacote que tem esse kit; nas outras, as capas do Pacote Criação
-const fotoLeve = (lista) => (lista.some((e) => e.combo.kits.includes('vendedor'))
-  ? `<picture><source media="(max-width: 760px)" srcset="${midia('banner/banner-b.fone.webp')}" width="800" height="600">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}</picture>`
-  : banner('c', 'lj-leve-foto', ' loading="lazy" decoding="async"'));
+// imagem da faixa: os 2 pacotes (d), o recibo do Kit Vendedor (b, pacote que tem esse kit) ou os kits do Pacote Criação (c).
+// No celular cada uma tem versão própria em 4:3.
+const fotoLeve = (lista) => {
+  const n = lista.length > 1 ? 'd' : lista[0].combo.kits.includes('vendedor') ? 'b' : 'c';
+  return `<picture><source media="(max-width: 760px)" srcset="${midia(`banner/banner-${n}.fone.webp`)}" width="800" height="600">${banner(n, 'lj-leve-foto', ' loading="lazy" decoding="async"')}</picture>`;
+};
 // faixa no fim da página de cada kit: os pacotes que têm aquele kit
 const faixaPacote = (lista) => `<section class="lj-leve">${fotoLeve(lista)}<div>${lista.map((e) => `<h2>Leve o ${esc(curto(e.combo))}</h2><p>${e.n} kits e ${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o ${esc(curto(e.combo))}</a>`).join('')}</div></section>`;
 
