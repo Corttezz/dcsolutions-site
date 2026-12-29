@@ -1,1 +1,35 @@
-{"vendedor":{"paginas":14},"whatsapp":{"paginas":14},"emprego":{"paginas":14},"professor":{"paginas":14},"animacao":{"paginas":20},"combo":{"paginas":68}}
+{
+ "animacao": {
+  "paginas": 20
+ },
+ "estilos": {
+  "paginas": 27
+ },
+ "equipe": {
+  "paginas": 15
+ },
+ "personagem": {
+  "paginas": 20
+ },
+ "habito": {
+  "paginas": 20
+ },
+ "vendedor": {
+  "paginas": 14
+ },
+ "whatsapp": {
+  "paginas": 14
+ },
+ "emprego": {
+  "paginas": 14
+ },
+ "professor": {
+  "paginas": 14
+ },
+ "combo": {
+  "paginas": 69
+ },
+ "criacao": {
+  "paginas": 95
+ }
+}

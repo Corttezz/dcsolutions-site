@@ -100,6 +100,7 @@
 .lj-leve>div{position:relative;width:52%;padding:clamp(22px,4vw,48px)}
 .lj-leve h2{color:#fff}
 .lj-leve p{margin-top:10px}
+.lj-leve .btn+h2{margin-top:32px}
 .sk .lj-leve .btn.btn-linha{border-color:#fff}
 .lj-barra{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--linha);box-shadow:0 -10px 24px -18px rgba(22,32,58,.6)}
 .lj-barra[hidden]{display:none}

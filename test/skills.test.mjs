@@ -7,7 +7,7 @@ import worker from '../worker/index.js';
 import { BUILD, KITS } from '../worker/skills-dados.js';
 import { montarRecibo } from '../worker/email.js';
 import { mundo, RAIZ } from '../ferramentas/mock-skills.mjs';
-import { porSecao, lerKits } from '../ferramentas/skills.mjs';
+import { porSecao, lerKits, totais } from '../ferramentas/skills.mjs';
 
 const O = 'https://dcsolutions.app';
 const L = 'https://skills.dcsolutions.app';
@@ -341,9 +341,9 @@ test('compra com CNPJ e razão social', async () => {
   assert.equal([...m.clientes.values()][0].cpfCnpj, '63680570000190');
 });
 
-test('os 6 PDFs: nome sem acento no download, só depois de pago', async () => {
+test('os 11 PDFs: nome sem acento no download, só depois de pago', async () => {
   const slugs = Object.keys(KITS);
-  assert.deepEqual(slugs.sort(), ['animacao', 'atendimento', 'emprego', 'pacote', 'professor', 'vendedor']);
+  assert.deepEqual(slugs.sort(), ['animacao', 'atendimento', 'criacao', 'emprego', 'equipe', 'estilos', 'habito', 'pacote', 'personagem', 'professor', 'vendedor']);
   for (const k of slugs) {
     const m = mundo();
     const r = await pedir(m, { kit: k, ...comprador });
@@ -358,22 +358,37 @@ test('os 6 PDFs: nome sem acento no download, só depois de pago', async () => {
   }
 });
 
-test('quantidades saem do catálogo: 5 kits, 30 skills, em todas as páginas', async () => {
-  const cat = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/skills/catalogo.json'), 'utf8'));
-  const lista = JSON.stringify(cat);
-  assert.ok(lista.includes('30 skills'));
-  const m = mundo();
-  for (const [abre, p] of [[ir, '/'], [loja, '/'], [loja, '/condicoes'], [ir, '/llms.txt']]) {
-    const t = await (await abre(m, p)).text();
-    assert.match(t, /30 skills/, p);
-    assert.doesNotMatch(t, /\b16 skills|\b4 kits/, p);
+test('quantidades saem do catálogo: 9 kits, 60 skills, 2 pacotes', async () => {
+  const kits = lerKits(RAIZ);
+  assert.deepEqual(totais(kits), { kits: 9, skills: 60 });
+  const pacotes = kits.filter((k) => k.kits);
+  assert.deepEqual(pacotes.map((p) => [p.slug, p.skills.length]), [['pacote', 30], ['criacao', 36]]);
+  for (const p of pacotes) {
+    assert.deepEqual(p.skills.map((s) => s.id).sort(), p.kits.flatMap((id) => kits.find((k) => k.id === id).skills.map((s) => s.id)).sort(), p.id);
   }
-  assert.match(fs.readFileSync(path.join(RAIZ, 'PRODUCT.md'), 'utf8'), /5 kits with 30 skills/);
+  const m = mundo();
+  for (const [abre, p] of [[ir, '/'], [loja, '/'], [ir, '/llms.txt']]) {
+    const t = await (await abre(m, p)).text();
+    assert.match(t, /60 skills/, p);
+  }
+  for (const [abre, p] of [[ir, '/'], [ir, '/about'], [ir, '/privacy'], [ir, '/terms'], [ir, '/llms.txt'], [loja, '/'], [loja, '/condicoes']]) {
+    assert.doesNotMatch(await (await abre(m, p)).text(), /\b16 skills|\b4 kits|for Claude|Abra no Claude/i, p);
+  }
+  assert.match(fs.readFileSync(path.join(RAIZ, 'PRODUCT.md'), 'utf8'), /9 kits with 60 skills plus two bundles/);
+});
+
+test('vídeo e gerador: avisos nas páginas certas e nada de teste em outras IAs nos kits de criação', async () => {
+  const m = mundo();
+  for (const p of ['animacao', 'pacote', 'criacao']) assert.match(await (await loja(m, '/' + p)).text(), /use Chrome ou Edge no computador/, p);
+  for (const p of ['animacao', 'estilos', 'equipe', 'personagem', 'habito', 'criacao']) {
+    const t = await (await loja(m, '/' + p)).text();
+    assert.doesNotMatch(t, /testad[ao]s? (no|na|em) (ChatGPT|Gemini|Claude|outras IAs)/i, p);
+  }
 });
 
 test('pacote instalável: só no pedido pago, o do kit certo, e a venda não promete instalação', async () => {
-  const origem = process.env.SKILLS_ZIP_DIR || '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine-proxima/instalaveis';
-  const ids = { vendedor: 'vendedor', atendimento: 'whatsapp', emprego: 'emprego', professor: 'professor', animacao: 'animacao', pacote: 'combo' };
+  const origem = process.env.SKILLS_ZIP_DIR || '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine-9kits/instalaveis';
+  const ids = { vendedor: 'vendedor', atendimento: 'whatsapp', emprego: 'emprego', professor: 'professor', animacao: 'animacao', estilos: 'estilos', equipe: 'equipe', personagem: 'personagem', habito: 'habito', pacote: 'combo', criacao: 'criacao' };
   for (const [kit, id] of Object.entries(ids)) {
     const m = mundo();
     const r = await pedir(m, { kit, ...comprador });
@@ -468,9 +483,8 @@ test('aviso do Asaas e links de pedido antigos: respondem nos dois endereços, s
 });
 
 test('gatilhos só os verdadeiros, conta do pacote pelo catálogo e galeria completa', async () => {
-  // o preço está escrito na foto pacote/2-uso: se mudar, a foto precisa ser refeita
-  assert.equal(KITS.pacote.centavos, 7990);
-  for (const k of Object.keys(KITS).filter((k) => k !== 'pacote')) assert.equal(KITS[k].centavos, 2990);
+  // o preço está escrito nas fotos dos pacotes: se mudar, as fotos precisam ser refeitas
+  for (const k of Object.keys(KITS)) assert.equal(KITS[k].centavos, ['pacote', 'criacao'].includes(k) ? 7990 : 2990, k);
   const galeria = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/skills/galeria.json'), 'utf8'));
   const m = mundo();
   for (const p of ['', ...Object.keys(KITS)]) {
@@ -481,9 +495,8 @@ test('gatilhos só os verdadeiros, conta do pacote pelo catálogo e galeria comp
     for (const [, src] of html.matchAll(/(?:src|content)="(?:https:\/\/skills\.dcsolutions\.app)?(\/assets\/[^"?\s]+)/g)) assert.equal((await loja(m, src)).status, 200, src);
   }
   const inicio = await (await loja(m, '/')).text();
-  assert.match(inicio, /R\$&nbsp;149,50, comprando um por um/);
-  assert.match(inicio, /R\$&nbsp;69,60 a menos \(46%\)/);
-  assert.match(inicio, /R\$&nbsp;15,98/);
+  assert.equal([...inicio.matchAll(/R\$&nbsp;149,50\. No pacote, <b>R\$&nbsp;69,60 a menos \(46%\)/g)].length, 2);
+  assert.equal([...inicio.matchAll(/R\$&nbsp;15,98/g)].length, 2);
 });
 
 test('início por seções (sem seção vazia) e um bloco por skill, com imagem, na página de cada kit', () => {
@@ -491,7 +504,7 @@ test('início por seções (sem seção vazia) e um bloco por skill, com imagem,
   const secoes = porSecao(kits);
   const inicio = fs.readFileSync(path.join(RAIZ, 'dist/skills.html'), 'utf8');
   assert.deepEqual([...inicio.matchAll(/class="lj-grupo" id="([a-z]+)"/g)].map((m) => m[1]), secoes.map((s) => s.id));
-  assert.ok(!secoes.some((s) => s.id === 'personagem' || s.id === 'apps'), 'seção sem kit à venda');
+  assert.deepEqual(secoes.map((s) => s.id), ['video', 'personagem', 'apps', 'negocios', 'carreira', 'pacotes']);
   for (const k of kits) {
     const html = fs.readFileSync(path.join(RAIZ, 'dist/skills', k.slug + '.html'), 'utf8');
     const blocos = [...html.matchAll(/<li class="lj-skill[^"]*"><img [^>]*loading="lazy"/g)];

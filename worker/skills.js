@@ -114,7 +114,7 @@ async function aviso(req, env) {
 
 const instalar = (kit, token) => `<p><a class="btn btn-linha" href="/skills/pedido/${token}/zip" download>Baixar skills para instalar (.zip)</a></p>
 <h3>Como instalar na sua IA</h3>
-<ol class="sk-passos"><li>Extraia o pacote que você baixou.${kit === 'pacote' ? ' Dentro há uma pasta para cada kit.' : ''}</li>
+<ol class="sk-passos"><li>Extraia o pacote que você baixou.${['pacote', 'criacao'].includes(kit) ? ' Dentro há uma pasta para cada kit.' : ''}</li>${['animacao', 'pacote', 'criacao'].includes(kit) ? '\n<li>Para gravar o vídeo, abra o arquivo animacao.html no Chrome ou no Edge, no computador.</li>' : ''}
 <li>Se a sua IA aceita arquivos de skill, envie os .zip de dentro, um por um, sem extrair esses. Não envie o pacote inteiro.</li>
 <li>Os nomes dos menus mudam de uma IA para outra: procure por “Skills” nas configurações ou na ajuda dela.</li></ol>
 <p class="sk-menor">Se preferir não instalar, abra o PDF, copie o texto da skill e cole na conversa.</p>`;

@@ -1,56 +1,465 @@
 {
- "_": "Imagens de cada produto (pelo endereço dele), na ordem da galeria; a primeira é a capa. Arquivos em src/assets/v4/skills/fotos/<produto>/, com a miniatura <nome>.mini.webp e a capa.card.webp. Desenhadas por ferramentas/imagens-skills.mjs (#2299, #2300).",
+ "_": "Fotos por produto (pelo endereço dele), na ordem da galeria; a primeira é a capa. O campo skill liga a foto à skill. Arquivos em fotos/<produto>/, com <nome>.card.webp (600), <nome>.mini.webp (128) e capa.card.webp.",
  "vendedor": [
-  {"arquivo": "1-capa.webp", "alt": "Kit Vendedor Online: recibo com os custos de uma luminária de R$ 99,90, em que sobram R$ 31,92"},
-  {"arquivo": "2-uso.webp", "alt": "Quando repor e quanto comprar: com as vendas, o estoque e o prazo do fornecedor, a resposta é comprar 101 canecas por R$ 1.414,00"},
-  {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a pessoa pergunta se pode dar 10% de desconto numa caneca de R$ 39,90 e a resposta mostra que ainda sobram R$ 7,51"},
-  {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Vendedor Online"},
-  {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Preço, lucro por unidade e desconto possível"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
-  {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit Vendedor Online: recibo de uma luminária de R$ 99,90 em que sobram R$ 31,92, ao lado da caixa pronta para envio"
+  },
+  {
+   "arquivo": "2-anuncio-que-vende.webp",
+   "alt": "Título, descrição e lista de fotos do anúncio. Na imagem: anúncio de garrafa térmica de 1 litro com título, material e 4 fotos para fazer",
+   "skill": "anuncio-que-vende"
+  },
+  {
+   "arquivo": "3-resposta-ao-comprador.webp",
+   "alt": "Respostas curtas para perguntas de clientes. Na imagem: a cliente pergunta se a capa serve num sofá de 2,40 m e a resposta diz que não, porque veste de 1,80 a 2,30 m",
+   "skill": "resposta-ao-comprador"
+  },
+  {
+   "arquivo": "4-reclamacao-resolvida.webp",
+   "alt": "Resposta firme e educada para reclamações. Na imagem: a luminária chegou quebrada e a resposta oferece outra peça ou o valor total de volta",
+   "skill": "reclamacao-resolvida"
+  },
+  {
+   "arquivo": "5-preco-e-margem.webp",
+   "alt": "Preço, lucro por unidade e desconto possível. Na imagem: caneca de R$ 39,90: sobram R$ 10,87, ou R$ 7,51 com 10% de desconto; o preço mínimo é R$ 26,97",
+   "skill": "preco-e-margem"
+  },
+  {
+   "arquivo": "6-raio-x-do-concorrente.webp",
+   "alt": "Nota do seu anúncio diante dos concorrentes. Na imagem: anúncio de suporte de celular com 27 de 65 pontos e um título novo",
+   "skill": "raio-x-do-concorrente"
+  },
+  {
+   "arquivo": "7-estoque-e-reposicao.webp",
+   "alt": "Quando repor e quantas unidades comprar. Na imagem: estoque de 40 canecas dura 13 dias; a resposta é comprar 101 por R$ 1.414,00",
+   "skill": "estoque-e-reposicao"
+  },
+  {
+   "arquivo": "8-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "9-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
  ],
  "atendimento": [
-  {"arquivo": "1-capa.webp", "alt": "Kit Atendimento que Vende: mensagem educada cobrando R$ 480,00 de uma cliente"},
-  {"arquivo": "2-uso.webp", "alt": "Anotação solta vira orçamento: a pintura de 2 quartos da Dona Marta por R$ 1.800,00, com o que está incluído, prazo, pagamento e o aviso do que confirmar antes de enviar"},
-  {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a pessoa conta que João deve R$ 350 há 10 dias e recebe uma mensagem de cobrança educada"},
-  {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Atendimento que Vende"},
-  {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Cobrança por etapas, sem constranger"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
-  {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit Atendimento que Vende: conversa em que o cliente pede o preço da pintura de 2 quartos e recebe R$ 1.800,00"
+  },
+  {
+   "arquivo": "2-orcamento-que-fecha.webp",
+   "alt": "Orçamento claro a partir de anotações soltas. Na imagem: orçamento da pintura de 2 quartos por R$ 1.800,00, com prazo e forma de pagamento",
+   "skill": "orcamento-que-fecha"
+  },
+  {
+   "arquivo": "3-cobranca-educada.webp",
+   "alt": "Cobrança por etapas, sem constranger. Na imagem: mensagem que cobra R$ 350,00 do João e, sem resposta, propõe 2 vezes de R$ 175,00",
+   "skill": "cobranca-educada"
+  },
+  {
+   "arquivo": "4-cliente-de-volta.webp",
+   "alt": "Retomada de quem parou de responder. Na imagem: três mensagens sobre marmitas: hoje, em 3 dias e em 1 semana",
+   "skill": "cliente-de-volta"
+  },
+  {
+   "arquivo": "5-avaliacao-respondida.webp",
+   "alt": "Respostas para avaliações boas e ruins. Na imagem: respostas para a nota 5 e para a nota 2 de uma pizzaria",
+   "skill": "avaliacao-respondida"
+  },
+  {
+   "arquivo": "6-respostas-prontas.webp",
+   "alt": "Respostas rápidas para as perguntas de sempre. Na imagem: atalhos com o preço da manicure e o horário de sábado",
+   "skill": "respostas-prontas"
+  },
+  {
+   "arquivo": "7-negociacao-sem-prejuizo.webp",
+   "alt": "Resposta para quem pede desconto. Na imagem: duas saídas para quem pede desconto: à vista por R$ 1.710 ou só 1 quarto por R$ 950",
+   "skill": "negociacao-sem-prejuizo"
+  },
+  {
+   "arquivo": "8-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "9-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
  ],
  "emprego": [
-  {"arquivo": "1-capa.webp", "alt": "Kit Emprego Novo: currículo de exemplo de uma balconista"},
-  {"arquivo": "2-uso.webp", "alt": "Treine a entrevista antes do dia: notas de 1 a 5 na primeira e na segunda resposta e o que mudar"},
-  {"arquivo": "3-exemplo.webp", "alt": "Exemplo: dois anos no caixa de uma padaria viram três linhas prontas de currículo"},
-  {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Emprego Novo"},
-  {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Currículo ajustado para cada vaga"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
-  {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit Emprego Novo: mural com um currículo de exemplo e um crachá"
+  },
+  {
+   "arquivo": "2-curriculo-para-vaga.webp",
+   "alt": "Currículo ajustado para cada vaga. Na imagem: “ajudava meu tio na padaria” vira duas linhas de currículo",
+   "skill": "curriculo-para-vaga"
+  },
+  {
+   "arquivo": "3-mensagem-ao-recrutador.webp",
+   "alt": "Carta, e-mail e retorno sobre a vaga. Na imagem: mensagem para a recrutadora da vaga de assistente de logística",
+   "skill": "mensagem-ao-recrutador"
+  },
+  {
+   "arquivo": "4-treino-de-entrevista.webp",
+   "alt": "Simulação com nota e correção. Na imagem: notas da primeira e da segunda resposta numa entrevista para loja de calçados",
+   "skill": "treino-de-entrevista"
+  },
+  {
+   "arquivo": "5-perfil-linkedin.webp",
+   "alt": "Título e \"sobre\" do LinkedIn. Na imagem: “em busca de novos desafios” vira um título que diz a área e a vaga buscada",
+   "skill": "perfil-linkedin"
+  },
+  {
+   "arquivo": "6-leitura-da-vaga.webp",
+   "alt": "O quanto você combina e sinais de golpe. Na imagem: vaga de recepcionista de clínica com 82% dos requisitos atendidos",
+   "skill": "leitura-da-vaga"
+  },
+  {
+   "arquivo": "7-proposta-e-salario.webp",
+   "alt": "CLT ou PJ, na ponta do lápis. Na imagem: CLT com R$ 64.800 no ano e PJ com R$ 59.640",
+   "skill": "proposta-e-salario"
+  },
+  {
+   "arquivo": "8-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "9-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
  ],
  "professor": [
-  {"arquivo": "1-capa.webp", "alt": "Kit Professor: parecer em que \"é preguiçoso\" foi riscado e virou o fato, 2 das 6 tarefas entregues"},
-  {"arquivo": "2-uso.webp", "alt": "Prova com gabarito comentado: questão de porcentagem com a resposta certa e a explicação dos erros"},
-  {"arquivo": "3-exemplo.webp", "alt": "Exemplo: a anotação \"é preguiçoso\" vira um parecer com o fato, 2 das 6 tarefas entregues"},
-  {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Professor"},
-  {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Plano com minutos, atividade e gabarito"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
-  {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit Professor: lousa com uma questão de porcentagem e o gabarito"
+  },
+  {
+   "arquivo": "2-plano-de-aula.webp",
+   "alt": "Plano com minutos, atividade e gabarito. Na imagem: aula de frações de 50 minutos dividida em 5 partes",
+   "skill": "plano-de-aula"
+  },
+  {
+   "arquivo": "3-prova-com-gabarito.webp",
+   "alt": "Prova conferida e gabarito comentado. Na imagem: gabarito que explica por que o aluno marcou cada letra errada",
+   "skill": "prova-com-gabarito"
+  },
+  {
+   "arquivo": "4-atividade-adaptada.webp",
+   "alt": "Adaptação que mantém o objetivo. Na imagem: ciclo da água com três palavras para colar no lugar certo",
+   "skill": "atividade-adaptada"
+  },
+  {
+   "arquivo": "5-recado-e-parecer.webp",
+   "alt": "Parecer, recado e pauta de reunião. Na imagem: parecer com os avanços do aluno e o que está em desenvolvimento",
+   "skill": "recado-e-parecer"
+  },
+  {
+   "arquivo": "6-correcao-com-devolutiva.webp",
+   "alt": "Correção com critério e comentário por aluno. Na imagem: duas respostas sobre fotossíntese, com nota e recado",
+   "skill": "correcao-com-devolutiva"
+  },
+  {
+   "arquivo": "7-revisao-da-turma.webp",
+   "alt": "Plano de revisão a partir dos erros. Na imagem: acertos da turma em frações: 87%, 30% e 23%, com o que retomar",
+   "skill": "revisao-da-turma"
+  },
+  {
+   "arquivo": "8-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "9-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
  ],
  "animacao": [
-  {"arquivo": "1-capa.webp", "alt": "Kit Vídeo Animado: três quadros de um vídeo feito com o kit"},
-  {"arquivo": "2-uso.webp", "alt": "O mesmo personagem em todas as cenas: o rapaz de blusa laranja na sala, à noite e na tela final de um vídeo feito com o kit. O gerador de imagem não está incluído."},
-  {"arquivo": "3-exemplo.webp", "alt": "Três quadros de um vídeo feito com a skill de animação do kit: conversa na sala, entrega da marmita e tela final"},
-  {"arquivo": "4-conteudo.webp", "alt": "As 6 skills do Kit Vídeo Animado"},
-  {"arquivo": "5-uso-2.webp", "alt": "Uma página do PDF: Roteiro de humor que termina em venda"},
-  {"arquivo": "6-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
-  {"arquivo": "7-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit Vídeo Animado: palco de teatro com objetos que ganham olhos"
+  },
+  {
+   "arquivo": "2-esquete-que-vende.webp",
+   "alt": "Roteiro de humor que termina em venda. Na imagem: duas telas de um vídeo de humor sobre marmita congelada",
+   "skill": "esquete-que-vende"
+  },
+  {
+   "arquivo": "3-objeto-que-fala.webp",
+   "alt": "Objeto falante com antes e depois. Na imagem: duas telas em que um sofá sujo fala e aparece limpo",
+   "skill": "objeto-que-fala"
+  },
+  {
+   "arquivo": "4-historia-no-quadro.webp",
+   "alt": "Sua história desenhada no quadro branco. Na imagem: duas telas com a história de uma confeitaria desenhada no quadro branco",
+   "skill": "historia-no-quadro"
+  },
+  {
+   "arquivo": "5-animacao-em-codigo.webp",
+   "alt": "Do roteiro ao vídeo gravado no navegador. Na imagem: duas telas do vídeo gravado no navegador a partir do diálogo entre a cliente e a manicure",
+   "skill": "animacao-em-codigo"
+  },
+  {
+   "arquivo": "6-estilo-visual.webp",
+   "alt": "Escolha do estilo e personagem sempre igual. Na imagem: a mesma personagem em massinha em duas cenas; o gerador de imagem não está incluído",
+   "skill": "estilo-visual"
+  },
+  {
+   "arquivo": "7-video-pronto-para-postar.webp",
+   "alt": "Legenda, capa, descrição e revisão. Na imagem: legenda com tempos e capa de um vídeo sobre conserto de ventilador",
+   "skill": "video-pronto-para-postar"
+  },
+  {
+   "arquivo": "8-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "9-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
+ ],
+ "estilos": [
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit Estilos Visuais: os 12 estilos em quadros, desenhados por código"
+  },
+  {
+   "arquivo": "2-estilo-2d-chapado.webp",
+   "alt": "2D chapado: formas simples e cor lisa. Na imagem: exemplo em formas simples; bom para contabilidade, seguro, clínica e curso",
+   "skill": "estilo-2d-chapado"
+  },
+  {
+   "arquivo": "3-estilo-papel-recortado.webp",
+   "alt": "Papel recortado: camadas e sombra curta. Na imagem: exemplo em camadas de papel; bom para festa infantil, papelaria e escola",
+   "skill": "estilo-papel-recortado"
+  },
+  {
+   "arquivo": "4-estilo-boneco-de-papel.webp",
+   "alt": "Boneco de papel: juntas à mostra e humor. Na imagem: exemplo com juntas à mostra; bom para barbearia, lanchonete e loja de bairro",
+   "skill": "estilo-boneco-de-papel"
+  },
+  {
+   "arquivo": "5-estilo-massinha.webp",
+   "alt": "Massinha: marca de dedo e miniatura. Na imagem: exemplo em massa de modelar; bom para pizzaria, doceria e pet shop",
+   "skill": "estilo-massinha"
+  },
+  {
+   "arquivo": "6-estilo-poucos-poligonos.webp",
+   "alt": "Poucos polígonos: 3D simples, faces retas. Na imagem: exemplo de faces retas; bom para assistência técnica, entrega e turismo",
+   "skill": "estilo-poucos-poligonos"
+  },
+  {
+   "arquivo": "7-estilo-ceramica.webp",
+   "alt": "Cerâmica: esmalte e brilho suave. Na imagem: exemplo com esmalte; bom para loja de casa, presente e floricultura",
+   "skill": "estilo-ceramica"
+  },
+  {
+   "arquivo": "8-estilo-aquarela.webp",
+   "alt": "Aquarela: mancha de água e papel. Na imagem: exemplo com manchas de água; bom para pousada, casamento e ateliê",
+   "skill": "estilo-aquarela"
+  },
+  {
+   "arquivo": "9-estilo-nanquim.webp",
+   "alt": "Nanquim: preto, cinza e uma cor só. Na imagem: exemplo em preto e uma cor; bom para cafeteria, tatuagem e livraria",
+   "skill": "estilo-nanquim"
+  },
+  {
+   "arquivo": "10-estilo-oleo.webp",
+   "alt": "Pintura a óleo: pincelada e luz quente. Na imagem: exemplo com pincelada; bom para marcenaria, queijo e vinho",
+   "skill": "estilo-oleo"
+  },
+  {
+   "arquivo": "11-estilo-anime.webp",
+   "alt": "Anime: personagem original e emoção. Na imagem: exemplo com personagem original; bom para curso, moda jovem e loja geek",
+   "skill": "estilo-anime"
+  },
+  {
+   "arquivo": "12-estilo-pixel.webp",
+   "alt": "Pixel: blocos grandes, cara de jogo antigo. Na imagem: exemplo em blocos; bom para hamburgueria, loja geek e cupom",
+   "skill": "estilo-pixel"
+  },
+  {
+   "arquivo": "13-estilo-cinema.webp",
+   "alt": "Cinema: luz de janela e foco no produto. Na imagem: exemplo com luz de janela; bom para perfume, oficina e restaurante",
+   "skill": "estilo-cinema"
+  },
+  {
+   "arquivo": "14-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "15-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
+ ],
+ "equipe": [
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit Equipe de Vídeo: ateliê de costura montado como set de gravação"
+  },
+  {
+   "arquivo": "2-ficha-do-video.webp",
+   "alt": "Uma ficha que conduz o vídeo inteiro. Na imagem: ficha do Ateliê Linha Reta, com oferta, pessoa, ação, custo e o que falta",
+   "skill": "ficha-do-video"
+  },
+  {
+   "arquivo": "3-roteiro-e-gancho.webp",
+   "alt": "Roteiro contado em segundos e 3 ganchos. Na imagem: três começos para o vídeo da barra de calça: cena, pergunta e detalhe",
+   "skill": "roteiro-e-gancho"
+  },
+  {
+   "arquivo": "4-arte-e-storyboard.webp",
+   "alt": "Cores, planos e lista do que filmar. Na imagem: cinco cenas presas num varal, com tempo e lugar de cada uma",
+   "skill": "arte-e-storyboard"
+  },
+  {
+   "arquivo": "5-voz-e-som.webp",
+   "alt": "Voz no celular, música permitida e volume. Na imagem: texto da narração com as pausas marcadas",
+   "skill": "voz-e-som"
+  },
+  {
+   "arquivo": "6-montagem-e-legenda.webp",
+   "alt": "Tempo de cada corte e legenda SRT. Na imagem: régua com o segundo de cada corte e a legenda da cena 4",
+   "skill": "montagem-e-legenda"
+  },
+  {
+   "arquivo": "7-revisao-antes-de-postar.webp",
+   "alt": "O que impede postar e o que só melhora. Na imagem: a tela diz R$ 35 e a voz diz R$ 25, e a revisão manda corrigir antes de postar",
+   "skill": "revisao-antes-de-postar"
+  },
+  {
+   "arquivo": "8-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "9-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
+ ],
+ "personagem": [
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit Mascote e Personagem: o prendedor de roupa Prega e outros mascotes"
+  },
+  {
+   "arquivo": "2-ficha-do-personagem.webp",
+   "alt": "Ideia, silhueta, cores e jeito de falar. Na imagem: ficha do prendedor de roupa Prega, mascote de uma lavanderia",
+   "skill": "ficha-do-personagem"
+  },
+  {
+   "arquivo": "3-poses-e-expressoes.webp",
+   "alt": "Folha de poses, uma para cada recado. Na imagem: quatro poses do Prega: neutra, boas-vindas, roupa pronta e atrasou",
+   "skill": "poses-e-expressoes"
+  },
+  {
+   "arquivo": "4-personagem-em-vetor.webp",
+   "alt": "Mascote em SVG, com peças separadas. Na imagem: mascote pão separado em 9 peças e 6 cores",
+   "skill": "personagem-em-vetor"
+  },
+  {
+   "arquivo": "5-boneco-vivo.webp",
+   "alt": "Mascote que respira, pisca e faz gestos. Na imagem: mascote olha e aponta para o botão em 1,9 segundo",
+   "skill": "boneco-vivo"
+  },
+  {
+   "arquivo": "6-vida-e-efeitos.webp",
+   "alt": "Onde ele aparece e o que fala. Na imagem: cacto que comemora a meta e dá bom dia num app de beber água",
+   "skill": "vida-e-efeitos"
+  },
+  {
+   "arquivo": "7-personagem-em-qualquer-cena.webp",
+   "alt": "O mesmo rosto em toda imagem. Na imagem: a mesma personagem na oficina, na chuva e no ônibus",
+   "skill": "personagem-em-qualquer-cena"
+  },
+  {
+   "arquivo": "8-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "9-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
+ ],
+ "habito": [
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Kit App de Hábito: trilha com marcas de feito, copo de água, livro e bandeira"
+  },
+  {
+   "arquivo": "2-visual-gamificado.webp",
+   "alt": "Cores, botões e medidas com cara de jogo. Na imagem: app de beber água com 5 de 8 copos, botão azul e quatro cores com função",
+   "skill": "visual-gamificado"
+  },
+  {
+   "arquivo": "3-familia-de-icones.webp",
+   "alt": "Ícones em SVG que combinam entre si. Na imagem: ícones de Hoje, Estante, Metas e Perfil para um app de leitura",
+   "skill": "familia-de-icones"
+  },
+  {
+   "arquivo": "4-sequencia-metas-e-ligas.webp",
+   "alt": "Dias seguidos, pontos e ligas com números. Na imagem: duas semanas de blocos: todo dia, com folga marcada e sem marcar folga",
+   "skill": "sequencia-metas-e-ligas"
+  },
+  {
+   "arquivo": "5-recompensa-e-sons.webp",
+   "alt": "Prêmio que abre, com som original. Na imagem: forno que abre e entrega a receita de pão de queijo após 3 receitas na semana",
+   "skill": "recompensa-e-sons"
+  },
+  {
+   "arquivo": "6-animacao-de-interface.webp",
+   "alt": "Botão, lista e barra animados em CSS. Na imagem: tarefa marcada como feita e o tempo de cada movimento",
+   "skill": "animacao-de-interface"
+  },
+  {
+   "arquivo": "7-estudo-de-app-de-referencia.webp",
+   "alt": "O que aprender de um app sem copiar. Na imagem: o que adotar, adaptar e recusar de um app de meditação",
+   "skill": "estudo-de-app-de-referencia"
+  },
+  {
+   "arquivo": "8-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "9-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
  ],
  "pacote": [
-  {"arquivo": "1-capa.webp", "alt": "Pacote com 30 skills: as capas dos 5 kits num pagamento só"},
-  {"arquivo": "2-uso.webp", "alt": "Os 5 kits juntos por R$ 79,90. Separados, custam R$ 149,50"},
-  {"arquivo": "3-conteudo.webp", "alt": "Lista das 30 skills do pacote, por kit"},
-  {"arquivo": "4-exemplo.webp", "alt": "Exemplo: dois anos no caixa de uma padaria viram três linhas prontas de currículo"},
-  {"arquivo": "5-como-recebe.webp", "alt": "Como receber: pague no Pix, baixe na página do pedido e abra na sua IA"},
-  {"arquivo": "6-garantia.webp", "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"}
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Pacote 5 kits, 30 skills: estante com Vendedor Online, Atendimento, Emprego, Professor e Vídeo Animado"
+  },
+  {
+   "arquivo": "2-preco.webp",
+   "alt": "Os 5 kits juntos por R$ 79,90. Separados, custam R$ 149,50"
+  },
+  {
+   "arquivo": "3-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "4-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
+ ],
+ "criacao": [
+  {
+   "arquivo": "1-capa.webp",
+   "alt": "Pacote Criação, 36 skills: estante com Vídeo Animado, Estilos Visuais, Equipe de Vídeo, Mascote e App de Hábito"
+  },
+  {
+   "arquivo": "2-preco.webp",
+   "alt": "Os 5 kits juntos por R$ 79,90. Separados, custam R$ 149,50"
+  },
+  {
+   "arquivo": "3-como-recebe.webp",
+   "alt": "Como você recebe: pague no Pix, baixe um PDF e um ZIP na página do pedido e abra na sua IA"
+  },
+  {
+   "arquivo": "4-garantia.webp",
+   "alt": "7 dias para desistir e receber o valor de volta, sem precisar explicar o motivo"
+  }
  ]
 }

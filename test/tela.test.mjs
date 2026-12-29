@@ -101,7 +101,7 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
     p.on('pageerror', (e) => erros.push(e.message));
     for (const [width, height] of [[390, 844], [1280, 800]]) {
       await p.setViewport({ width, height });
-      for (const c of ['', 'condicoes', ...Object.keys(KITS), ...(comCompra ? ['comprar/pacote'] : [])]) {
+      for (const c of ['', 'condicoes', ...Object.keys(KITS), ...(comCompra ? ['comprar/pacote', 'comprar/criacao'] : [])]) {
         await p.goto(`${L}/${c}`);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `rolagem lateral: ${c} ${width}`);
         if (comCompra && KITS[c]) assert.ok(await p.$eval('#comprar', (a) => a.getBoundingClientRect().bottom <= innerHeight), `botão fora da primeira tela: ${c} ${width}`);
@@ -110,7 +110,7 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
     await p.setViewport({ width: 390, height: 844 });
     await p.goto(L + '/vendedor');
     await p.$eval('.lj-slides', (s) => s.scrollTo({ left: s.clientWidth * 2, behavior: 'instant' }));
-    await p.waitForFunction(() => document.querySelector('.lj-contador').textContent === '3/7');
+    await p.waitForFunction(() => document.querySelector('.lj-contador').textContent === '3/9');
     if (comCompra) {
       assert.ok(await p.$eval('.lj-barra', (b) => b.hidden));
       await p.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
@@ -119,7 +119,7 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
     await p.setViewport({ width: 1280, height: 800 });
     await p.goto(L + '/vendedor');
     await p.click('.lj-miniaturas button[data-i="3"]');
-    await p.waitForFunction(() => document.querySelector('.lj-contador').textContent === '4/7');
+    await p.waitForFunction(() => document.querySelector('.lj-contador').textContent === '4/9');
     assert.deepEqual(erros, []);
   });
 });
