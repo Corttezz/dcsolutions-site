@@ -394,12 +394,12 @@ test('pacote instalável: só no pedido pago, o do kit certo, e a venda não pro
     const r = await pedir(m, { kit, ...comprador });
     const { url } = await r.json();
     await semPdf(m, url);
-    assert.doesNotMatch(await (await ir(m, url)).text(), /\/zip|instalar/, 'pendente');
+    assert.doesNotMatch(await (await ir(m, url)).text(), /\/zip|Como usar as skills/, 'pendente');
     [...m.cobrancas.values()][0].status = 'RECEIVED';
     const html = await (await ir(m, url)).text();
-    assert.match(html, /Baixar skills para instalar \(\.zip\)/);
+    assert.match(html, /Baixar as skills \(\.zip\)/);
     assert.match(html, /um por um/);
-    assert.match(html, /Como instalar na sua IA/);
+    assert.match(html, /Como usar as skills na sua IA/);
     assert.doesNotMatch(html, /Claude/);
     const z = await ir(m, url + '/zip');
     assert.equal(z.status, 200, kit);
@@ -408,7 +408,7 @@ test('pacote instalável: só no pedido pago, o do kit certo, e a venda não pro
     assert.match(z.headers.get('content-disposition'), /filename="[A-Za-z0-9-]+-skills\.zip"/);
     assert.ok(Buffer.from(await z.arrayBuffer()).equals(fs.readFileSync(path.join(origem, id + '.zip'))), kit);
     const venda = await (await loja(m, '/' + kit)).text();
-    assert.doesNotMatch(venda, /para instalar/i, kit);
+    assert.doesNotMatch(venda, /\binstal(?:ar|e)\b/i, kit);
     assert.match(venda, /<div class="sk-exemplo">/, 'exemplo inteiro: ' + kit);
   }
 });

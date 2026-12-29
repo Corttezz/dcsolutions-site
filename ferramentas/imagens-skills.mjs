@@ -66,6 +66,8 @@ for (const [n, html] of Object.entries(banners)) {
   grava(`banner/banner-${n}.webp`, b);
   grava(`banner/banner-${n}.800.webp`, await reduzida(b, 800, 400));
 }
+// no celular o recibo tem imagem própria, em 4:3, para a letra ficar legível
+grava('banner/banner-b.fone.webp', await foto(tela(ANIL, '#ffffff', `<div class="a" style="left:0;top:0;zoom:.86">${recibo(35, 78, 860, 2)}</div>`), 800, 600));
 // as duas capas que aparecem na home em inglês
 for (const slug of ['vendedor', 'pacote']) {
   const capa = fs.readFileSync(path.join(SAIDA, `fotos/${slug}/1-capa.webp`));

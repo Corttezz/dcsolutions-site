@@ -132,7 +132,7 @@ export function economia(kits, combo) {
 const pacotesDe = (kits, k) => kits.filter((p) => ehPacote(p) && p.kits.includes(k.id)).map((p) => economia(kits, p));
 
 // faixa no fim da página de cada kit: os pacotes que têm aquele kit
-const faixaPacote = (lista) => `<section class="lj-leve">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}<div>${lista.map((e) => `<h2>Leve o ${esc(curto(e.combo))}</h2><p>${e.n} kits e ${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o ${esc(curto(e.combo))}</a>`).join('')}</div></section>`;
+const faixaPacote = (lista) => `<section class="lj-leve"><picture><source media="(max-width: 760px)" srcset="${midia('banner/banner-b.fone.webp')}" width="800" height="600">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}</picture><div>${lista.map((e) => `<h2>Leve o ${esc(curto(e.combo))}</h2><p>${e.n} kits e ${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o ${esc(curto(e.combo))}</a>`).join('')}</div></section>`;
 
 function cabeca({ titulo, descricao, url, imagem, noindex, jsonld = [] }) {
   return `<!doctype html>
@@ -209,7 +209,7 @@ const PERGUNTAS = [
   ['O que é uma skill?', 'Um texto de instruções que ensina a IA a fazer uma tarefa sempre do mesmo jeito.'],
   ['Como recebo o que comprei?', 'Depois que o Pix é confirmado, os botões de download aparecem na página do seu pedido. Guarde o link dela para baixar de novo.'],
   ['Preciso de quê para usar?', 'De uma conta em uma IA de conversa, como ChatGPT, Gemini ou Claude. A conta não está incluída, e os limites de uso são os do seu plano nela. Basta colar o texto da skill na conversa.'],
-  ['Funciona em qual IA?', 'Em qualquer IA de conversa: a skill é um texto de instruções. Onde a IA aceita arquivos de skill, você também pode instalar o .zip. Os recursos, como gerar arquivos, mudam de uma para outra.'],
+  ['Funciona em qual IA?', 'Em qualquer IA de conversa: a skill é um texto de instruções. O pacote também traz um .zip por skill, para usar onde a IA aceita esse tipo de arquivo. Os recursos, como gerar arquivos, mudam de uma para outra.'],
   ['Posso usar no meu negócio?', 'Sim. Só não pode revender nem distribuir o arquivo.'],
   ['Para quem não serve?', 'Para quem procura um programa instalável, um curso em vídeo ou resultado garantido. A IA pode errar: confira nomes, valores e prazos antes de usar.'],
 ];
