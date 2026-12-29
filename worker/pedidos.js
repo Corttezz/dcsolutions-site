@@ -30,6 +30,7 @@ export class Pedidos {
     if (op === 'ver') return Response.json(await this.ver(a));
     if (op === 'tentarCartao') return Response.json(await this.tentarCartao(a));
     if (op === 'recusou') return Response.json(await this.recusou(a));
+    if (op === 'pagou') return Response.json(await this.pagou(a));
     if (op === 'processar') return Response.json(await this.processar(a.uuid));
     return new Response('?', { status: 400 });
   }
@@ -43,6 +44,12 @@ export class Pedidos {
   // `envio` é um número sorteado pela página de compra: só quem mandou o primeiro recebe de volta o link de um pedido no cartão.
   async reservar({ chave, kit, centavos, outro, meio, envio }) {
     const agora = Date.now();
+    // Pix pago há pouco: o cartão não cobra a mesma compra, mesmo com o recibo já enviado ou outro Pix gerado depois
+    const f = meio === 'cartao' ? await this.s.get('f:' + chave) : undefined;
+    if (f && agora - f.em < REPETIDO && f.uuid !== outro) {
+      const p = await this.s.get('p:' + f.uuid);
+      if (p) return { uuid: f.uuid, existente: true, cartao: false, mesmo: !!envio && p.envio === envio };
+    }
     const d = await this.s.get('d:' + chave);
     if (d && agora - d.criado < DIA && d.uuid !== outro) {
       const p = await this.s.get('p:' + d.uuid);
@@ -50,7 +57,7 @@ export class Pedidos {
         const cartao = p.meio === 'cartao';
         const achado = { uuid: d.uuid, existente: true, cartao, mesmo: !!envio && p.envio === envio, cobranca: p.cobranca };
         // cartão sem cobrança anotada: em andamento, ou sem resposta do Asaas (aí quem chamou confere antes de cobrar de novo)
-        if (cartao && !p.cobranca) return agora - p.criado < EM_ANDAMENTO ? { ocupado: true } : { ...achado, incerto: true, idade: agora - p.criado };
+        if (cartao && !p.cobranca) return agora - p.criado < EM_ANDAMENTO ? { ocupado: true, cartao, uuid: d.uuid, mesmo: achado.mesmo } : { ...achado, incerto: true, idade: agora - p.criado };
         if (cartao && p.centavos === centavos && (!p.emailEm || agora - p.criado < REPETIDO)) return achado;
         if (!cartao && !p.emailEm) {
           if (!p.cobranca && agora - p.criado < MIN) return { ocupado: true };
@@ -69,6 +76,16 @@ export class Pedidos {
     const p = await this.s.get('p:' + uuid);
     if (p) await this.s.put('p:' + uuid, { ...p, cobranca, meio: meio || p.meio });
     return { ok: !!p };
+  }
+
+  // guarda por 10 min que este comprador (código HMAC) já pagou este kit
+  async pagou({ uuid }) {
+    const p = await this.s.get('p:' + uuid);
+    if (!p) return { ok: false };
+    const agora = Date.now();
+    await this.s.put('f:' + p.chave, { uuid, em: agora });
+    await this.agendar(agora + REPETIDO);
+    return { ok: true };
   }
 
   async liberar({ uuid }) {
@@ -136,6 +153,8 @@ export class Pedidos {
       if (r.cobranca && !p.cobranca) mudar.cobranca = r.cobranca.id;
       if (estado === 'estornado' || estado === 'contestado') mudar.fim = true;
       if (estado === 'pago') {
+        // só na primeira vez que o pagamento é visto: nova tentativa do recibo não estica o prazo
+        if (!p.pago) await this.pagou({ uuid });
         mudar.pago = true;
         if (emailLigado(this.env) && this.env.PEDIDO_SEGREDO && KITS[p.kit]) {
           const cliente = await asaas(this.env, 'GET', `/customers/${encodeURIComponent(r.cobranca.customer)}`);
@@ -177,6 +196,10 @@ export class Pedidos {
     for (const [k, d] of await this.s.list({ prefix: 'd:' })) {
       if (agora - d.criado >= DIA) await this.s.delete(k);
       else depois.push(d.criado + DIA);
+    }
+    for (const [k, f] of await this.s.list({ prefix: 'f:' })) {
+      if (agora - f.em >= REPETIDO) await this.s.delete(k);
+      else depois.push(f.em + REPETIDO);
     }
     for (const [k, l] of await this.s.list({ prefix: 't:' })) {
       const ultima = Math.max(...l);

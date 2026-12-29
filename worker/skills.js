@@ -134,7 +134,8 @@ async function criarPedido(req, env, url) {
   const chave = await hmac(env.PEDIDO_SEGREDO, `dup|${kit}|${email.toLowerCase()}|${cpf}`);
   const endereco = async (id) => '/skills/pedido/' + (await montarToken(env.PEDIDO_SEGREDO, kit, id, centavos));
   const irPara = async (id) => json(200, { url: await endereco(id) });
-  const jaGerando = () => json(409, { erro: meio === 'cartao' ? 'Este pagamento já está sendo processado. Aguarde alguns segundos.' : 'O seu Pix já está sendo gerado. Aguarde alguns segundos e tente de novo.' });
+  // `id`: só de quem mandou o primeiro envio, para a tela não perder o link "ver o meu pedido"
+  const jaGerando = async (id, noCartao = meio === 'cartao') => json(409, { pedido: id ? await endereco(id) : undefined, erro: noCartao ? 'Este pagamento já está sendo processado. Aguarde alguns segundos.' : 'O seu Pix já está sendo gerado. Aguarde alguns segundos e tente de novo.' });
   const jaExiste = () => json(409, { erro: 'Já há um pagamento deste kit com esses dados. Não pague de novo: veja o seu e-mail ou escreva para contato@dcsolutions.app.' });
   const semResposta = async (id) => json(502, { pedido: id && (await endereco(id)), erro: 'Não recebemos a resposta do pagamento. Não pague de novo agora: aguarde alguns minutos e confira o pedido.' });
   const reservar = (outro) => fila(env, 'reservar', { chave, kit, centavos, meio, envio, outro });
@@ -146,7 +147,7 @@ async function criarPedido(req, env, url) {
       return json(429, { erro: 'Muitas tentativas com cartão. Aguarde um pouco ou pague por Pix.' });
     }
     let r = await reservar();
-    if (r.ocupado) return jaGerando();
+    if (r.ocupado) return jaGerando(r.mesmo ? r.uuid : null, r.cartao || meio === 'cartao');
     if (r.existente) {
       const antes = await consultar(env, { uuid: r.uuid, centavos });
       // cartão sem resposta: confere no Asaas antes de deixar cobrar de novo
@@ -156,6 +157,8 @@ async function criarPedido(req, env, url) {
         else await fila(env, 'liberar', { uuid: r.uuid });
       }
       const aberto = ['aguardando', 'em_analise', 'pago'].includes(antes.estado);
+      // Pix pago e o aviso ainda não chegou: fica anotado antes que um Pix novo tome o lugar dele
+      if (meio === 'pix' && !r.cartao && antes.estado === 'pago') await fila(env, 'pagou', { uuid: r.uuid });
       if (r.cartao || antes.cobranca?.billingType === 'CREDIT_CARD') {
         if (aberto) return r.mesmo ? irPara(r.uuid) : jaExiste();
       } else if (meio === 'pix') {
@@ -168,7 +171,10 @@ async function criarPedido(req, env, url) {
           await asaas(env, 'DELETE', `/payments/${encodeURIComponent(antes.cobranca.id)}`);
         } catch (e) {
           await fila(env, 'confirmar', { uuid: r.uuid, cobranca: antes.cobranca.id, meio: 'pix' });
-          throw e;
+          if (e.status !== 400) throw e;
+          // o Asaas não deixa cancelar cobrança já paga: o problema não está nos dados do comprador
+          registrar('trocar', e);
+          return json(409, { pedido: r.mesmo ? await endereco(r.uuid) : undefined, erro: 'Não foi possível cancelar o Pix que estava aberto: ele pode já ter sido pago. Nada foi cobrado no cartão. Antes de pagar de novo, confira o seu e-mail e o extrato do banco.' });
         }
         uuid = r.uuid;
         cancelado = ' O Pix que estava aberto foi cancelado: para pagar por Pix, gere um novo.';

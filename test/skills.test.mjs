@@ -747,6 +747,61 @@ test('Pix pago e ainda sem recibo: o cartão da mesma compra não cobra de novo'
   assert.equal(pix.cobranca.deleted, false);
 });
 
+test('Pix pago e com o recibo enviado: o cartão da mesma compra responde 409, sem cobrança nova', async () => {
+  const m = mundo();
+  const pix = await novo(m);
+  pix.cobranca.status = 'RECEIVED';
+  await aviso(m, pix.cobranca.externalReference);
+  assert.equal(m.emails.length, BUILD.email ? 1 : 0);
+  const r = await pagarCartao(m);
+  assert.equal(r.status, 409);
+  assert.match(r.erro, /Já há um pagamento deste kit/);
+  assert.equal(posts(m), 1);
+  // passado o prazo, é uma compra nova
+  for (const [k, v] of m.armazenamento.dados) {
+    if (k.startsWith('f:')) m.armazenamento.dados.set(k, { ...v, em: v.em - 11 * 60000 });
+    if (k.startsWith('d:')) m.armazenamento.dados.delete(k);
+  }
+  assert.equal((await pagarCartao(m)).status, 200);
+  assert.equal(posts(m), 2);
+});
+
+for (const [nome, comAviso] of [['com o recibo enviado', true], ['sem o aviso do Asaas', false]]) {
+  test(`Pix pago ${nome}, outro Pix gerado e depois cartão: não cobra de novo`, async () => {
+    const m = mundo();
+    const pix = await novo(m);
+    pix.cobranca.status = 'RECEIVED';
+    if (comAviso) await aviso(m, pix.cobranca.externalReference);
+    const outro = await novo(m);
+    assert.equal((await pagarCartao(m)).status, 409);
+    assert.equal(posts(m), 2);
+    assert.equal(outro.cobranca.deleted, false);
+  });
+}
+
+test('Pix pago no instante da troca para cartão: avisa que pode já ter sido pago, sem culpar os dados', async () => {
+  const m = mundo();
+  await novo(m);
+  const falso = m.asaasFetch;
+  m.asaasFetch = async (u, i) => (i.method === 'DELETE' ? new Response(JSON.stringify({ errors: [{ code: 'invalid_action' }] }), { status: 400 }) : falso(u, i));
+  const r = await pagarCartao(m);
+  assert.equal(r.status, 409);
+  assert.match(r.erro, /pode já ter sido pago/);
+  assert.doesNotMatch(r.erro, /dados|CPF/);
+  assert.equal(posts(m), 1);
+});
+
+test('cartão sem resposta e nova tentativa na mesma página: o link do pedido continua', async () => {
+  const m = mundo();
+  const envio = crypto.randomUUID();
+  const a = await pagarCartao(m, 'SEM RESPOSTA NADA', {}, envio);
+  const b = await pagarCartao(m, 'SEM RESPOSTA NADA', {}, envio);
+  assert.equal(b.status, 409);
+  assert.equal(b.pedido, a.pedido);
+  assert.equal((await pagarCartao(m)).pedido, undefined);
+  assert.equal(posts(m), 1);
+});
+
 test('tentativas repetidas de cartão são barradas por endereço e no total de recusas', async () => {
   const m = mundo({ LIM_CARTAO: undefined, LIM_RECUSAS: undefined });
   const de = (ip) => pedir(m, comCartao('CLIENTE RECUSADO'), { 'CF-Connecting-IP': ip });
