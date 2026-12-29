@@ -511,6 +511,7 @@ export function paginasSkills(kits, ligada, email) {
     P(condicoes(kits, ligada, email), 'skills/condicoes.html'),
     P(indiceGuias(), 'skills/guias.html'),
     ...GUIAS.guias.map((g) => P(paginaGuia(g, kits), `skills/guias/${g.slug}.html`)),
+    P(paginaGratis(), `skills/${GRATIS}.html`),
     ...(ligada ? kits.map((k) => P(comprar(k), `skills/comprar/${k.slug}.html`, 'priv')) : []),
     P(cascaPedido(), 'skills/_pedido.html', 'priv'),
     P(naoAchada(), 'skills/_404.html', 'priv'),
@@ -518,7 +519,7 @@ export function paginasSkills(kits, ligada, email) {
 }
 
 // caminhos dentro da loja ('' é a página inicial)
-export const urlsSkills = (kits) => ['', ...kits.map((k) => k.slug), 'condicoes', 'guias', ...GUIAS.guias.map((g) => `guias/${g.slug}`)];
+export const urlsSkills = (kits) => ['', ...kits.map((k) => k.slug), 'condicoes', 'guias', ...GUIAS.guias.map((g) => `guias/${g.slug}`), GRATIS];
 
 // Guias (#2338): metadados em content/skills/guias.json, o texto em content/skills/guias/<slug>.html
 export const GUIAS = conteudoJson('guias.json');
@@ -566,6 +567,33 @@ ${oferta}
 ${listaGuias(g.relacionados.map(guia))}
 <p class="sk-nota">Produto independente, sem vínculo com as empresas citadas.</p>
 </article></main>`);
+}
+
+// Skill grátis (#2338): a página mostra o mesmo SKILL.md que o build copia para download
+export const GRATIS = 'gratis/ata-de-reuniao';
+export const GRATIS_ARQUIVO = 'content/skills/gratis/ata-de-reuniao/SKILL.md';
+const SCRIPT_GRATIS = `<script>(function(){var b=document.getElementById('copiar-skill'),t=document.getElementById('skill');b.addEventListener('click',function(){navigator.clipboard.writeText(t.textContent).then(function(){b.textContent='Copiado'},function(){getSelection().selectAllChildren(t)})})})();</script>`;
+function paginaGratis() {
+  const url = `${LOJA}/${GRATIS}`;
+  const ler = (f) => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+  const h1 = 'Ata de reunião: skill de IA grátis';
+  const descricao = 'Cole as anotações de uma reunião e receba a ata com decisões, tarefas, prazos e pendências. Skill grátis em português, licença MIT.';
+  const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Kits de skills', `${LOJA}/`], ['Guias', `${LOJA}/guias`], [h1, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
+  return pagina(cabeca({ titulo: h1, descricao, url, jsonld }), `<main id="content" class="sk"><article class="wrap lj-estreita lj-guia">
+${migalhas([['Kits de skills', '/'], ['Guias', '/guias'], ['Skill grátis de ata']])}
+<h1>${esc(h1)}</h1>
+<p class="sk-menor">Em português, licença MIT, da DC Solutions</p>
+<p>Cole as anotações ou a transcrição de uma reunião e receba uma ata com decisões, tarefas, responsáveis, prazos e o que ficou em aberto, mais uma mensagem curta para o grupo.</p>
+<p>Copie o texto abaixo, cole numa conversa nova do ChatGPT, do Claude ou do Gemini e mande as anotações com a data da reunião. Para guardar na conta, veja <a href="/guias/como-instalar-skills">como instalar skills</a>.</p>
+<p class="lj-botoes"><button class="btn btn-anil" id="copiar-skill" type="button">Copiar o texto</button><a class="btn btn-linha" href="/${GRATIS}/SKILL.md" download="SKILL.md">Baixar o SKILL.md</a></p>
+<pre class="lj-exemplo" id="skill">${esc(ler(GRATIS_ARQUIVO))}</pre>
+<h2>Antes de usar</h2>
+<ul><li>A IA pode errar. Confira a ata e as datas antes de enviar.</li><li>Ela não grava nem transcreve a reunião: você precisa do texto.</li><li>Antes de colar, tire dados pessoais e veja se a sua empresa permite usar IA com esse conteúdo.</li></ul>
+<h2>Licença MIT</h2>
+<p>Pode usar, mudar e compartilhar, mantendo o aviso abaixo. Esta skill foi escrita à parte e não faz parte dos kits à venda.</p>
+<pre class="lj-exemplo" lang="en">${esc(ler(GRATIS_ARQUIVO.replace('SKILL.md', 'LICENSE')))}</pre>
+<p class="sk-nota">Produto independente, sem vínculo com OpenAI, Anthropic ou Google.</p>
+</article></main>`, SCRIPT_GRATIS);
 }
 
 // /llms.txt da loja (#2338), em português, todo tirado do catálogo

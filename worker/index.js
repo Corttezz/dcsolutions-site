@@ -26,7 +26,7 @@ const LOJA = 'https://' + HOST_LOJA;
 function paginaDaLoja(p) {
   const s = p.replace(/(\.html|\/)$/, '').slice(1);
   const m = /^(comprar\/)?([a-z]+)$/.exec(s);
-  if (s === '' || s === 'condicoes' || /^guias(\/[a-z-]+)?$/.test(s) || (m && Object.hasOwn(KITS, m[2]))) return s;
+  if (s === '' || s === 'condicoes' || s === 'gratis/ata-de-reuniao' || /^guias(\/[a-z-]+)?$/.test(s) || (m && Object.hasOwn(KITS, m[2]))) return s;
   return null;
 }
 
@@ -113,8 +113,10 @@ export default {
       // o .txt de 32 letras é a chave pública do IndexNow
       const arquivo = p.startsWith('/assets/') || /^\/([\w.-]+\.(ico|png|svg|webmanifest)|[a-f0-9]{32}\.txt)$/.test(p);
       const s = paginaDaLoja(p);
+      const skillGratis = p === '/gratis/ata-de-reuniao/SKILL.md';
       let alvo = null;
       if (arquivo) alvo = p;
+      else if (skillGratis) alvo = '/skills' + p;
       else if (p === '/robots.txt') alvo = '/skills/_robots.txt';
       else if (p === '/llms.txt') alvo = '/skills/_llms.txt';
       else if (p === '/sitemap.xml') alvo = '/skills/_sitemap.xml';
@@ -128,7 +130,12 @@ export default {
         r = await env.ASSETS.fetch(new Request(new URL('/skills/_404', url), req));
         status = 404;
       }
-      return finalizar(req, p, r, status);
+      const res = await finalizar(req, p, r, status);
+      if (skillGratis && status === 200) {
+        res.headers.set('Content-Type', 'text/markdown; charset=utf-8');
+        res.headers.set('Content-Disposition', 'attachment; filename="SKILL.md"');
+      }
+      return res;
     }
     // os endereços antigos do catálogo mudaram para a loja
     if (url.hostname === 'dcsolutions.app' && (p === '/skills' || p.startsWith('/skills/') || p === '/skills.html')) {

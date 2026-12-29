@@ -546,9 +546,9 @@ test('SEO da loja (#2338): título e descrição únicos, dados estruturados, ll
   assert.equal((await loja(m, '/8a85d1fa6de1961caec4e6d27adba135.txt')).status, 200);
 });
 
-test('guias (#2338): índice e 7 guias prontos, no sitemap e nos llms.txt, com links que existem', async () => {
+test('guias (#2338): índice e 8 guias prontos, no sitemap e nos llms.txt, com links que existem', async () => {
   const { GUIAS } = await import('../ferramentas/skills.mjs');
-  assert.equal(GUIAS.guias.length, 7);
+  assert.equal(GUIAS.guias.length, 8);
   const ler = (p) => fs.readFileSync(new URL('../dist/' + p, import.meta.url), 'utf8');
   const mapa = ler('skills/_sitemap.xml');
   const slugs = new Set(GUIAS.guias.map((g) => g.slug));
@@ -567,6 +567,23 @@ test('guias (#2338): índice e 7 guias prontos, no sitemap e nos llms.txt, com l
     assert.equal(g.relacionados.length, 2, g.slug);
     assert.ok(g.relacionados.every((r) => slugs.has(r) && r !== g.slug), g.slug);
   }
+});
+
+test('skill grátis (#2338): página, download igual ao arquivo, e nenhum link interno do guia dá 404', async () => {
+  const m = mundo();
+  const fonte = fs.readFileSync(new URL('../content/skills/gratis/ata-de-reuniao/SKILL.md', import.meta.url));
+  const pagina = await loja(m, '/gratis/ata-de-reuniao');
+  assert.equal(pagina.status, 200);
+  assert.match(await pagina.text(), /MIT License/);
+  const arq = await loja(m, '/gratis/ata-de-reuniao/SKILL.md');
+  assert.equal(arq.status, 200);
+  assert.match(arq.headers.get('Content-Disposition'), /attachment; filename="SKILL.md"/);
+  assert.deepEqual(Buffer.from(await arq.arrayBuffer()), fonte);
+  const guia = await (await loja(m, '/guias/melhores-skills')).text();
+  assert.doesNotMatch(guia, /github\.com\/Corttezz/);
+  assert.match(guia, /href="\/gratis\/ata-de-reuniao"/);
+  for (const [, h] of guia.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) assert.equal((await loja(m, h)).status, 200, h);
+  assert.ok(fs.readFileSync(new URL('../dist/skills/_sitemap.xml', import.meta.url), 'utf8').includes('/gratis/ata-de-reuniao</loc>'));
 });
 
 // ---- cartão de crédito (#2163, critério 8) ----
