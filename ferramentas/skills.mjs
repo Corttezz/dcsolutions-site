@@ -131,8 +131,12 @@ export function economia(kits, combo) {
 }
 const pacotesDe = (kits, k) => kits.filter((p) => ehPacote(p) && p.kits.includes(k.id)).map((p) => economia(kits, p));
 
+// o recibo é do Kit Vendedor: só aparece onde a faixa oferece o pacote que tem esse kit; nas outras, as capas do Pacote Criação
+const fotoLeve = (lista) => (lista.some((e) => e.combo.kits.includes('vendedor'))
+  ? `<picture><source media="(max-width: 760px)" srcset="${midia('banner/banner-b.fone.webp')}" width="800" height="600">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}</picture>`
+  : banner('c', 'lj-leve-foto', ' loading="lazy" decoding="async"'));
 // faixa no fim da página de cada kit: os pacotes que têm aquele kit
-const faixaPacote = (lista) => `<section class="lj-leve"><picture><source media="(max-width: 760px)" srcset="${midia('banner/banner-b.fone.webp')}" width="800" height="600">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}</picture><div>${lista.map((e) => `<h2>Leve o ${esc(curto(e.combo))}</h2><p>${e.n} kits e ${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o ${esc(curto(e.combo))}</a>`).join('')}</div></section>`;
+const faixaPacote = (lista) => `<section class="lj-leve">${fotoLeve(lista)}<div>${lista.map((e) => `<h2>Leve o ${esc(curto(e.combo))}</h2><p>${e.n} kits e ${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o ${esc(curto(e.combo))}</a>`).join('')}</div></section>`;
 
 function cabeca({ titulo, descricao, url, imagem, noindex, jsonld = [] }) {
   return `<!doctype html>
@@ -403,7 +407,7 @@ ${migalhas([['Kits de skills', '/'], ['Condições']])}
 <p>Você pode usar as skills para você e no seu próprio negócio. Não pode revender nem distribuir o arquivo. Produto independente, sem vínculo com as empresas de IA citadas.</p>
 <h2 id="privacidade">Privacidade na compra</h2>
 <p>Pedimos nome (ou razão social), e-mail e CPF ou CNPJ. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF ou CNPJ não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF ou CNPJ. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
-<p>As páginas da loja (início, kits, pacote e esta) usam Microsoft Clarity, Google Analytics e Google Ads, que gravam cookies, para medir como as páginas e os anúncios funcionam. As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
+<p>As páginas da loja (início, kits, pacotes e esta) usam Microsoft Clarity, Google Analytics e Google Ads, que gravam cookies, para medir como as páginas e os anúncios funcionam. As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
 <p>Para pedir acesso, correção ou exclusão dos seus dados, escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>. A <a href="${SITE}/privacy">política de privacidade do site</a> está em inglês.</p>
 </div>
 </main>`);
