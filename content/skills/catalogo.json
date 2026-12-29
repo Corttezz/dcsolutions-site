@@ -1,7 +1,386 @@
 [
  {
+  "id": "animacao",
+  "nome": "Kit Vídeo Animado",
+  "secao": "video",
+  "preco": 29.9,
+  "resumo": "Para quem divulga o próprio negócio com vídeo curto e quer sair com o vídeo gravado, sem pagar gerador nem usar programa de edição.",
+  "skills": [
+   {
+    "id": "esquete-que-vende",
+    "kit": "animacao",
+    "titulo": "Roteiro de humor que termina em venda",
+    "exemplo": "Roteiro engraçado de 25 segundos para minha marmitaria.",
+    "imagem": "2-esquete-que-vende.webp",
+    "alt": "Roteiro de humor que termina em venda. Na imagem: duas telas de um vídeo de humor sobre marmita congelada"
+   },
+   {
+    "id": "objeto-que-fala",
+    "kit": "animacao",
+    "titulo": "Objeto falante com antes e depois",
+    "exemplo": "Quero o sofá sujo falando do meu serviço de limpeza.",
+    "imagem": "3-objeto-que-fala.webp",
+    "alt": "Objeto falante com antes e depois. Na imagem: duas telas em que um sofá sujo fala e aparece limpo"
+   },
+   {
+    "id": "historia-no-quadro",
+    "kit": "animacao",
+    "titulo": "Sua história desenhada no quadro branco",
+    "exemplo": "Conte a história da minha confeitaria em 20 segundos.",
+    "imagem": "4-historia-no-quadro.webp",
+    "alt": "Sua história desenhada no quadro branco. Na imagem: duas telas com a história de uma confeitaria desenhada no quadro branco"
+   },
+   {
+    "id": "animacao-em-codigo",
+    "kit": "animacao",
+    "titulo": "Do roteiro ao vídeo gravado no navegador",
+    "exemplo": "Anime este diálogo entre a cliente e a manicure.",
+    "imagem": "5-animacao-em-codigo.webp",
+    "alt": "Do roteiro ao vídeo gravado no navegador. Na imagem: duas telas do vídeo gravado no navegador a partir do diálogo entre a cliente e a manicure"
+   },
+   {
+    "id": "estilo-visual",
+    "kit": "animacao",
+    "titulo": "Escolha do estilo e personagem sempre igual",
+    "exemplo": "Quero estilo massinha, com a mesma avó em 2 cenas.",
+    "imagem": "6-estilo-visual.webp",
+    "alt": "Escolha do estilo e personagem sempre igual. Na imagem: a mesma personagem em massinha em duas cenas; o gerador de imagem não está incluído"
+   },
+   {
+    "id": "video-pronto-para-postar",
+    "kit": "animacao",
+    "titulo": "Legenda, capa, descrição e revisão",
+    "exemplo": "Faça a legenda SRT e a descrição deste vídeo.",
+    "imagem": "7-video-pronto-para-postar.webp",
+    "alt": "Legenda, capa, descrição e revisão. Na imagem: legenda com tempos e capa de um vídeo sobre conserto de ventilador"
+   }
+  ],
+  "exemplo": {
+   "de": "vendo marmita fitness congelada, 5 por 110, entrego em Santos. quero um vídeo engraçado, com a entregadora aparecendo",
+   "para": [
+    "<b>Léo:</b> Segunda-feira eu começo a cozinhar.",
+    "<b>Bia:</b> Qual segunda? Você disse isso em março.",
+    "<b>Entregadora:</b> Boa noite! Cinco marmitas congeladas, cento e dez reais. A segunda-feira chegou."
+   ]
+  },
+  "cor": "#B3246B"
+ },
+ {
+  "id": "estilos",
+  "nome": "Kit Estilos Visuais",
+  "secao": "video",
+  "preco": 29.9,
+  "resumo": "Para quem já usa um gerador de imagem ou vídeo e quer um visual definido, com personagem, produto e preço que se entendem.",
+  "skills": [
+   {
+    "id": "estilo-2d-chapado",
+    "kit": "estilos",
+    "titulo": "2D chapado: formas simples e cor lisa",
+    "exemplo": "Explique meu serviço de contabilidade em 3 cenas.",
+    "imagem": "2-estilo-2d-chapado.webp",
+    "alt": "2D chapado: formas simples e cor lisa. Na imagem: exemplo em formas simples; bom para contabilidade, seguro, clínica e curso"
+   },
+   {
+    "id": "estilo-papel-recortado",
+    "kit": "estilos",
+    "titulo": "Papel recortado: camadas e sombra curta",
+    "exemplo": "Vídeo da festa da escola em papel recortado.",
+    "imagem": "3-estilo-papel-recortado.webp",
+    "alt": "Papel recortado: camadas e sombra curta. Na imagem: exemplo em camadas de papel; bom para festa infantil, papelaria e escola"
+   },
+   {
+    "id": "estilo-boneco-de-papel",
+    "kit": "estilos",
+    "titulo": "Boneco de papel: juntas à mostra e humor",
+    "exemplo": "Um homem trancado para fora, para meu chaveiro.",
+    "imagem": "4-estilo-boneco-de-papel.webp",
+    "alt": "Boneco de papel: juntas à mostra e humor. Na imagem: exemplo com juntas à mostra; bom para barbearia, lanchonete e loja de bairro"
+   },
+   {
+    "id": "estilo-massinha",
+    "kit": "estilos",
+    "titulo": "Massinha: marca de dedo e miniatura",
+    "exemplo": "A dona da pizzaria de massinha, montando a pizza.",
+    "imagem": "5-estilo-massinha.webp",
+    "alt": "Massinha: marca de dedo e miniatura. Na imagem: exemplo em massa de modelar; bom para pizzaria, doceria e pet shop"
+   },
+   {
+    "id": "estilo-poucos-poligonos",
+    "kit": "estilos",
+    "titulo": "Poucos polígonos: 3D simples, faces retas",
+    "exemplo": "Meu passeio de barco em 3D simples.",
+    "imagem": "6-estilo-poucos-poligonos.webp",
+    "alt": "Poucos polígonos: 3D simples, faces retas. Na imagem: exemplo de faces retas; bom para assistência técnica, entrega e turismo"
+   },
+   {
+    "id": "estilo-ceramica",
+    "kit": "estilos",
+    "titulo": "Cerâmica: esmalte e brilho suave",
+    "exemplo": "Meus brincos com cara de porcelana.",
+    "imagem": "7-estilo-ceramica.webp",
+    "alt": "Cerâmica: esmalte e brilho suave. Na imagem: exemplo com esmalte; bom para loja de casa, presente e floricultura"
+   },
+   {
+    "id": "estilo-aquarela",
+    "kit": "estilos",
+    "titulo": "Aquarela: mancha de água e papel",
+    "exemplo": "Ensaio de recém-nascido, bem delicado.",
+    "imagem": "8-estilo-aquarela.webp",
+    "alt": "Aquarela: mancha de água e papel. Na imagem: exemplo com manchas de água; bom para pousada, casamento e ateliê"
+   },
+   {
+    "id": "estilo-nanquim",
+    "kit": "estilos",
+    "titulo": "Nanquim: preto, cinza e uma cor só",
+    "exemplo": "Preto e branco com um detalhe vermelho.",
+    "imagem": "9-estilo-nanquim.webp",
+    "alt": "Nanquim: preto, cinza e uma cor só. Na imagem: exemplo em preto e uma cor; bom para cafeteria, tatuagem e livraria"
+   },
+   {
+    "id": "estilo-oleo",
+    "kit": "estilos",
+    "titulo": "Pintura a óleo: pincelada e luz quente",
+    "exemplo": "Meu café da fazenda como um quadro antigo.",
+    "imagem": "10-estilo-oleo.webp",
+    "alt": "Pintura a óleo: pincelada e luz quente. Na imagem: exemplo com pincelada; bom para marcenaria, queijo e vinho"
+   },
+   {
+    "id": "estilo-anime",
+    "kit": "estilos",
+    "titulo": "Anime: personagem original e emoção",
+    "exemplo": "Uma corredora em anime para minha loja de tênis.",
+    "imagem": "11-estilo-anime.webp",
+    "alt": "Anime: personagem original e emoção. Na imagem: exemplo com personagem original; bom para curso, moda jovem e loja geek"
+   },
+   {
+    "id": "estilo-pixel",
+    "kit": "estilos",
+    "titulo": "Pixel: blocos grandes, cara de jogo antigo",
+    "exemplo": "Conserto de videogame com visual de jogo.",
+    "imagem": "12-estilo-pixel.webp",
+    "alt": "Pixel: blocos grandes, cara de jogo antigo. Na imagem: exemplo em blocos; bom para hamburgueria, loja geek e cupom"
+   },
+   {
+    "id": "estilo-cinema",
+    "kit": "estilos",
+    "titulo": "Cinema: luz de janela e foco no produto",
+    "exemplo": "Meu perfume com cara de comercial de cinema.",
+    "imagem": "13-estilo-cinema.webp",
+    "alt": "Cinema: luz de janela e foco no produto. Na imagem: exemplo com luz de janela; bom para perfume, oficina e restaurante"
+   }
+  ],
+  "exemplo": {
+   "de": "pizzaria Forno da Nena, quero video de massinha da dona fazendo a pizza de calabresa, 45 reais a grande",
+   "para": [
+    "<b>Personagem:</b> mulher de uns 55 anos em massa de modelar, cabelo grisalho preso, lenço vermelho, avental creme.",
+    "<b>Cena 1:</b> ela pousa a última rodela, que amassa um pouco.",
+    "<b>Cena 3:</b> foto real da pizza. Na tela: “Calabresa grande R$ 45” e “Peça no WhatsApp”."
+   ]
+  },
+  "cor": "#5B2A86"
+ },
+ {
+  "id": "equipe",
+  "nome": "Kit Equipe de Vídeo",
+  "secao": "video",
+  "preco": 29.9,
+  "resumo": "Para quem grava com o celular e faz tudo sozinho: roteiro, cenas, voz, montagem e a última conferência.",
+  "skills": [
+   {
+    "id": "ficha-do-video",
+    "kit": "equipe",
+    "titulo": "Uma ficha que conduz o vídeo inteiro",
+    "exemplo": "Preciso de um vídeo do meu ateliê até sexta.",
+    "imagem": "2-ficha-do-video.webp",
+    "alt": "Uma ficha que conduz o vídeo inteiro. Na imagem: ficha do Ateliê Linha Reta, com oferta, pessoa, ação, custo e o que falta"
+   },
+   {
+    "id": "roteiro-e-gancho",
+    "kit": "equipe",
+    "titulo": "Roteiro contado em segundos e 3 ganchos",
+    "exemplo": "Roteiro de 20 segundos para minha aula de violão.",
+    "imagem": "3-roteiro-e-gancho.webp",
+    "alt": "Roteiro contado em segundos e 3 ganchos. Na imagem: três começos para o vídeo da barra de calça: cena, pergunta e detalhe"
+   },
+   {
+    "id": "arte-e-storyboard",
+    "kit": "equipe",
+    "titulo": "Cores, planos e lista do que filmar",
+    "exemplo": "Tenho o roteiro. O que eu filmo primeiro?",
+    "imagem": "4-arte-e-storyboard.webp",
+    "alt": "Cores, planos e lista do que filmar. Na imagem: cinco cenas presas num varal, com tempo e lugar de cada uma"
+   },
+   {
+    "id": "voz-e-som",
+    "kit": "equipe",
+    "titulo": "Voz no celular, música permitida e volume",
+    "exemplo": "Minha voz sai com eco na cozinha. Como gravo?",
+    "imagem": "5-voz-e-som.webp",
+    "alt": "Voz no celular, música permitida e volume. Na imagem: texto da narração com as pausas marcadas"
+   },
+   {
+    "id": "montagem-e-legenda",
+    "kit": "equipe",
+    "titulo": "Tempo de cada corte e legenda SRT",
+    "exemplo": "Tenho 5 clipes e a narração. Em que ordem?",
+    "imagem": "6-montagem-e-legenda.webp",
+    "alt": "Tempo de cada corte e legenda SRT. Na imagem: régua com o segundo de cada corte e a legenda da cena 4"
+   },
+   {
+    "id": "revisao-antes-de-postar",
+    "kit": "equipe",
+    "titulo": "O que impede postar e o que só melhora",
+    "exemplo": "Veja se este vídeo está bom para postar.",
+    "imagem": "7-revisao-antes-de-postar.webp",
+    "alt": "O que impede postar e o que só melhora. Na imagem: a tela diz R$ 35 e a voz diz R$ 25, e a revisão manda corrigir antes de postar"
+   }
+  ],
+  "exemplo": {
+   "de": "tenho o roteiro da barra de calça, 5 cenas, 20 segundos. vou filmar sozinha no ateliê com celular",
+   "para": [
+    "<b>Cena 1, no chão:</b> o pé anda e a barra arrasta. 4,5 s.",
+    "<b>Cena 4, muito perto:</b> a agulha costura. Na tela: “Barra de calça R$ 25”.",
+    "<b>Filme a cena 1 antes de cortar a calça.</b> Depois não dá para voltar."
+   ]
+  },
+  "cor": "#B9D94C"
+ },
+ {
+  "id": "personagem",
+  "nome": "Kit Mascote e Personagem",
+  "secao": "personagem",
+  "preco": 29.9,
+  "resumo": "Para quem quer um mascote próprio na marca, no app ou no vídeo, sempre com a mesma cara e com movimento.",
+  "skills": [
+   {
+    "id": "ficha-do-personagem",
+    "kit": "personagem",
+    "titulo": "Ideia, silhueta, cores e jeito de falar",
+    "exemplo": "Quero um mascote para minha lavanderia.",
+    "imagem": "2-ficha-do-personagem.webp",
+    "alt": "Ideia, silhueta, cores e jeito de falar. Na imagem: ficha do prendedor de roupa Prega, mascote de uma lavanderia"
+   },
+   {
+    "id": "poses-e-expressoes",
+    "kit": "personagem",
+    "titulo": "Folha de poses, uma para cada recado",
+    "exemplo": "Quais poses meu mascote precisa ter?",
+    "imagem": "3-poses-e-expressoes.webp",
+    "alt": "Folha de poses, uma para cada recado. Na imagem: quatro poses do Prega: neutra, boas-vindas, roupa pronta e atrasou"
+   },
+   {
+    "id": "personagem-em-vetor",
+    "kit": "personagem",
+    "titulo": "Mascote em SVG, com peças separadas",
+    "exemplo": "Desenhe um pão de braços abertos em SVG.",
+    "imagem": "4-personagem-em-vetor.webp",
+    "alt": "Mascote em SVG, com peças separadas. Na imagem: mascote pão separado em 9 peças e 6 cores"
+   },
+   {
+    "id": "boneco-vivo",
+    "kit": "personagem",
+    "titulo": "Mascote que respira, pisca e faz gestos",
+    "exemplo": "Quero o mascote acenando no meu site.",
+    "imagem": "5-boneco-vivo.webp",
+    "alt": "Mascote que respira, pisca e faz gestos. Na imagem: mascote olha e aponta para o botão em 1,9 segundo"
+   },
+   {
+    "id": "vida-e-efeitos",
+    "kit": "personagem",
+    "titulo": "Onde ele aparece e o que fala",
+    "exemplo": "Meu mascote só fica parado. Onde uso?",
+    "imagem": "6-vida-e-efeitos.webp",
+    "alt": "Onde ele aparece e o que fala. Na imagem: cacto que comemora a meta e dá bom dia num app de beber água"
+   },
+   {
+    "id": "personagem-em-qualquer-cena",
+    "kit": "personagem",
+    "titulo": "O mesmo rosto em toda imagem",
+    "exemplo": "Minha personagem muda a cada imagem.",
+    "imagem": "7-personagem-em-qualquer-cena.webp",
+    "alt": "O mesmo rosto em toda imagem. Na imagem: a mesma personagem na oficina, na chuva e no ônibus"
+   }
+  ],
+  "exemplo": {
+   "de": "quero um mascote pra minha lavanderia de bairro, a Lavanderia Azulim. vai na fachada, no saquinho e no zap. nada de gota d'água",
+   "para": [
+    "<b>Prega,</b> um prendedor de roupa em pé, com as duas pontas como pernas e meias azuis.",
+    "<b>Voz:</b> “Oi! Pode deixar que eu seguro.”",
+    "<b>Nunca muda:</b> duas pernas, mola na cintura, meias azuis."
+   ]
+  },
+  "cor": "#00737D"
+ },
+ {
+  "id": "habito",
+  "nome": "Kit App de Hábito",
+  "secao": "apps",
+  "preco": 29.9,
+  "resumo": "Para quem está criando um app de hábito ou estudo e quer que a pessoa volte amanhã, com regras justas e visual de jogo.",
+  "skills": [
+   {
+    "id": "visual-gamificado",
+    "kit": "habito",
+    "titulo": "Cores, botões e medidas com cara de jogo",
+    "exemplo": "App para beber água, azul, cara de joguinho.",
+    "imagem": "2-visual-gamificado.webp",
+    "alt": "Cores, botões e medidas com cara de jogo. Na imagem: app de beber água com 5 de 8 copos, botão azul e quatro cores com função"
+   },
+   {
+    "id": "familia-de-icones",
+    "kit": "habito",
+    "titulo": "Ícones em SVG que combinam entre si",
+    "exemplo": "4 ícones para meu app de leitura.",
+    "imagem": "3-familia-de-icones.webp",
+    "alt": "Ícones em SVG que combinam entre si. Na imagem: ícones de Hoje, Estante, Metas e Perfil para um app de leitura"
+   },
+   {
+    "id": "sequencia-metas-e-ligas",
+    "kit": "habito",
+    "titulo": "Dias seguidos, pontos e ligas com números",
+    "exemplo": "As pessoas somem na segunda semana.",
+    "imagem": "4-sequencia-metas-e-ligas.webp",
+    "alt": "Dias seguidos, pontos e ligas com números. Na imagem: duas semanas de blocos: todo dia, com folga marcada e sem marcar folga"
+   },
+   {
+    "id": "recompensa-e-sons",
+    "kit": "habito",
+    "titulo": "Prêmio que abre, com som original",
+    "exemplo": "Cozinhou 3 vezes na semana, ganha algo.",
+    "imagem": "5-recompensa-e-sons.webp",
+    "alt": "Prêmio que abre, com som original. Na imagem: forno que abre e entrega a receita de pão de queijo após 3 receitas na semana"
+   },
+   {
+    "id": "animacao-de-interface",
+    "kit": "habito",
+    "titulo": "Botão, lista e barra animados em CSS",
+    "exemplo": "Meu botão de concluir parece travado.",
+    "imagem": "6-animacao-de-interface.webp",
+    "alt": "Botão, lista e barra animados em CSS. Na imagem: tarefa marcada como feita e o tempo de cada movimento"
+   },
+   {
+    "id": "estudo-de-app-de-referencia",
+    "kit": "habito",
+    "titulo": "O que aprender de um app sem copiar",
+    "exemplo": "Como este app faz a pessoa voltar?",
+    "imagem": "7-estudo-de-app-de-referencia.webp",
+    "alt": "O que aprender de um app sem copiar. Na imagem: o que adotar, adaptar e recusar de um app de meditação"
+   }
+  ],
+  "exemplo": {
+   "de": "preciso de 4 icones pro meu app de leitura: hoje, estante, metas e perfil",
+   "para": [
+    "<b>Hoje:</b> livro aberto com marcador, azul. <b>Estante:</b> três livros, um inclinado.",
+    "<b>Metas:</b> bandeira num morro. <b>Perfil:</b> óculos, porque é leitor.",
+    "O código dos 4 vem numa página que mostra cada um em 24, 32 e 48, no claro e no escuro."
+   ]
+  },
+  "cor": "#F28A1E"
+ },
+ {
   "id": "vendedor",
   "nome": "Kit Vendedor Online",
+  "secao": "negocios",
   "preco": 29.9,
   "resumo": "Para quem vende em marketplace ou loja virtual e perde tempo com anúncio, pergunta repetida e conta de lucro.",
   "skills": [
@@ -9,37 +388,49 @@
     "id": "anuncio-que-vende",
     "kit": "vendedor",
     "titulo": "Título, descrição e lista de fotos do anúncio",
-    "exemplo": "Crie o anúncio desta garrafa térmica de 1 litro para o Mercado Livre."
+    "exemplo": "Crie o anúncio desta garrafa térmica de 1 litro para o Mercado Livre.",
+    "imagem": "2-anuncio-que-vende.webp",
+    "alt": "Título, descrição e lista de fotos do anúncio. Na imagem: anúncio de garrafa térmica de 1 litro com título, material e 4 fotos para fazer"
    },
    {
     "id": "resposta-ao-comprador",
     "kit": "vendedor",
     "titulo": "Respostas curtas para perguntas de clientes",
-    "exemplo": "Responda estas 5 perguntas de compradores."
+    "exemplo": "Responda estas 5 perguntas de compradores.",
+    "imagem": "3-resposta-ao-comprador.webp",
+    "alt": "Respostas curtas para perguntas de clientes. Na imagem: a cliente pergunta se a capa serve num sofá de 2,40 m e a resposta diz que não, porque veste de 1,80 a 2,30 m"
    },
    {
     "id": "reclamacao-resolvida",
     "kit": "vendedor",
     "titulo": "Resposta firme e educada para reclamações",
-    "exemplo": "O cliente diz que chegou quebrado. O que respondo?"
+    "exemplo": "O cliente diz que chegou quebrado. O que respondo?",
+    "imagem": "4-reclamacao-resolvida.webp",
+    "alt": "Resposta firme e educada para reclamações. Na imagem: a luminária chegou quebrada e a resposta oferece outra peça ou o valor total de volta"
    },
    {
     "id": "preco-e-margem",
     "kit": "vendedor",
     "titulo": "Preço, lucro por unidade e desconto possível",
-    "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?"
+    "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?",
+    "imagem": "5-preco-e-margem.webp",
+    "alt": "Preço, lucro por unidade e desconto possível. Na imagem: caneca de R$ 39,90: sobram R$ 10,87, ou R$ 7,51 com 10% de desconto; o preço mínimo é R$ 26,97"
    },
    {
     "id": "raio-x-do-concorrente",
     "kit": "vendedor",
     "titulo": "Nota do seu anúncio diante dos concorrentes",
-    "exemplo": "Compare meu anúncio com estes dois."
+    "exemplo": "Compare meu anúncio com estes dois.",
+    "imagem": "6-raio-x-do-concorrente.webp",
+    "alt": "Nota do seu anúncio diante dos concorrentes. Na imagem: anúncio de suporte de celular com 27 de 65 pontos e um título novo"
    },
    {
     "id": "estoque-e-reposicao",
     "kit": "vendedor",
     "titulo": "Quando repor e quantas unidades comprar",
-    "exemplo": "Vendi 60 em 30 dias e tenho 40. Compro quantas?"
+    "exemplo": "Vendi 60 em 30 dias e tenho 40. Compro quantas?",
+    "imagem": "7-estoque-e-reposicao.webp",
+    "alt": "Quando repor e quantas unidades comprar. Na imagem: estoque de 40 canecas dura 13 dias; a resposta é comprar 101 por R$ 1.414,00"
    }
   ],
   "exemplo": {
@@ -55,6 +446,7 @@
  {
   "id": "whatsapp",
   "nome": "Kit Atendimento que Vende",
+  "secao": "negocios",
   "preco": 29.9,
   "resumo": "Para autônomos e pequenos negócios que orçam, cobram e atendem por mensagem, no WhatsApp ou onde o cliente estiver.",
   "skills": [
@@ -62,37 +454,49 @@
     "id": "orcamento-que-fecha",
     "kit": "whatsapp",
     "titulo": "Orçamento claro a partir de anotações soltas",
-    "exemplo": "Monte o orçamento: pintura de 2 quartos, 4 dias, R$ 1.800."
+    "exemplo": "Monte o orçamento: pintura de 2 quartos, 4 dias, R$ 1.800.",
+    "imagem": "2-orcamento-que-fecha.webp",
+    "alt": "Orçamento claro a partir de anotações soltas. Na imagem: orçamento da pintura de 2 quartos por R$ 1.800,00, com prazo e forma de pagamento"
    },
    {
     "id": "cobranca-educada",
     "kit": "whatsapp",
     "titulo": "Cobrança por etapas, sem constranger",
-    "exemplo": "O João me deve R$ 350 há 10 dias."
+    "exemplo": "O João me deve R$ 350 há 10 dias.",
+    "imagem": "3-cobranca-educada.webp",
+    "alt": "Cobrança por etapas, sem constranger. Na imagem: mensagem que cobra R$ 350,00 do João e, sem resposta, propõe 2 vezes de R$ 175,00"
    },
    {
     "id": "cliente-de-volta",
     "kit": "whatsapp",
     "titulo": "Retomada de quem parou de responder",
-    "exemplo": "Ela viu o orçamento e sumiu. O que mando?"
+    "exemplo": "Ela viu o orçamento e sumiu. O que mando?",
+    "imagem": "4-cliente-de-volta.webp",
+    "alt": "Retomada de quem parou de responder. Na imagem: três mensagens sobre marmitas: hoje, em 3 dias e em 1 semana"
    },
    {
     "id": "avaliacao-respondida",
     "kit": "whatsapp",
     "titulo": "Respostas para avaliações boas e ruins",
-    "exemplo": "Responda estas avaliações do Google."
+    "exemplo": "Responda estas avaliações do Google.",
+    "imagem": "5-avaliacao-respondida.webp",
+    "alt": "Respostas para avaliações boas e ruins. Na imagem: respostas para a nota 5 e para a nota 2 de uma pizzaria"
    },
    {
     "id": "respostas-prontas",
     "kit": "whatsapp",
     "titulo": "Respostas rápidas para as perguntas de sempre",
-    "exemplo": "Monte minhas respostas rápidas do salão."
+    "exemplo": "Monte minhas respostas rápidas do salão.",
+    "imagem": "6-respostas-prontas.webp",
+    "alt": "Respostas rápidas para as perguntas de sempre. Na imagem: atalhos com o preço da manicure e o horário de sábado"
    },
    {
     "id": "negociacao-sem-prejuizo",
     "kit": "whatsapp",
     "titulo": "Resposta para quem pede desconto",
-    "exemplo": "Ela quer por R$ 1.500. Meu mínimo é R$ 1.650."
+    "exemplo": "Ela quer por R$ 1.500. Meu mínimo é R$ 1.650.",
+    "imagem": "7-negociacao-sem-prejuizo.webp",
+    "alt": "Resposta para quem pede desconto. Na imagem: duas saídas para quem pede desconto: à vista por R$ 1.710 ou só 1 quarto por R$ 950"
    }
   ],
   "exemplo": {
@@ -108,6 +512,7 @@
  {
   "id": "emprego",
   "nome": "Kit Emprego Novo",
+  "secao": "carreira",
   "preco": 29.9,
   "resumo": "Para quem busca o primeiro emprego, recolocação ou mudança de área e precisa de um currículo para cada vaga.",
   "skills": [
@@ -115,37 +520,49 @@
     "id": "curriculo-para-vaga",
     "kit": "emprego",
     "titulo": "Currículo ajustado para cada vaga",
-    "exemplo": "Adapte meu currículo para esta vaga."
+    "exemplo": "Adapte meu currículo para esta vaga.",
+    "imagem": "2-curriculo-para-vaga.webp",
+    "alt": "Currículo ajustado para cada vaga. Na imagem: “ajudava meu tio na padaria” vira duas linhas de currículo"
    },
    {
     "id": "mensagem-ao-recrutador",
     "kit": "emprego",
     "titulo": "Carta, e-mail e retorno sobre a vaga",
-    "exemplo": "Escreva para a recrutadora da vaga de caixa."
+    "exemplo": "Escreva para a recrutadora da vaga de caixa.",
+    "imagem": "3-mensagem-ao-recrutador.webp",
+    "alt": "Carta, e-mail e retorno sobre a vaga. Na imagem: mensagem para a recrutadora da vaga de assistente de logística"
    },
    {
     "id": "treino-de-entrevista",
     "kit": "emprego",
     "titulo": "Simulação com nota e correção",
-    "exemplo": "Tenho entrevista na sexta. Vamos treinar?"
+    "exemplo": "Tenho entrevista na sexta. Vamos treinar?",
+    "imagem": "4-treino-de-entrevista.webp",
+    "alt": "Simulação com nota e correção. Na imagem: notas da primeira e da segunda resposta numa entrevista para loja de calçados"
    },
    {
     "id": "perfil-linkedin",
     "kit": "emprego",
-    "titulo": "Título e “sobre” do LinkedIn",
-    "exemplo": "Reescreva meu perfil para vagas de logística."
+    "titulo": "Título e \"sobre\" do LinkedIn",
+    "exemplo": "Reescreva meu perfil para vagas de logística.",
+    "imagem": "5-perfil-linkedin.webp",
+    "alt": "Título e \"sobre\" do LinkedIn. Na imagem: “em busca de novos desafios” vira um título que diz a área e a vaga buscada"
    },
    {
     "id": "leitura-da-vaga",
     "kit": "emprego",
     "titulo": "O quanto você combina e sinais de golpe",
-    "exemplo": "Vale a pena me candidatar a esta vaga?"
+    "exemplo": "Vale a pena me candidatar a esta vaga?",
+    "imagem": "6-leitura-da-vaga.webp",
+    "alt": "O quanto você combina e sinais de golpe. Na imagem: vaga de recepcionista de clínica com 82% dos requisitos atendidos"
    },
    {
     "id": "proposta-e-salario",
     "kit": "emprego",
     "titulo": "CLT ou PJ, na ponta do lápis",
-    "exemplo": "CLT de R$ 4.000 ou PJ de R$ 5.500?"
+    "exemplo": "CLT de R$ 4.000 ou PJ de R$ 5.500?",
+    "imagem": "7-proposta-e-salario.webp",
+    "alt": "CLT ou PJ, na ponta do lápis. Na imagem: CLT com R$ 64.800 no ano e PJ com R$ 59.640"
    }
   ],
   "exemplo": {
@@ -161,6 +578,7 @@
  {
   "id": "professor",
   "nome": "Kit Professor",
+  "secao": "carreira",
   "preco": 29.9,
   "resumo": "Para professores e coordenadores que levam planejamento, prova e parecer para casa.",
   "skills": [
@@ -168,37 +586,49 @@
     "id": "plano-de-aula",
     "kit": "professor",
     "titulo": "Plano com minutos, atividade e gabarito",
-    "exemplo": "Aula de frações para o 5º ano, 50 minutos."
+    "exemplo": "Aula de frações para o 5º ano, 50 minutos.",
+    "imagem": "2-plano-de-aula.webp",
+    "alt": "Plano com minutos, atividade e gabarito. Na imagem: aula de frações de 50 minutos dividida em 5 partes"
    },
    {
     "id": "prova-com-gabarito",
     "kit": "professor",
     "titulo": "Prova conferida e gabarito comentado",
-    "exemplo": "Prova de ciências, 8 questões, valendo 10."
+    "exemplo": "Prova de ciências, 8 questões, valendo 10.",
+    "imagem": "3-prova-com-gabarito.webp",
+    "alt": "Prova conferida e gabarito comentado. Na imagem: gabarito que explica por que o aluno marcou cada letra errada"
    },
    {
     "id": "atividade-adaptada",
     "kit": "professor",
     "titulo": "Adaptação que mantém o objetivo",
-    "exemplo": "Adapte esta atividade para quem lê frases curtas."
+    "exemplo": "Adapte esta atividade para quem lê frases curtas.",
+    "imagem": "4-atividade-adaptada.webp",
+    "alt": "Adaptação que mantém o objetivo. Na imagem: ciclo da água com três palavras para colar no lugar certo"
    },
    {
     "id": "recado-e-parecer",
     "kit": "professor",
     "titulo": "Parecer, recado e pauta de reunião",
-    "exemplo": "Transforme estas anotações em parecer."
+    "exemplo": "Transforme estas anotações em parecer.",
+    "imagem": "5-recado-e-parecer.webp",
+    "alt": "Parecer, recado e pauta de reunião. Na imagem: parecer com os avanços do aluno e o que está em desenvolvimento"
    },
    {
     "id": "correcao-com-devolutiva",
     "kit": "professor",
     "titulo": "Correção com critério e comentário por aluno",
-    "exemplo": "Corrija estas respostas. Vale 2 pontos."
+    "exemplo": "Corrija estas respostas. Vale 2 pontos.",
+    "imagem": "6-correcao-com-devolutiva.webp",
+    "alt": "Correção com critério e comentário por aluno. Na imagem: duas respostas sobre fotossíntese, com nota e recado"
    },
    {
     "id": "revisao-da-turma",
     "kit": "professor",
     "titulo": "Plano de revisão a partir dos erros",
-    "exemplo": "Só 9 de 30 acertaram a questão 2."
+    "exemplo": "Só 9 de 30 acertaram a questão 2.",
+    "imagem": "7-revisao-da-turma.webp",
+    "alt": "Plano de revisão a partir dos erros. Na imagem: acertos da turma em frações: 87%, 30% e 23%, com o que retomar"
    }
   ],
   "exemplo": {
@@ -212,61 +642,9 @@
   "cor": "#F2B705"
  },
  {
-  "id": "animacao",
-  "nome": "Kit Vídeo Animado",
-  "preco": 29.9,
-  "resumo": "Para quem divulga o próprio negócio com vídeo curto e trava no roteiro, no visual ou na legenda.",
-  "skills": [
-   {
-    "id": "esquete-que-vende",
-    "kit": "animacao",
-    "titulo": "Roteiro de humor que termina em venda",
-    "exemplo": "Roteiro engraçado de 30 segundos para minha marmitaria."
-   },
-   {
-    "id": "objeto-que-fala",
-    "kit": "animacao",
-    "titulo": "Objeto falante com antes e depois",
-    "exemplo": "Quero o sofá sujo falando do meu serviço de limpeza."
-   },
-   {
-    "id": "historia-no-quadro",
-    "kit": "animacao",
-    "titulo": "Sua história desenhada no quadro branco",
-    "exemplo": "Conte a história da minha confeitaria em 45 segundos."
-   },
-   {
-    "id": "animacao-em-codigo",
-    "kit": "animacao",
-    "titulo": "Animação que abre e grava no navegador",
-    "exemplo": "Anime este diálogo entre a cliente e a manicure."
-   },
-   {
-    "id": "estilo-visual",
-    "kit": "animacao",
-    "titulo": "Doze estilos e personagem sempre igual",
-    "exemplo": "Quero estilo massinha, com a mesma avó em 2 cenas."
-   },
-   {
-    "id": "video-pronto-para-postar",
-    "kit": "animacao",
-    "titulo": "Legenda, capa, descrição e revisão",
-    "exemplo": "Faça a legenda SRT e a descrição deste vídeo."
-   }
-  ],
-  "exemplo": {
-   "de": "vendo marmita fitness congelada, 5 por 110, entrego em Santos. quero um vídeo engraçado, com a entregadora aparecendo",
-   "para": [
-    "<b>Léo:</b> Segunda-feira eu começo a cozinhar.",
-    "<b>Bia:</b> Qual segunda? Você disse isso em março.",
-    "<b>Entregadora:</b> Boa noite! Cinco marmitas congeladas, cento e dez reais. A segunda-feira chegou."
-   ]
-  },
-  "cor": "#B3246B"
- },
- {
   "id": "combo",
   "nome": "Pacote 5 kits, 30 skills",
+  "secao": "pacotes",
   "preco": 79.9,
   "resumo": "Os 5 kits em um arquivo só: Vendedor Online, Atendimento que Vende, Emprego Novo, Professor e Vídeo Animado.",
   "skills": [
@@ -274,184 +652,557 @@
     "id": "anuncio-que-vende",
     "kit": "vendedor",
     "titulo": "Título, descrição e lista de fotos do anúncio",
-    "exemplo": "Crie o anúncio desta garrafa térmica de 1 litro para o Mercado Livre."
+    "exemplo": "Crie o anúncio desta garrafa térmica de 1 litro para o Mercado Livre.",
+    "imagem": "2-anuncio-que-vende.webp",
+    "alt": "Título, descrição e lista de fotos do anúncio. Na imagem: anúncio de garrafa térmica de 1 litro com título, material e 4 fotos para fazer"
    },
    {
     "id": "resposta-ao-comprador",
     "kit": "vendedor",
     "titulo": "Respostas curtas para perguntas de clientes",
-    "exemplo": "Responda estas 5 perguntas de compradores."
+    "exemplo": "Responda estas 5 perguntas de compradores.",
+    "imagem": "3-resposta-ao-comprador.webp",
+    "alt": "Respostas curtas para perguntas de clientes. Na imagem: a cliente pergunta se a capa serve num sofá de 2,40 m e a resposta diz que não, porque veste de 1,80 a 2,30 m"
    },
    {
     "id": "reclamacao-resolvida",
     "kit": "vendedor",
     "titulo": "Resposta firme e educada para reclamações",
-    "exemplo": "O cliente diz que chegou quebrado. O que respondo?"
+    "exemplo": "O cliente diz que chegou quebrado. O que respondo?",
+    "imagem": "4-reclamacao-resolvida.webp",
+    "alt": "Resposta firme e educada para reclamações. Na imagem: a luminária chegou quebrada e a resposta oferece outra peça ou o valor total de volta"
    },
    {
     "id": "preco-e-margem",
     "kit": "vendedor",
     "titulo": "Preço, lucro por unidade e desconto possível",
-    "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?"
+    "exemplo": "Vendo a R$ 39,90. Quanto sobra de verdade?",
+    "imagem": "5-preco-e-margem.webp",
+    "alt": "Preço, lucro por unidade e desconto possível. Na imagem: caneca de R$ 39,90: sobram R$ 10,87, ou R$ 7,51 com 10% de desconto; o preço mínimo é R$ 26,97"
    },
    {
     "id": "raio-x-do-concorrente",
     "kit": "vendedor",
     "titulo": "Nota do seu anúncio diante dos concorrentes",
-    "exemplo": "Compare meu anúncio com estes dois."
+    "exemplo": "Compare meu anúncio com estes dois.",
+    "imagem": "6-raio-x-do-concorrente.webp",
+    "alt": "Nota do seu anúncio diante dos concorrentes. Na imagem: anúncio de suporte de celular com 27 de 65 pontos e um título novo"
    },
    {
     "id": "estoque-e-reposicao",
     "kit": "vendedor",
     "titulo": "Quando repor e quantas unidades comprar",
-    "exemplo": "Vendi 60 em 30 dias e tenho 40. Compro quantas?"
+    "exemplo": "Vendi 60 em 30 dias e tenho 40. Compro quantas?",
+    "imagem": "7-estoque-e-reposicao.webp",
+    "alt": "Quando repor e quantas unidades comprar. Na imagem: estoque de 40 canecas dura 13 dias; a resposta é comprar 101 por R$ 1.414,00"
    },
    {
     "id": "orcamento-que-fecha",
     "kit": "whatsapp",
     "titulo": "Orçamento claro a partir de anotações soltas",
-    "exemplo": "Monte o orçamento: pintura de 2 quartos, 4 dias, R$ 1.800."
+    "exemplo": "Monte o orçamento: pintura de 2 quartos, 4 dias, R$ 1.800.",
+    "imagem": "2-orcamento-que-fecha.webp",
+    "alt": "Orçamento claro a partir de anotações soltas. Na imagem: orçamento da pintura de 2 quartos por R$ 1.800,00, com prazo e forma de pagamento"
    },
    {
     "id": "cobranca-educada",
     "kit": "whatsapp",
     "titulo": "Cobrança por etapas, sem constranger",
-    "exemplo": "O João me deve R$ 350 há 10 dias."
+    "exemplo": "O João me deve R$ 350 há 10 dias.",
+    "imagem": "3-cobranca-educada.webp",
+    "alt": "Cobrança por etapas, sem constranger. Na imagem: mensagem que cobra R$ 350,00 do João e, sem resposta, propõe 2 vezes de R$ 175,00"
    },
    {
     "id": "cliente-de-volta",
     "kit": "whatsapp",
     "titulo": "Retomada de quem parou de responder",
-    "exemplo": "Ela viu o orçamento e sumiu. O que mando?"
+    "exemplo": "Ela viu o orçamento e sumiu. O que mando?",
+    "imagem": "4-cliente-de-volta.webp",
+    "alt": "Retomada de quem parou de responder. Na imagem: três mensagens sobre marmitas: hoje, em 3 dias e em 1 semana"
    },
    {
     "id": "avaliacao-respondida",
     "kit": "whatsapp",
     "titulo": "Respostas para avaliações boas e ruins",
-    "exemplo": "Responda estas avaliações do Google."
+    "exemplo": "Responda estas avaliações do Google.",
+    "imagem": "5-avaliacao-respondida.webp",
+    "alt": "Respostas para avaliações boas e ruins. Na imagem: respostas para a nota 5 e para a nota 2 de uma pizzaria"
    },
    {
     "id": "respostas-prontas",
     "kit": "whatsapp",
     "titulo": "Respostas rápidas para as perguntas de sempre",
-    "exemplo": "Monte minhas respostas rápidas do salão."
+    "exemplo": "Monte minhas respostas rápidas do salão.",
+    "imagem": "6-respostas-prontas.webp",
+    "alt": "Respostas rápidas para as perguntas de sempre. Na imagem: atalhos com o preço da manicure e o horário de sábado"
    },
    {
     "id": "negociacao-sem-prejuizo",
     "kit": "whatsapp",
     "titulo": "Resposta para quem pede desconto",
-    "exemplo": "Ela quer por R$ 1.500. Meu mínimo é R$ 1.650."
+    "exemplo": "Ela quer por R$ 1.500. Meu mínimo é R$ 1.650.",
+    "imagem": "7-negociacao-sem-prejuizo.webp",
+    "alt": "Resposta para quem pede desconto. Na imagem: duas saídas para quem pede desconto: à vista por R$ 1.710 ou só 1 quarto por R$ 950"
    },
    {
     "id": "curriculo-para-vaga",
     "kit": "emprego",
     "titulo": "Currículo ajustado para cada vaga",
-    "exemplo": "Adapte meu currículo para esta vaga."
+    "exemplo": "Adapte meu currículo para esta vaga.",
+    "imagem": "2-curriculo-para-vaga.webp",
+    "alt": "Currículo ajustado para cada vaga. Na imagem: “ajudava meu tio na padaria” vira duas linhas de currículo"
    },
    {
     "id": "mensagem-ao-recrutador",
     "kit": "emprego",
     "titulo": "Carta, e-mail e retorno sobre a vaga",
-    "exemplo": "Escreva para a recrutadora da vaga de caixa."
+    "exemplo": "Escreva para a recrutadora da vaga de caixa.",
+    "imagem": "3-mensagem-ao-recrutador.webp",
+    "alt": "Carta, e-mail e retorno sobre a vaga. Na imagem: mensagem para a recrutadora da vaga de assistente de logística"
    },
    {
     "id": "treino-de-entrevista",
     "kit": "emprego",
     "titulo": "Simulação com nota e correção",
-    "exemplo": "Tenho entrevista na sexta. Vamos treinar?"
+    "exemplo": "Tenho entrevista na sexta. Vamos treinar?",
+    "imagem": "4-treino-de-entrevista.webp",
+    "alt": "Simulação com nota e correção. Na imagem: notas da primeira e da segunda resposta numa entrevista para loja de calçados"
    },
    {
     "id": "perfil-linkedin",
     "kit": "emprego",
-    "titulo": "Título e “sobre” do LinkedIn",
-    "exemplo": "Reescreva meu perfil para vagas de logística."
+    "titulo": "Título e \"sobre\" do LinkedIn",
+    "exemplo": "Reescreva meu perfil para vagas de logística.",
+    "imagem": "5-perfil-linkedin.webp",
+    "alt": "Título e \"sobre\" do LinkedIn. Na imagem: “em busca de novos desafios” vira um título que diz a área e a vaga buscada"
    },
    {
     "id": "leitura-da-vaga",
     "kit": "emprego",
     "titulo": "O quanto você combina e sinais de golpe",
-    "exemplo": "Vale a pena me candidatar a esta vaga?"
+    "exemplo": "Vale a pena me candidatar a esta vaga?",
+    "imagem": "6-leitura-da-vaga.webp",
+    "alt": "O quanto você combina e sinais de golpe. Na imagem: vaga de recepcionista de clínica com 82% dos requisitos atendidos"
    },
    {
     "id": "proposta-e-salario",
     "kit": "emprego",
     "titulo": "CLT ou PJ, na ponta do lápis",
-    "exemplo": "CLT de R$ 4.000 ou PJ de R$ 5.500?"
+    "exemplo": "CLT de R$ 4.000 ou PJ de R$ 5.500?",
+    "imagem": "7-proposta-e-salario.webp",
+    "alt": "CLT ou PJ, na ponta do lápis. Na imagem: CLT com R$ 64.800 no ano e PJ com R$ 59.640"
    },
    {
     "id": "plano-de-aula",
     "kit": "professor",
     "titulo": "Plano com minutos, atividade e gabarito",
-    "exemplo": "Aula de frações para o 5º ano, 50 minutos."
+    "exemplo": "Aula de frações para o 5º ano, 50 minutos.",
+    "imagem": "2-plano-de-aula.webp",
+    "alt": "Plano com minutos, atividade e gabarito. Na imagem: aula de frações de 50 minutos dividida em 5 partes"
    },
    {
     "id": "prova-com-gabarito",
     "kit": "professor",
     "titulo": "Prova conferida e gabarito comentado",
-    "exemplo": "Prova de ciências, 8 questões, valendo 10."
+    "exemplo": "Prova de ciências, 8 questões, valendo 10.",
+    "imagem": "3-prova-com-gabarito.webp",
+    "alt": "Prova conferida e gabarito comentado. Na imagem: gabarito que explica por que o aluno marcou cada letra errada"
    },
    {
     "id": "atividade-adaptada",
     "kit": "professor",
     "titulo": "Adaptação que mantém o objetivo",
-    "exemplo": "Adapte esta atividade para quem lê frases curtas."
+    "exemplo": "Adapte esta atividade para quem lê frases curtas.",
+    "imagem": "4-atividade-adaptada.webp",
+    "alt": "Adaptação que mantém o objetivo. Na imagem: ciclo da água com três palavras para colar no lugar certo"
    },
    {
     "id": "recado-e-parecer",
     "kit": "professor",
     "titulo": "Parecer, recado e pauta de reunião",
-    "exemplo": "Transforme estas anotações em parecer."
+    "exemplo": "Transforme estas anotações em parecer.",
+    "imagem": "5-recado-e-parecer.webp",
+    "alt": "Parecer, recado e pauta de reunião. Na imagem: parecer com os avanços do aluno e o que está em desenvolvimento"
    },
    {
     "id": "correcao-com-devolutiva",
     "kit": "professor",
     "titulo": "Correção com critério e comentário por aluno",
-    "exemplo": "Corrija estas respostas. Vale 2 pontos."
+    "exemplo": "Corrija estas respostas. Vale 2 pontos.",
+    "imagem": "6-correcao-com-devolutiva.webp",
+    "alt": "Correção com critério e comentário por aluno. Na imagem: duas respostas sobre fotossíntese, com nota e recado"
    },
    {
     "id": "revisao-da-turma",
     "kit": "professor",
     "titulo": "Plano de revisão a partir dos erros",
-    "exemplo": "Só 9 de 30 acertaram a questão 2."
+    "exemplo": "Só 9 de 30 acertaram a questão 2.",
+    "imagem": "7-revisao-da-turma.webp",
+    "alt": "Plano de revisão a partir dos erros. Na imagem: acertos da turma em frações: 87%, 30% e 23%, com o que retomar"
    },
    {
     "id": "esquete-que-vende",
     "kit": "animacao",
     "titulo": "Roteiro de humor que termina em venda",
-    "exemplo": "Roteiro engraçado de 30 segundos para minha marmitaria."
+    "exemplo": "Roteiro engraçado de 25 segundos para minha marmitaria.",
+    "imagem": "2-esquete-que-vende.webp",
+    "alt": "Roteiro de humor que termina em venda. Na imagem: duas telas de um vídeo de humor sobre marmita congelada"
    },
    {
     "id": "objeto-que-fala",
     "kit": "animacao",
     "titulo": "Objeto falante com antes e depois",
-    "exemplo": "Quero o sofá sujo falando do meu serviço de limpeza."
+    "exemplo": "Quero o sofá sujo falando do meu serviço de limpeza.",
+    "imagem": "3-objeto-que-fala.webp",
+    "alt": "Objeto falante com antes e depois. Na imagem: duas telas em que um sofá sujo fala e aparece limpo"
    },
    {
     "id": "historia-no-quadro",
     "kit": "animacao",
     "titulo": "Sua história desenhada no quadro branco",
-    "exemplo": "Conte a história da minha confeitaria em 45 segundos."
+    "exemplo": "Conte a história da minha confeitaria em 20 segundos.",
+    "imagem": "4-historia-no-quadro.webp",
+    "alt": "Sua história desenhada no quadro branco. Na imagem: duas telas com a história de uma confeitaria desenhada no quadro branco"
    },
    {
     "id": "animacao-em-codigo",
     "kit": "animacao",
-    "titulo": "Animação que abre e grava no navegador",
-    "exemplo": "Anime este diálogo entre a cliente e a manicure."
+    "titulo": "Do roteiro ao vídeo gravado no navegador",
+    "exemplo": "Anime este diálogo entre a cliente e a manicure.",
+    "imagem": "5-animacao-em-codigo.webp",
+    "alt": "Do roteiro ao vídeo gravado no navegador. Na imagem: duas telas do vídeo gravado no navegador a partir do diálogo entre a cliente e a manicure"
    },
    {
     "id": "estilo-visual",
     "kit": "animacao",
-    "titulo": "Doze estilos e personagem sempre igual",
-    "exemplo": "Quero estilo massinha, com a mesma avó em 2 cenas."
+    "titulo": "Escolha do estilo e personagem sempre igual",
+    "exemplo": "Quero estilo massinha, com a mesma avó em 2 cenas.",
+    "imagem": "6-estilo-visual.webp",
+    "alt": "Escolha do estilo e personagem sempre igual. Na imagem: a mesma personagem em massinha em duas cenas; o gerador de imagem não está incluído"
    },
    {
     "id": "video-pronto-para-postar",
     "kit": "animacao",
     "titulo": "Legenda, capa, descrição e revisão",
-    "exemplo": "Faça a legenda SRT e a descrição deste vídeo."
+    "exemplo": "Faça a legenda SRT e a descrição deste vídeo.",
+    "imagem": "7-video-pronto-para-postar.webp",
+    "alt": "Legenda, capa, descrição e revisão. Na imagem: legenda com tempos e capa de um vídeo sobre conserto de ventilador"
    }
   ],
   "exemplo": null,
-  "cor": null
+  "cor": null,
+  "kits": [
+   "vendedor",
+   "whatsapp",
+   "emprego",
+   "professor",
+   "animacao"
+  ]
+ },
+ {
+  "id": "criacao",
+  "nome": "Pacote Criação, 5 kits, 36 skills",
+  "secao": "pacotes",
+  "preco": 79.9,
+  "resumo": "Os 5 kits de criação em um arquivo só: Vídeo Animado, Estilos Visuais, Equipe de Vídeo, Mascote e Personagem e App de Hábito.",
+  "skills": [
+   {
+    "id": "esquete-que-vende",
+    "kit": "animacao",
+    "titulo": "Roteiro de humor que termina em venda",
+    "exemplo": "Roteiro engraçado de 25 segundos para minha marmitaria.",
+    "imagem": "2-esquete-que-vende.webp",
+    "alt": "Roteiro de humor que termina em venda. Na imagem: duas telas de um vídeo de humor sobre marmita congelada"
+   },
+   {
+    "id": "objeto-que-fala",
+    "kit": "animacao",
+    "titulo": "Objeto falante com antes e depois",
+    "exemplo": "Quero o sofá sujo falando do meu serviço de limpeza.",
+    "imagem": "3-objeto-que-fala.webp",
+    "alt": "Objeto falante com antes e depois. Na imagem: duas telas em que um sofá sujo fala e aparece limpo"
+   },
+   {
+    "id": "historia-no-quadro",
+    "kit": "animacao",
+    "titulo": "Sua história desenhada no quadro branco",
+    "exemplo": "Conte a história da minha confeitaria em 20 segundos.",
+    "imagem": "4-historia-no-quadro.webp",
+    "alt": "Sua história desenhada no quadro branco. Na imagem: duas telas com a história de uma confeitaria desenhada no quadro branco"
+   },
+   {
+    "id": "animacao-em-codigo",
+    "kit": "animacao",
+    "titulo": "Do roteiro ao vídeo gravado no navegador",
+    "exemplo": "Anime este diálogo entre a cliente e a manicure.",
+    "imagem": "5-animacao-em-codigo.webp",
+    "alt": "Do roteiro ao vídeo gravado no navegador. Na imagem: duas telas do vídeo gravado no navegador a partir do diálogo entre a cliente e a manicure"
+   },
+   {
+    "id": "estilo-visual",
+    "kit": "animacao",
+    "titulo": "Escolha do estilo e personagem sempre igual",
+    "exemplo": "Quero estilo massinha, com a mesma avó em 2 cenas.",
+    "imagem": "6-estilo-visual.webp",
+    "alt": "Escolha do estilo e personagem sempre igual. Na imagem: a mesma personagem em massinha em duas cenas; o gerador de imagem não está incluído"
+   },
+   {
+    "id": "video-pronto-para-postar",
+    "kit": "animacao",
+    "titulo": "Legenda, capa, descrição e revisão",
+    "exemplo": "Faça a legenda SRT e a descrição deste vídeo.",
+    "imagem": "7-video-pronto-para-postar.webp",
+    "alt": "Legenda, capa, descrição e revisão. Na imagem: legenda com tempos e capa de um vídeo sobre conserto de ventilador"
+   },
+   {
+    "id": "estilo-2d-chapado",
+    "kit": "estilos",
+    "titulo": "2D chapado: formas simples e cor lisa",
+    "exemplo": "Explique meu serviço de contabilidade em 3 cenas.",
+    "imagem": "2-estilo-2d-chapado.webp",
+    "alt": "2D chapado: formas simples e cor lisa. Na imagem: exemplo em formas simples; bom para contabilidade, seguro, clínica e curso"
+   },
+   {
+    "id": "estilo-papel-recortado",
+    "kit": "estilos",
+    "titulo": "Papel recortado: camadas e sombra curta",
+    "exemplo": "Vídeo da festa da escola em papel recortado.",
+    "imagem": "3-estilo-papel-recortado.webp",
+    "alt": "Papel recortado: camadas e sombra curta. Na imagem: exemplo em camadas de papel; bom para festa infantil, papelaria e escola"
+   },
+   {
+    "id": "estilo-boneco-de-papel",
+    "kit": "estilos",
+    "titulo": "Boneco de papel: juntas à mostra e humor",
+    "exemplo": "Um homem trancado para fora, para meu chaveiro.",
+    "imagem": "4-estilo-boneco-de-papel.webp",
+    "alt": "Boneco de papel: juntas à mostra e humor. Na imagem: exemplo com juntas à mostra; bom para barbearia, lanchonete e loja de bairro"
+   },
+   {
+    "id": "estilo-massinha",
+    "kit": "estilos",
+    "titulo": "Massinha: marca de dedo e miniatura",
+    "exemplo": "A dona da pizzaria de massinha, montando a pizza.",
+    "imagem": "5-estilo-massinha.webp",
+    "alt": "Massinha: marca de dedo e miniatura. Na imagem: exemplo em massa de modelar; bom para pizzaria, doceria e pet shop"
+   },
+   {
+    "id": "estilo-poucos-poligonos",
+    "kit": "estilos",
+    "titulo": "Poucos polígonos: 3D simples, faces retas",
+    "exemplo": "Meu passeio de barco em 3D simples.",
+    "imagem": "6-estilo-poucos-poligonos.webp",
+    "alt": "Poucos polígonos: 3D simples, faces retas. Na imagem: exemplo de faces retas; bom para assistência técnica, entrega e turismo"
+   },
+   {
+    "id": "estilo-ceramica",
+    "kit": "estilos",
+    "titulo": "Cerâmica: esmalte e brilho suave",
+    "exemplo": "Meus brincos com cara de porcelana.",
+    "imagem": "7-estilo-ceramica.webp",
+    "alt": "Cerâmica: esmalte e brilho suave. Na imagem: exemplo com esmalte; bom para loja de casa, presente e floricultura"
+   },
+   {
+    "id": "estilo-aquarela",
+    "kit": "estilos",
+    "titulo": "Aquarela: mancha de água e papel",
+    "exemplo": "Ensaio de recém-nascido, bem delicado.",
+    "imagem": "8-estilo-aquarela.webp",
+    "alt": "Aquarela: mancha de água e papel. Na imagem: exemplo com manchas de água; bom para pousada, casamento e ateliê"
+   },
+   {
+    "id": "estilo-nanquim",
+    "kit": "estilos",
+    "titulo": "Nanquim: preto, cinza e uma cor só",
+    "exemplo": "Preto e branco com um detalhe vermelho.",
+    "imagem": "9-estilo-nanquim.webp",
+    "alt": "Nanquim: preto, cinza e uma cor só. Na imagem: exemplo em preto e uma cor; bom para cafeteria, tatuagem e livraria"
+   },
+   {
+    "id": "estilo-oleo",
+    "kit": "estilos",
+    "titulo": "Pintura a óleo: pincelada e luz quente",
+    "exemplo": "Meu café da fazenda como um quadro antigo.",
+    "imagem": "10-estilo-oleo.webp",
+    "alt": "Pintura a óleo: pincelada e luz quente. Na imagem: exemplo com pincelada; bom para marcenaria, queijo e vinho"
+   },
+   {
+    "id": "estilo-anime",
+    "kit": "estilos",
+    "titulo": "Anime: personagem original e emoção",
+    "exemplo": "Uma corredora em anime para minha loja de tênis.",
+    "imagem": "11-estilo-anime.webp",
+    "alt": "Anime: personagem original e emoção. Na imagem: exemplo com personagem original; bom para curso, moda jovem e loja geek"
+   },
+   {
+    "id": "estilo-pixel",
+    "kit": "estilos",
+    "titulo": "Pixel: blocos grandes, cara de jogo antigo",
+    "exemplo": "Conserto de videogame com visual de jogo.",
+    "imagem": "12-estilo-pixel.webp",
+    "alt": "Pixel: blocos grandes, cara de jogo antigo. Na imagem: exemplo em blocos; bom para hamburgueria, loja geek e cupom"
+   },
+   {
+    "id": "estilo-cinema",
+    "kit": "estilos",
+    "titulo": "Cinema: luz de janela e foco no produto",
+    "exemplo": "Meu perfume com cara de comercial de cinema.",
+    "imagem": "13-estilo-cinema.webp",
+    "alt": "Cinema: luz de janela e foco no produto. Na imagem: exemplo com luz de janela; bom para perfume, oficina e restaurante"
+   },
+   {
+    "id": "ficha-do-video",
+    "kit": "equipe",
+    "titulo": "Uma ficha que conduz o vídeo inteiro",
+    "exemplo": "Preciso de um vídeo do meu ateliê até sexta.",
+    "imagem": "2-ficha-do-video.webp",
+    "alt": "Uma ficha que conduz o vídeo inteiro. Na imagem: ficha do Ateliê Linha Reta, com oferta, pessoa, ação, custo e o que falta"
+   },
+   {
+    "id": "roteiro-e-gancho",
+    "kit": "equipe",
+    "titulo": "Roteiro contado em segundos e 3 ganchos",
+    "exemplo": "Roteiro de 20 segundos para minha aula de violão.",
+    "imagem": "3-roteiro-e-gancho.webp",
+    "alt": "Roteiro contado em segundos e 3 ganchos. Na imagem: três começos para o vídeo da barra de calça: cena, pergunta e detalhe"
+   },
+   {
+    "id": "arte-e-storyboard",
+    "kit": "equipe",
+    "titulo": "Cores, planos e lista do que filmar",
+    "exemplo": "Tenho o roteiro. O que eu filmo primeiro?",
+    "imagem": "4-arte-e-storyboard.webp",
+    "alt": "Cores, planos e lista do que filmar. Na imagem: cinco cenas presas num varal, com tempo e lugar de cada uma"
+   },
+   {
+    "id": "voz-e-som",
+    "kit": "equipe",
+    "titulo": "Voz no celular, música permitida e volume",
+    "exemplo": "Minha voz sai com eco na cozinha. Como gravo?",
+    "imagem": "5-voz-e-som.webp",
+    "alt": "Voz no celular, música permitida e volume. Na imagem: texto da narração com as pausas marcadas"
+   },
+   {
+    "id": "montagem-e-legenda",
+    "kit": "equipe",
+    "titulo": "Tempo de cada corte e legenda SRT",
+    "exemplo": "Tenho 5 clipes e a narração. Em que ordem?",
+    "imagem": "6-montagem-e-legenda.webp",
+    "alt": "Tempo de cada corte e legenda SRT. Na imagem: régua com o segundo de cada corte e a legenda da cena 4"
+   },
+   {
+    "id": "revisao-antes-de-postar",
+    "kit": "equipe",
+    "titulo": "O que impede postar e o que só melhora",
+    "exemplo": "Veja se este vídeo está bom para postar.",
+    "imagem": "7-revisao-antes-de-postar.webp",
+    "alt": "O que impede postar e o que só melhora. Na imagem: a tela diz R$ 35 e a voz diz R$ 25, e a revisão manda corrigir antes de postar"
+   },
+   {
+    "id": "ficha-do-personagem",
+    "kit": "personagem",
+    "titulo": "Ideia, silhueta, cores e jeito de falar",
+    "exemplo": "Quero um mascote para minha lavanderia.",
+    "imagem": "2-ficha-do-personagem.webp",
+    "alt": "Ideia, silhueta, cores e jeito de falar. Na imagem: ficha do prendedor de roupa Prega, mascote de uma lavanderia"
+   },
+   {
+    "id": "poses-e-expressoes",
+    "kit": "personagem",
+    "titulo": "Folha de poses, uma para cada recado",
+    "exemplo": "Quais poses meu mascote precisa ter?",
+    "imagem": "3-poses-e-expressoes.webp",
+    "alt": "Folha de poses, uma para cada recado. Na imagem: quatro poses do Prega: neutra, boas-vindas, roupa pronta e atrasou"
+   },
+   {
+    "id": "personagem-em-vetor",
+    "kit": "personagem",
+    "titulo": "Mascote em SVG, com peças separadas",
+    "exemplo": "Desenhe um pão de braços abertos em SVG.",
+    "imagem": "4-personagem-em-vetor.webp",
+    "alt": "Mascote em SVG, com peças separadas. Na imagem: mascote pão separado em 9 peças e 6 cores"
+   },
+   {
+    "id": "boneco-vivo",
+    "kit": "personagem",
+    "titulo": "Mascote que respira, pisca e faz gestos",
+    "exemplo": "Quero o mascote acenando no meu site.",
+    "imagem": "5-boneco-vivo.webp",
+    "alt": "Mascote que respira, pisca e faz gestos. Na imagem: mascote olha e aponta para o botão em 1,9 segundo"
+   },
+   {
+    "id": "vida-e-efeitos",
+    "kit": "personagem",
+    "titulo": "Onde ele aparece e o que fala",
+    "exemplo": "Meu mascote só fica parado. Onde uso?",
+    "imagem": "6-vida-e-efeitos.webp",
+    "alt": "Onde ele aparece e o que fala. Na imagem: cacto que comemora a meta e dá bom dia num app de beber água"
+   },
+   {
+    "id": "personagem-em-qualquer-cena",
+    "kit": "personagem",
+    "titulo": "O mesmo rosto em toda imagem",
+    "exemplo": "Minha personagem muda a cada imagem.",
+    "imagem": "7-personagem-em-qualquer-cena.webp",
+    "alt": "O mesmo rosto em toda imagem. Na imagem: a mesma personagem na oficina, na chuva e no ônibus"
+   },
+   {
+    "id": "visual-gamificado",
+    "kit": "habito",
+    "titulo": "Cores, botões e medidas com cara de jogo",
+    "exemplo": "App para beber água, azul, cara de joguinho.",
+    "imagem": "2-visual-gamificado.webp",
+    "alt": "Cores, botões e medidas com cara de jogo. Na imagem: app de beber água com 5 de 8 copos, botão azul e quatro cores com função"
+   },
+   {
+    "id": "familia-de-icones",
+    "kit": "habito",
+    "titulo": "Ícones em SVG que combinam entre si",
+    "exemplo": "4 ícones para meu app de leitura.",
+    "imagem": "3-familia-de-icones.webp",
+    "alt": "Ícones em SVG que combinam entre si. Na imagem: ícones de Hoje, Estante, Metas e Perfil para um app de leitura"
+   },
+   {
+    "id": "sequencia-metas-e-ligas",
+    "kit": "habito",
+    "titulo": "Dias seguidos, pontos e ligas com números",
+    "exemplo": "As pessoas somem na segunda semana.",
+    "imagem": "4-sequencia-metas-e-ligas.webp",
+    "alt": "Dias seguidos, pontos e ligas com números. Na imagem: duas semanas de blocos: todo dia, com folga marcada e sem marcar folga"
+   },
+   {
+    "id": "recompensa-e-sons",
+    "kit": "habito",
+    "titulo": "Prêmio que abre, com som original",
+    "exemplo": "Cozinhou 3 vezes na semana, ganha algo.",
+    "imagem": "5-recompensa-e-sons.webp",
+    "alt": "Prêmio que abre, com som original. Na imagem: forno que abre e entrega a receita de pão de queijo após 3 receitas na semana"
+   },
+   {
+    "id": "animacao-de-interface",
+    "kit": "habito",
+    "titulo": "Botão, lista e barra animados em CSS",
+    "exemplo": "Meu botão de concluir parece travado.",
+    "imagem": "6-animacao-de-interface.webp",
+    "alt": "Botão, lista e barra animados em CSS. Na imagem: tarefa marcada como feita e o tempo de cada movimento"
+   },
+   {
+    "id": "estudo-de-app-de-referencia",
+    "kit": "habito",
+    "titulo": "O que aprender de um app sem copiar",
+    "exemplo": "Como este app faz a pessoa voltar?",
+    "imagem": "7-estudo-de-app-de-referencia.webp",
+    "alt": "O que aprender de um app sem copiar. Na imagem: o que adotar, adaptar e recusar de um app de meditação"
+   }
+  ],
+  "exemplo": null,
+  "cor": null,
+  "kits": [
+   "animacao",
+   "estilos",
+   "equipe",
+   "personagem",
+   "habito"
+  ]
  }
 ]

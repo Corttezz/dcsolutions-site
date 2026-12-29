@@ -100,6 +100,7 @@
 .lj-leve>div{position:relative;width:52%;padding:clamp(22px,4vw,48px)}
 .lj-leve h2{color:#fff}
 .lj-leve p{margin-top:10px}
+.lj-leve .btn+h2{margin-top:32px}
 .sk .lj-leve .btn.btn-linha{border-color:#fff}
 .lj-barra{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--linha);box-shadow:0 -10px 24px -18px rgba(22,32,58,.6)}
 .lj-barra[hidden]{display:none}
@@ -111,10 +112,6 @@
 
 .sk-demo{margin:18px 0 0;width:100%;max-width:300px}
 .sk-demo video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:var(--raio);background:#1f2d4d}
-.sk-skills{list-style:none;padding:0;margin-top:12px}
-.sk-skills li{padding:14px 0;border-bottom:1px solid var(--linha)}
-.sk-skills b,.sk-skills span{display:block}
-.sk-skills span{margin-top:2px;font-size:15px;color:var(--cinza)}
 .sk-passos{padding-left:22px;margin-top:12px;display:grid;gap:8px}
 .sk-exemplo{display:grid;gap:14px;margin-top:16px}
 .sk-exemplo>div{min-width:0;padding:18px 20px;border-radius:12px;background:#fff;border:1.5px solid var(--linha)}
@@ -163,10 +160,36 @@
 .sk-guardar p{margin-top:0}
 .sk-guardar input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px;margin-bottom:12px;border:1px solid var(--linha);background:transparent;color:inherit;text-overflow:ellipsis}
 
+.lj-atalhos ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0}
+.sk .lj-atalhos a{display:flex;align-items:center;min-height:44px;padding:0 16px;background:#fff;border:1.5px solid var(--linha);border-radius:999px;font-weight:600;font-size:15px;text-decoration:none}
+.sk .lj-atalhos a:hover{border-color:var(--anil)}
+.lj-grupo{margin-top:36px;scroll-margin-top:16px}
+.lj-grupo>h3{margin-top:0;padding-bottom:8px;border-bottom:2px solid var(--anil);font-family:var(--cond);font-weight:700;font-size:26px;line-height:1.15}
+.lj-grupo>h3 small{font-family:var(--sans,inherit);font-weight:400;font-size:14px;color:var(--cinza);white-space:nowrap}
+.lj-grupo .lj-grade{margin-top:14px}
+/* seção com um kit só: cartão deitado, ocupando a linha */
+.lj-grade.lj-uma{grid-template-columns:minmax(0,1fr);max-width:640px}
+.lj-uma .lj-card a{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto 1fr auto;column-gap:16px;align-content:start}
+.lj-uma .lj-card img{grid-row:1/-1;align-self:start}
+.lj-uma .lj-card a>:not(img){grid-column:2}
+.lj-uma .lj-card .lj-card-nome{margin-top:0}
+.lj-uma .lj-card .btn{align-self:end}
+
+.lj-skills{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lj-skill{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-content:start;align-items:start;margin:0;padding:14px;background:#fff;border:1.5px solid var(--linha);border-radius:16px}
+.lj-skill img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.lj-skills:not(.lj-compacta) .lj-com-foto{grid-template-columns:minmax(0,1fr)}
+.lj-skill h3,.lj-skill h4{margin:0;font-weight:600;font-size:17px;line-height:1.25;color:var(--anil)}
+.lj-entrega{margin-top:4px;font-size:15px;line-height:1.4}
+.lj-pedir{margin-top:10px;font-size:15px;line-height:1.4;color:var(--cinza)}
+.lj-pedir span{display:block;font-size:13px;font-weight:600;color:var(--anil)}
+
 @media (max-width:1080px){
 .lj-produto{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"fotos cabeca" "fotos caixa" "fotos resumo";grid-template-rows:auto auto 1fr}
 .lj-caixa{position:static;margin-top:16px}
 .lj-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lj-grade.lj-uma{grid-template-columns:minmax(0,1fr)}
+.lj-skills{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lj-beneficios{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px){
@@ -179,6 +202,7 @@
 .lj-caixa{margin-top:0;padding:0;background:none;border:0}
 .lj-caixa .btn.lj-comprar{margin-top:12px}
 .lj-passos{grid-template-columns:minmax(0,1fr)}
+.lj-skills{grid-template-columns:minmax(0,1fr)}
 .lj-destaque,.lj-leve{display:block;min-height:0}
 .lj-destaque-foto,.lj-leve-foto{position:static;display:block;height:auto;aspect-ratio:4/3;object-position:right center}
 .lj-destaque>div,.lj-leve>div{width:auto;padding:20px}

@@ -112,12 +112,13 @@ async function aviso(req, env) {
   return json(200, { ok: true });
 }
 
-const instalar = (kit, token) => `<p><a class="btn btn-linha" href="/skills/pedido/${token}/zip" download>Baixar skills para instalar (.zip)</a></p>
-<h3>Como instalar na sua IA</h3>
-<ol class="sk-passos"><li>Extraia o pacote que você baixou.${kit === 'pacote' ? ' Dentro há uma pasta para cada kit.' : ''}</li>
+const instalar = (kit, token) => `<p><a class="btn btn-linha" href="/skills/pedido/${token}/zip" download>Baixar as skills (.zip)</a></p>
+<h3>Como usar as skills na sua IA</h3>
+<p>O jeito mais simples: abra o PDF, copie o texto da skill e cole na conversa.</p>
+<p>Para usar os arquivos do .zip:</p>
+<ol class="sk-passos"><li>Extraia o pacote que você baixou.${['pacote', 'criacao'].includes(kit) ? ' Dentro há uma pasta para cada kit.' : ''}</li>${['animacao', 'pacote', 'criacao'].includes(kit) ? '\n<li>Para gravar o vídeo, abra o arquivo animacao.html no Chrome ou no Edge, no computador.</li>' : ''}
 <li>Se a sua IA aceita arquivos de skill, envie os .zip de dentro, um por um, sem extrair esses. Não envie o pacote inteiro.</li>
-<li>Os nomes dos menus mudam de uma IA para outra: procure por “Skills” nas configurações ou na ajuda dela.</li></ol>
-<p class="sk-menor">Se preferir não instalar, abra o PDF, copie o texto da skill e cole na conversa.</p>`;
+<li>Os nomes dos menus mudam de uma IA para outra: procure por “Skills” nas configurações ou na ajuda dela.</li></ol>`;
 const ajuda = `<p class="sk-menor">Dúvidas ou reembolso em até 7 dias: ${CONTATO} · <a href="https://skills.dcsolutions.app/condicoes">Condições</a></p>`;
 // pedido que não libera mais o arquivo não promete download nem e-mail
 const SEM_DOWNLOAD = ['vencido', 'estornado', 'contestado'];

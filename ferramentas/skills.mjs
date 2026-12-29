@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 const SITE = 'https://dcsolutions.app';
 // a loja tem endereço próprio (#2299). O aviso do Asaas e os links de pedido antigos continuam no domínio principal.
 export const LOJA = 'https://skills.dcsolutions.app';
-export const PDF_DIR_PADRAO = '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine-proxima/saida';
+export const PDF_DIR_PADRAO = '/srv/agentes/shared/orquestracao/dcsolutions/skills-vitrine-9kits/saida';
 
 // imagens e vídeo ficam 30 dias em cache: o endereço muda quando o arquivo muda
 const ASSETS_SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src/assets/v4/skills');
@@ -22,15 +22,32 @@ const MAPA = {
   emprego: { slug: 'emprego', pdf: 'emprego/Kit-Emprego-Novo.pdf' },
   professor: { slug: 'professor', pdf: 'professor/Kit-Professor.pdf' },
   animacao: { slug: 'animacao', pdf: 'animacao/Kit-Vídeo-Animado.pdf' },
+  estilos: { slug: 'estilos', pdf: 'estilos/Kit-Estilos-Visuais.pdf' },
+  equipe: { slug: 'equipe', pdf: 'equipe/Kit-Equipe-de-Vídeo.pdf' },
+  personagem: { slug: 'personagem', pdf: 'personagem/Kit-Mascote-e-Personagem.pdf' },
+  habito: { slug: 'habito', pdf: 'habito/Kit-App-de-Hábito.pdf' },
   combo: { slug: 'pacote', pdf: 'combo/Pacote-5-Kits-30-Skills.pdf' },
+  criacao: { slug: 'criacao', pdf: 'criacao/Pacote-Criacao-36-Skills.pdf' },
 };
+
+// seções do início, nesta ordem (campo "secao" do catálogo); a que não tem kit à venda não aparece
+export const SECOES = [['video', 'Vídeo'], ['personagem', 'Personagem'], ['apps', 'Apps'], ['negocios', 'Negócios'], ['carreira', 'Carreira e educação'], ['pacotes', 'Pacotes']];
+export function porSecao(kits) {
+  const fora = kits.find((k) => !SECOES.some(([id]) => id === k.secao));
+  if (fora) throw new Error('kit sem seção: ' + fora.id);
+  return SECOES.map(([id, nome]) => ({ id, nome, kits: kits.filter((k) => k.secao === id) })).filter((s) => s.kits.length);
+}
 
 // o nome do download vai no cabeçalho HTTP: só ASCII
 const semAcento = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
 
+// pacote é o item do catálogo que lista "kits"; o resto é kit avulso
+export const ehPacote = (k) => Array.isArray(k.kits);
+export const avulsos = (kits) => kits.filter((k) => !ehPacote(k));
+
 // quantidades sempre tiradas do catálogo: kits avulsos e skills somadas
 export function totais(kits) {
-  const soltos = kits.filter((k) => k.id !== 'combo');
+  const soltos = avulsos(kits);
   return { kits: soltos.length, skills: soltos.reduce((s, k) => s + k.skills.length, 0) };
 }
 
@@ -45,16 +62,17 @@ export function lerKits(raiz) {
 
 // números do card da home, tirados do catálogo
 export function fatosCard(kits) {
+  const soltos = avulsos(kits);
+  const pacotes = kits.filter(ehPacote);
   const combo = kits.find((k) => k.id === 'combo');
-  const soltos = kits.filter((k) => k !== combo);
-  const porKit = [...new Set(soltos.map((k) => k.skills.length))];
-  const total = soltos.reduce((s, k) => s + k.skills.length, 0);
+  const t = totais(kits);
   const en = (c) => 'R$' + (c / 100).toFixed(2);
-  const precos = [...new Set(soltos.map((k) => k.centavos))];
+  const faixa = (l) => { const p = [...new Set(l.map((k) => k.centavos))]; return (p.length > 1 ? 'from ' : '') + en(Math.min(...p)); };
+  const um = faixa(soltos);
   return {
-    SK_CONTEUDO: porKit.length === 1 ? `${soltos.length} kits with ${porKit[0]} skills each, or all ${total} in one bundle` : `${soltos.length} kits with ${total} skills, or all of them in one bundle`,
-    SK_PRECOS: `${precos.length > 1 ? 'From ' : ''}${en(Math.min(...precos))} per kit · ${en(combo.centavos)} for the bundle`,
-    SK_ALT: `Cover of the bundle with ${soltos.length} kits and ${total} skills, in Portuguese.`,
+    SK_CONTEUDO: `${t.kits} kits with ${t.skills} skills, sold one by one or in ${pacotes.length} bundles`,
+    SK_PRECOS: `${um[0].toUpperCase() + um.slice(1)} per kit · ${faixa(pacotes)} per bundle`,
+    SK_ALT: `Cover of the bundle with ${combo.kits.length} kits and ${combo.skills.length} skills, in Portuguese.`,
   };
 }
 
@@ -97,17 +115,28 @@ const galeria = (k) => {
 const capa = (k) => galeria(k)[0];
 const cardImg = (k, resto = '') => `<img src="${midia(`fotos/${k.slug}/capa.card.webp`)}" width="600" height="600" alt=""${resto}>`;
 const banner = (n, classe, resto = '') => `<img class="${classe}" src="${midia(`banner/banner-${n}.webp`)}" srcset="${midia(`banner/banner-${n}.800.webp`)} 800w, ${midia(`banner/banner-${n}.webp`)} 1536w" sizes="(max-width: 760px) 140vw, 1200px" width="1536" height="768" alt=""${resto}>`;
-// faixa do pacote, usada no início e em cada kit
-const faixaPacote = (e) => `<section class="lj-leve">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}<div><h2>Leve os ${e.n}</h2><p>${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o pacote</a></div></section>`;
 const endereco = (k) => `${LOJA}/${k.slug}`;
+// "Pacote 5 kits, 30 skills" -> "Pacote 5 kits"
+const curto = (p) => p.nome.split(',')[0];
 
-// conta do pacote, sempre do catálogo
-export function economia(kits) {
-  const combo = kits.find((k) => k.id === 'combo');
-  const soltos = kits.filter((k) => k !== combo);
+// conta de um pacote, sempre do catálogo
+export function economia(kits, combo) {
+  const soltos = combo.kits.map((id) => {
+    const k = kits.find((x) => x.id === id);
+    if (!k) throw new Error('pacote com kit que não existe: ' + id);
+    return k;
+  });
   const soma = soltos.reduce((s, k) => s + k.centavos, 0);
   return { combo, soltos, n: soltos.length, soma, valor: soma - combo.centavos, pct: Math.floor(((soma - combo.centavos) / soma) * 100), porKit: Math.round(combo.centavos / soltos.length) };
 }
+const pacotesDe = (kits, k) => kits.filter((p) => ehPacote(p) && p.kits.includes(k.id)).map((p) => economia(kits, p));
+
+// o recibo é do Kit Vendedor: só aparece onde a faixa oferece o pacote que tem esse kit; nas outras, as capas do Pacote Criação
+const fotoLeve = (lista) => (lista.some((e) => e.combo.kits.includes('vendedor'))
+  ? `<picture><source media="(max-width: 760px)" srcset="${midia('banner/banner-b.fone.webp')}" width="800" height="600">${banner('b', 'lj-leve-foto', ' loading="lazy" decoding="async"')}</picture>`
+  : banner('c', 'lj-leve-foto', ' loading="lazy" decoding="async"'));
+// faixa no fim da página de cada kit: os pacotes que têm aquele kit
+const faixaPacote = (lista) => `<section class="lj-leve">${fotoLeve(lista)}<div>${lista.map((e) => `<h2>Leve o ${esc(curto(e.combo))}</h2><p>${e.n} kits e ${e.combo.skills.length} skills por ${preco(e.combo.centavos)}: ${preco(e.valor)} a menos que um por um.</p><a class="btn btn-linha" href="/${e.combo.slug}">Ver o ${esc(curto(e.combo))}</a>`).join('')}</div></section>`;
 
 function cabeca({ titulo, descricao, url, imagem, noindex, jsonld = [] }) {
   return `<!doctype html>
@@ -153,6 +182,14 @@ const offer = (k, ligada) => ({
   seller: { '@id': `${SITE}/#organization` },
 });
 
+// o que a página tem de avisar sobre vídeo: gravação e gerador à parte
+const tem = (k, id) => k.id === id || !!k.kits?.includes(id);
+const GERADOR = ['animacao', 'estilos', 'personagem'];
+const avisos = (k) => [
+  tem(k, 'animacao') ? 'Para gravar o vídeo do Kit Vídeo Animado, use Chrome ou Edge no computador.' : '',
+  GERADOR.some((id) => tem(k, id)) ? `${tem(k, 'animacao') ? 'O vídeo gravado pelo kit não precisa de gerador. Para outros estilos, o gerador' : 'Gerador'} de imagem ou vídeo não está incluído e pode ser pago.` : '',
+].filter(Boolean);
+
 // ícones de traço, sem style inline
 const ic = (d) => `<svg class="lj-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const I = {
@@ -176,13 +213,13 @@ const PERGUNTAS = [
   ['O que é uma skill?', 'Um texto de instruções que ensina a IA a fazer uma tarefa sempre do mesmo jeito.'],
   ['Como recebo o que comprei?', 'Depois que o Pix é confirmado, os botões de download aparecem na página do seu pedido. Guarde o link dela para baixar de novo.'],
   ['Preciso de quê para usar?', 'De uma conta em uma IA de conversa, como ChatGPT, Gemini ou Claude. A conta não está incluída, e os limites de uso são os do seu plano nela. Basta colar o texto da skill na conversa.'],
-  ['Funciona em qual IA?', 'Em qualquer IA de conversa: a skill é um texto de instruções. Onde a IA aceita arquivos de skill, você também pode instalar o .zip. Os recursos, como gerar arquivos, mudam de uma para outra.'],
+  ['Funciona em qual IA?', 'Em qualquer IA de conversa: a skill é um texto de instruções. O pacote também traz um .zip por skill, para usar onde a IA aceita esse tipo de arquivo. Os recursos, como gerar arquivos, mudam de uma para outra.'],
   ['Posso usar no meu negócio?', 'Sim. Só não pode revender nem distribuir o arquivo.'],
   ['Para quem não serve?', 'Para quem procura um programa instalável, um curso em vídeo ou resultado garantido. A IA pode errar: confira nomes, valores e prazos antes de usar.'],
 ];
 const duvidas = () => `<section class="lj-sec" id="duvidas"><h2>Dúvidas comuns</h2><div class="lj-duvidas">${PERGUNTAS.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('')}</div><p class="sk-nota">Produto independente, sem vínculo com as empresas de IA citadas.</p></section>`;
 
-const passos = (ligada) => `<section class="lj-sec" id="como-funciona"><h2>Como funciona</h2>${ligada
+const passos = (ligada, nome = 'Como funciona') => `<section class="lj-sec" id="como-funciona"><h2>${nome}</h2>${ligada
   ? '<ol class="lj-passos"><li><b>Escolha o kit</b><span>Informe nome, e-mail e CPF ou CNPJ.</span></li><li><b>Pague por Pix</b><span>QR Code e copia e cola na página do pedido.</span></li><li><b>Baixe</b><span>O download aparece na mesma página quando o pagamento é confirmado.</span></li></ol>'
   : `<p>${INDISPONIVEL} Você já pode ver o que vem em cada kit e os preços.</p>`}</section>`;
 
@@ -193,26 +230,56 @@ ${cardImg(k, ' loading="lazy" decoding="async"')}
 <span class="lj-card-info">${k.skills.length} skills · PDF e ZIP</span>${extra}
 <span class="btn btn-anil">${ligada ? 'Ver e comprar' : 'Ver o que vem'}</span></a></li>`;
 
-// quadro "um por um x pacote": o total é a soma dos preços de hoje, não um preço antigo
+// quadro "um por um x pacotes": o total é a soma dos preços de hoje, não um preço antigo
 const quadroPacote = (kits) => {
-  const e = economia(kits);
-  return `<section class="lj-sec" id="pacote"><h2>Um kit ou o pacote?</h2>
-<div class="lj-tabela"><table><thead><tr><th scope="col"><span class="lj-so-leitor">Comparação</span></th><th scope="col">Kit avulso</th><th scope="col">Pacote com os ${e.n}</th></tr></thead><tbody>
-<tr><th scope="row">Preço</th><td>${preco(e.soltos[0].centavos)}</td><td><b>${preco(e.combo.centavos)}</b></td></tr>
-<tr><th scope="row">Skills</th><td>${e.soltos[0].skills.length}</td><td><b>${e.combo.skills.length}</b></td></tr>
-<tr><th scope="row">Preço por kit</th><td>${preco(e.soltos[0].centavos)}</td><td><b>${preco(e.porKit)}</b></td></tr>
-<tr><th scope="row">Os ${e.n} kits</th><td>${preco(e.soma)}, comprando um por um</td><td><b>${preco(e.combo.centavos)}: ${preco(e.valor)} a menos (${e.pct}%)</b></td></tr>
-</tbody></table></div>
-<p><a class="btn btn-anil" href="/${e.combo.slug}">Ver o pacote</a></p></section>`;
+  const es = kits.filter(ehPacote).map((p) => economia(kits, p));
+  const soltos = avulsos(kits);
+  const qtd = soltos.map((k) => k.skills.length);
+  const faixa = Math.min(...qtd) === Math.max(...qtd) ? String(qtd[0]) : `${Math.min(...qtd)} a ${Math.max(...qtd)}`;
+  const linha = (rotulo, avulso, f) => `<tr><th scope="row">${rotulo}</th><td>${avulso}</td>${es.map((e) => `<td>${f(e)}</td>`).join('')}</tr>`;
+  return `<section class="lj-sec" id="pacote"><h2>Um kit ou um pacote?</h2>
+<div class="lj-tabela lj-comparar"><table><thead><tr><th scope="col"><span class="lj-so-leitor">Comparação</span></th><th scope="col">Kit avulso</th>${es.map((e) => `<th scope="col"><a href="/${e.combo.slug}">${esc(curto(e.combo))}</a></th>`).join('')}</tr></thead><tbody>
+${linha('O que vem', 'O kit que você escolher', (e) => e.soltos.map((k) => esc(k.nome.replace(/^Kit /, ''))).join(', '))}
+${linha('Preço', preco(soltos[0].centavos), (e) => `<b>${preco(e.combo.centavos)}</b>`)}
+${linha('Skills', faixa, (e) => `<b>${e.combo.skills.length}</b>`)}
+${linha('Preço por kit', preco(soltos[0].centavos), (e) => `<b>${preco(e.porKit)}</b>`)}
+${linha('Um por um', 'Sem desconto', (e) => `${preco(e.soma)}. No pacote, <b>${preco(e.valor)} a menos (${e.pct}%)</b>`)}
+</tbody></table></div></section>`;
 };
 
+// uma seção por assunto, com atalho para cada uma
+function secoes(kits, ligada) {
+  const lista = porSecao(kits);
+  return `<section class="lj-sec" id="kits"><h2>Escolha o seu kit</h2>
+<nav class="lj-atalhos" aria-label="Seções da loja"><ul>${lista.map((s) => `<li><a href="#${s.id}">${s.nome}</a></li>`).join('')}</ul></nav>
+${lista.map((s) => `<section class="lj-grupo" id="${s.id}" aria-labelledby="t-${s.id}"><h3 id="t-${s.id}">${s.nome}</h3>
+<ul class="lj-grade${s.kits.length === 1 ? ' lj-uma' : ''}">${s.kits.map((k) => cartao(k, ligada, ehPacote(k) ? `<span class="lj-economia">${preco(economia(kits, k).valor)} a menos que um por um</span>` : '')).join('')}</ul></section>`).join('\n')}
+</section>`;
+}
+
+// imagem da skill: a do catálogo ("imagem": "x.webp", com x.card.webp ao lado, na pasta do kit) ou, enquanto não houver, a capa do kit
+function fotoSkill(kit, s, compacta) {
+  if (!s.imagem) return `<img src="${midia(`fotos/${kit.slug}/capa.card.webp`)}" width="600" height="600" alt="" loading="lazy" decoding="async">`;
+  const grande = `fotos/${kit.slug}/${s.imagem}`;
+  const card = grande.replace(/\.webp$/, '.card.webp');
+  const tamanho = compacta ? '' : ` srcset="${midia(card)} 600w, ${midia(grande)} 1200w" sizes="(max-width: 760px) 92vw, 380px"`;
+  return `<img src="${midia(card)}"${tamanho} width="600" height="600" alt="${esc(s.alt || `Exemplo da skill ${s.nome}`)}" loading="lazy" decoding="async">`;
+}
+
+// um bloco por skill: imagem, nome, o que entrega e exemplo de pedido. compacta: miniatura ao lado (pacote)
+function blocos(kit, nivel, compacta) {
+  return `<ul class="lj-skills${compacta ? ' lj-compacta' : ''}">${kit.skills.map((s) => `<li class="lj-skill${s.imagem ? ' lj-com-foto' : ''}">${fotoSkill(kit, s, compacta)}
+<div><h${nivel}>${esc(s.nome || s.titulo)}</h${nivel}>${s.nome ? `<p class="lj-entrega">${esc(s.titulo)}</p>` : ''}<p class="lj-pedir"><span>Exemplo de pedido</span>“${esc(s.exemplo)}”</p></div></li>`).join('')}</ul>`;
+}
+
 function indice(kits, ligada) {
-  const e = economia(kits);
+  const combo = kits.find((k) => k.id === 'combo');
+  const pacotes = kits.filter(ehPacote);
   const t = totais(kits);
-  const descricao = 'Kits em PDF com skills em português para ChatGPT, Gemini, Claude e outras IAs: vender online, atender clientes, procurar emprego, dar aula e fazer vídeo curto. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
+  const descricao = 'Kits em PDF com skills em português para ChatGPT, Gemini, Claude e outras IAs: vídeo curto, mascote, app de hábito, vendas, atendimento, emprego e aula. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
   return pagina(cabeca({
     titulo: 'Kits de skills de IA, em português · DC Solutions', descricao, url: `${LOJA}/`,
-    imagem: `${LOJA}/assets/v4/skills/${capa(e.combo).arquivo}`,
+    imagem: `${LOJA}/assets/v4/skills/${capa(combo).arquivo}`,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: endereco(k), name: k.nome })) }],
   }), `<main id="content" class="sk">
 <div class="wrap">
@@ -220,12 +287,10 @@ function indice(kits, ligada) {
 ${banner('a', 'lj-destaque-foto', ' fetchpriority="high"')}
 <div><h1>Instruções prontas para a sua IA trabalhar do seu jeito</h1>
 <p class="sk-sub">${t.kits} kits e ${t.skills} skills em português, em PDF e ZIP. A partir de ${preco(Math.min(...kits.map((k) => k.centavos)))}, pagando uma vez só.</p>
-<p class="lj-botoes"><a class="btn btn-anil" href="#kits">Ver os kits</a><a class="btn btn-linha" href="/${e.combo.slug}">Os ${e.n} por ${preco(e.combo.centavos)}</a></p></div>
+<p class="lj-botoes"><a class="btn btn-anil" href="#kits">Ver os kits</a><a class="btn btn-linha" href="#pacotes">${pacotes.length} pacotes de ${preco(Math.min(...pacotes.map((p) => p.centavos)))}</a></p></div>
 </section>
 ${beneficios()}
-<section class="lj-sec" id="kits"><h2>Escolha o seu kit</h2>
-<ul class="lj-grade">${e.soltos.map((k) => cartao(k, ligada)).join('')}${cartao(e.combo, ligada, `<span class="lj-economia">${preco(e.valor)} a menos que um por um</span>`)}</ul></section>
-${faixaPacote(e)}
+${secoes(kits, ligada)}
 ${quadroPacote(kits)}
 ${passos(ligada)}
 ${garantia()}
@@ -243,37 +308,42 @@ ${l.length > 1 ? `<span class="lj-contador" aria-hidden="true">1/${l.length}</sp
 </div>`;
 }
 
-// exemplo inteiro (conteúdo nosso, já em HTML, sem style nem script)
+// exemplo inteiro (conteúdo nosso, já em HTML, sem style nem script). Sem resposta inteira, mostra o trecho do catálogo.
 function exemploInteiro(k, kits) {
-  const combo = k.id === 'combo';
-  const id = combo ? 'vendedor' : k.id;
-  const x = conteudoJson('exemplos.json')[id];
-  if (!x) throw new Error('kit sem exemplo: ' + id);
-  if (/<script|style=| on[a-z]+=/i.test(x.para_html)) throw new Error('exemplo com código: ' + id);
+  const pacote = ehPacote(k);
+  const todos = conteudoJson('exemplos.json');
+  const id = pacote ? k.kits.find((x) => todos[x]) : k.id;
+  const inteiro = todos[id];
+  const x = inteiro || { de: [k.exemplo?.de], para_html: k.exemplo?.para.map((t) => `<p>${t}</p>`).join('') };
+  if (!x.de[0] || !x.para_html) throw new Error('kit sem exemplo: ' + k.id);
+  if (/<script|style=| on[a-z]+=/i.test(x.para_html)) throw new Error('exemplo com código: ' + k.id);
   const de = kits.find((y) => y.id === id);
-  return `<section class="lj-sec lj-estreita" id="exemplo"><h2>Um exemplo inteiro</h2>
-<p class="sk-menor">Pessoas e empresas fictícias. Resposta completa, sem cortes, feita com uma skill ${combo ? `do ${esc(de.nome)}` : 'deste kit'}. O texto muda um pouco a cada pedido.</p>
-<div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p>${x.de.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="sk-resposta"><p class="sk-rotulo">A IA devolve</p>${x.para_html}</div></div></section>`;
+  return `<section class="lj-sec lj-estreita" id="exemplo"><h2>${inteiro ? 'Um exemplo inteiro' : 'Um exemplo'}</h2>
+<p class="sk-menor">Pessoas e empresas fictícias. ${inteiro ? `Resposta completa, sem cortes, feita com uma skill ${pacote ? `do ${esc(de.nome)}` : 'deste kit'}. O texto muda um pouco a cada pedido.` : 'Exemplo ilustrativo, só com trechos da resposta. A resposta da IA varia: confira antes de usar.'}</p>
+<div class="sk-exemplo"><div><p class="sk-rotulo">Você escreve</p>${x.de.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="sk-resposta"><p class="sk-rotulo">${inteiro ? 'A IA devolve' : 'Trechos do que a IA devolve'}</p>${x.para_html}</div></div></section>`;
 }
 
 const demo = () => `<section class="lj-sec lj-estreita" id="demonstracao"><h2>Veja um vídeo feito com o kit</h2>
 <figure class="sk-demo"><video controls playsinline preload="metadata" width="720" height="1280" poster="${midia('animacao-demo-poster.webp')}" aria-label="Demonstração: desenho animado curto de uma marmitaria, com legenda."><source src="${midia('animacao-demo.mp4')}" type="video/mp4"></video></figure>
-<p class="sk-menor">Demonstração feita com o modelo do kit. No Chrome do computador, o vídeo é montado quadro a quadro em 1080x1920; em computador lento, demora mais. Em navegador sem esse recurso, a gravação sai em tempo real e pode ficar menor e menos fluida.</p>
-<p>O kit entrega roteiro, descrições de imagem, legenda e texto do post. A skill de animação em código grava um vídeo com personagens, cenários, legenda, música e efeitos, direto no navegador do computador. Os personagens fazem uma vozinha de desenho, sem palavras: a fala aparece na legenda. Para os outros estilos, você usa um gerador de imagem ou vídeo à parte, que não está incluído.</p></section>`;
+<p class="sk-menor">Demonstração feita com o modelo do kit. Para gravar o seu, use Chrome ou Edge no computador. A gravação não foi testada no celular, no Safari nem no Firefox.</p>
+<p>A skill de animação em código escreve um bloco curto. Você cola na página de animação que vem no ZIP, grava a sua voz no celular se quiser e salva o vídeo, em geral em MP4. Sem voz gravada, os personagens fazem uma vozinha de desenho, sem palavras: a fala aparece na legenda. Para os outros estilos, você usa um gerador de imagem ou vídeo à parte, que não está incluído.</p></section>`;
 
 function paginaKit(k, kits, ligada) {
-  const e = economia(kits);
-  const combo = k === e.combo || k.id === 'combo';
+  const pacote = ehPacote(k);
+  const e = pacote ? economia(kits, k) : null;
+  const pacotes = pacote ? [] : pacotesDe(kits, k);
   const paginas = conteudoJson('fichas.json')[k.id].paginas;
-  const grupos = combo ? e.soltos.map((x) => ({ titulo: x.nome, skills: x.skills })) : [{ titulo: null, skills: k.skills }];
-  const n = grupos.reduce((s, g) => s + g.skills.length, 0);
-  const lista = (g) => `${g.titulo ? `<h3>${esc(g.titulo)}</h3>` : ''}<ul class="sk-skills">${g.skills.map((s) => `<li><b>${esc(s.titulo)}</b><span>Exemplo de pedido: “${esc(s.exemplo)}”</span></li>`).join('')}</ul>`;
+  const n = k.skills.length;
+  const skills = pacote
+    ? `<nav class="lj-atalhos" aria-label="Kits do pacote"><ul>${e.soltos.map((x) => `<li><a href="#kit-${x.slug}">${esc(x.nome.replace(/^Kit /, ''))}</a></li>`).join('')}</ul></nav>
+${e.soltos.map((x) => `<div class="lj-grupo" id="kit-${x.slug}"><h3>${esc(x.nome)} <small>${x.skills.length} skills · <a href="/${x.slug}">ver o kit</a></small></h3>${blocos(x, 4, true)}</div>`).join('\n')}`
+    : blocos(k, 3, k.skills.length > 6); // acima de 6, miniaturas
   const botao = ligada
     ? `<a class="btn btn-anil lj-comprar" id="comprar" href="/comprar/${k.slug}">Comprar agora</a><p class="sk-menor lj-pix">Pix · download na página do pedido</p>`
     : `<p class="sk-aviso">${INDISPONIVEL}</p>`;
-  const oferta = combo
+  const oferta = pacote
     ? `<p class="lj-economia">Um por um, os ${e.n} kits somam ${preco(e.soma)}. No pacote você paga ${preco(e.valor)} a menos (${e.pct}%), ${preco(e.porKit)} por kit.</p>`
-    : `<p class="lj-mais"><a href="/${e.combo.slug}">Por mais ${preco(e.combo.centavos - k.centavos)}, leve os ${e.n} kits</a></p>`;
+    : pacotes.map((p) => `<p class="lj-mais"><a href="/${p.combo.slug}">Por mais ${preco(p.combo.centavos - k.centavos)}, leve o ${esc(curto(p.combo))}</a></p>`).join('');
   const linhas = [
     ['Formato', 'PDF, mais ZIP com as skills'],
     ['Páginas do PDF', String(paginas)],
@@ -283,9 +353,10 @@ function paginaKit(k, kits, ligada) {
     ['Precisa de quê', 'Conta em uma IA de conversa, como ChatGPT, Gemini ou Claude (não incluída)'],
     ['Entrega', 'Download na página do pedido, depois do Pix confirmado'],
   ];
-  const outros = e.soltos.filter((x) => x !== k);
+  if (tem(k, 'animacao')) linhas.splice(-1, 0, ['Para gravar o vídeo', 'Chrome ou Edge no computador']);
+  const outros = pacote ? e.soltos : avulsos(kits).filter((x) => x !== k);
   return pagina(cabeca({
-    titulo: `${combo ? `Pacote com ${e.soltos.length} kits e ${n} skills` : `${k.nome}: ${n} skills`} em PDF para qualquer IA · DC Solutions`, descricao: k.resumo, url: endereco(k),
+    titulo: `${pacote ? k.nome : `${k.nome}: ${n} skills`} em PDF para qualquer IA · DC Solutions`, descricao: k.resumo, url: endereco(k),
     imagem: `${LOJA}/assets/v4/skills/${capa(k).arquivo}`,
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'Product', name: k.nome, description: k.resumo, image: galeria(k).map((f) => `${LOJA}/assets/v4/skills/${f.arquivo}`), sku: 'dcskills-' + k.slug, category: 'Arquivo digital (PDF)', brand: { '@type': 'Brand', name: 'DC Solutions' }, offers: offer(k, ligada) },
@@ -301,15 +372,17 @@ ${fotos(k)}
 ${botao}
 ${garantia()}
 <ul class="lj-lista"><li>${I.baixar}PDF e ZIP liberados após a confirmação</li><li>${I.pix}Cobrança pelo Asaas, em nome de DC SOLUTIONS LTDA</li></ul></aside>
-<div class="lj-resumo"><p class="sk-sub">${esc(k.resumo)}</p><ul class="lj-lista"><li>${I.uma}${n} skills prontas, em português</li><li>${I.uma}PDF de ${paginas} páginas com guia de uso</li><li>${I.uma}ZIP com as mesmas skills</li></ul>${k.id === 'animacao' ? '<p class="sk-menor">Gerador de imagem ou vídeo não incluído.</p>' : ''}</div>
+<div class="lj-resumo"><p class="sk-sub">${esc(k.resumo)}</p><ul class="lj-lista"><li>${I.uma}${n} skills prontas, em português</li><li>${I.uma}PDF de ${paginas} páginas com guia de uso</li><li>${I.uma}ZIP com as mesmas skills</li></ul>${avisos(k).map((a) => `<p class="sk-menor">${a}</p>`).join('')}</div>
 </div>
-<section class="lj-sec lj-estreita" id="recebe"><h2>O que você recebe</h2>${grupos.map(lista).join('')}</section>
+<section class="lj-sec" id="skills"><h2>As ${n} skills, uma por uma</h2>${skills}</section>
+${passos(ligada, 'Como você recebe')}
+${garantia()}
 ${k.id === 'animacao' ? demo() : ''}
 ${exemploInteiro(k, kits)}
 <section class="lj-sec lj-estreita" id="caracteristicas"><h2>Características</h2><div class="lj-tabela lj-ficha"><table><tbody>${linhas.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div></section>
-<div class="lj-estreita">${garantia()}${duvidas()}</div>
-<section class="lj-sec" id="outros"><h2>${combo ? 'Prefere um kit só?' : 'Veja também os outros kits'}</h2><ul class="lj-grade">${outros.map((x) => cartao(x, ligada)).join('')}</ul></section>
-${combo ? '' : faixaPacote(e)}
+<div class="lj-estreita">${duvidas()}</div>
+<section class="lj-sec" id="outros"><h2>${pacote ? 'Prefere um kit só?' : 'Veja também os outros kits'}</h2><ul class="lj-grade">${outros.map((x) => cartao(x, ligada)).join('')}</ul></section>
+${pacotes.length ? faixaPacote(pacotes) : ''}
 </div>
 ${ligada ? `<div class="lj-barra" hidden><span><small>${esc(k.nome)}</small><b>${preco(k.centavos)}</b></span><a class="btn btn-anil" href="/comprar/${k.slug}">Comprar</a></div>` : ''}
 </main>`, SCRIPT_PRODUTO);
@@ -334,7 +407,7 @@ ${migalhas([['Kits de skills', '/'], ['Condições']])}
 <p>Você pode usar as skills para você e no seu próprio negócio. Não pode revender nem distribuir o arquivo. Produto independente, sem vínculo com as empresas de IA citadas.</p>
 <h2 id="privacidade">Privacidade na compra</h2>
 <p>Pedimos nome (ou razão social), e-mail e CPF ou CNPJ. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF ou CNPJ não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF ou CNPJ. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
-<p>As páginas da loja (início, kits, pacote e esta) usam Microsoft Clarity, Google Analytics e Google Ads, que gravam cookies, para medir como as páginas e os anúncios funcionam. As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
+<p>As páginas da loja (início, kits, pacotes e esta) usam Microsoft Clarity, Google Analytics e Google Ads, que gravam cookies, para medir como as páginas e os anúncios funcionam. As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
 <p>Para pedir acesso, correção ou exclusão dos seus dados, escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>. A <a href="${SITE}/privacy">política de privacidade do site</a> está em inglês.</p>
 </div>
 </main>`);
