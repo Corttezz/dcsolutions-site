@@ -76,6 +76,11 @@ export function fatosCard(kits) {
   };
 }
 
+// chave CARTAO_SKILLS: muda junto todos os textos da loja que falam em meio de pagamento (quem liga é o build)
+let comCartao = false;
+export const definirCartao = (v) => { comCartao = !!v; };
+const pixOuCartao = () => (comCartao ? 'Pix ou cartão' : 'Pix');
+
 export function gravarDados(raiz, kits, compraLigada, emailLigado) {
   const dir = process.env.SKILLS_PDF_DIR || PDF_DIR_PADRAO;
   const dirZip = process.env.SKILLS_ZIP_DIR || path.join(dir, '..', 'instalaveis');
@@ -93,7 +98,7 @@ export function gravarDados(raiz, kits, compraLigada, emailLigado) {
   const dados = Object.fromEntries(kits.map((k) => [k.slug, { nome: k.nome, centavos: k.centavos, arquivo: k.arquivo, pacote: k.arquivo.replace(/(-skills)?\.pdf$/i, '-skills.zip'), skills: k.skills.length }]));
   fs.mkdirSync(path.join(raiz, 'worker'), { recursive: true });
   fs.writeFileSync(path.join(raiz, 'worker', 'skills-dados.js'),
-    '// gerado por ferramentas/build.mjs: não vai para o git\nexport const KITS = ' + JSON.stringify(dados) + ';\nexport const PDFS = ' + JSON.stringify(pdfs) + ';\nexport const ZIPS = ' + JSON.stringify(zips) + ';\n// chaves com que as páginas foram montadas\nexport const BUILD = ' + JSON.stringify({ compra: !!compraLigada, email: !!emailLigado }) + ';\n');
+    '// gerado por ferramentas/build.mjs: não vai para o git\nexport const KITS = ' + JSON.stringify(dados) + ';\nexport const PDFS = ' + JSON.stringify(pdfs) + ';\nexport const ZIPS = ' + JSON.stringify(zips) + ';\n// chaves com que as páginas foram montadas\nexport const BUILD = ' + JSON.stringify({ compra: !!compraLigada, email: !!emailLigado, cartao: comCartao }) + ';\n');
   return Object.keys(pdfs).length;
 }
 
@@ -118,7 +123,7 @@ const cardImg = (k, resto = '') => `<img src="${midia(`fotos/${k.slug}/capa.card
 const seo = (slug) => {
   const s = conteudoJson('seo.json')[slug];
   if (!s) throw new Error('página sem título e descrição: ' + slug);
-  return s;
+  return comCartao ? { ...s, descricao: s.descricao.replace('pagamento único por Pix', 'pagamento único, por Pix ou cartão') } : s;
 };
 const banner = (n, classe, resto = '') => `<img class="${classe}" src="${midia(`banner/banner-${n}.webp`)}" srcset="${midia(`banner/banner-${n}.800.webp`)} 800w, ${midia(`banner/banner-${n}.webp`)} 1536w" sizes="(max-width: 760px) 140vw, 1200px" width="1536" height="768" alt=""${resto}>`;
 const endereco = (k) => `${LOJA}/${k.slug}`;
@@ -214,8 +219,8 @@ const I = {
 
 // só o que é verdade na compra: nada de avaliação, contagem ou estoque
 const beneficios = () => `<ul class="lj-beneficios">${[
-  [I.pix, 'Pague por Pix', 'O código aparece na hora'],
-  [I.baixar, 'Baixe na própria página', 'Assim que o Pix é confirmado'],
+  comCartao ? [I.pix, 'Pague por Pix ou cartão', 'Cartão de crédito à vista'] : [I.pix, 'Pague por Pix', 'O código aparece na hora'],
+  [I.baixar, 'Baixe na própria página', comCartao ? 'Assim que o pagamento é confirmado' : 'Assim que o Pix é confirmado'],
   [I.escudo, 'Compra garantida por 7 dias', 'Desistiu, o valor volta'],
   [I.uma, 'Pagamento único', 'Sem mensalidade'],
 ].map(([i, a, b]) => `<li>${i}<span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ul>`;
@@ -230,10 +235,10 @@ const PERGUNTAS = [
   ['Posso usar no meu negócio?', 'Sim. Só não pode revender nem distribuir o arquivo.'],
   ['Para quem não serve?', 'Para quem procura um programa instalável, um curso em vídeo ou resultado garantido. A IA pode errar: confira nomes, valores e prazos antes de usar.'],
 ];
-const duvidas = () => `<section class="lj-sec" id="duvidas"><h2>Dúvidas comuns</h2><div class="lj-duvidas">${PERGUNTAS.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('')}</div><p class="sk-nota">Produto independente, sem vínculo com as empresas de IA citadas.</p></section>`;
+const duvidas = () => `<section class="lj-sec" id="duvidas"><h2>Dúvidas comuns</h2><div class="lj-duvidas">${PERGUNTAS.map(([p, r]) => `<details><summary>${p}</summary><p>${comCartao ? r.replace('Depois que o Pix é confirmado', 'Depois que o pagamento é confirmado') : r}</p></details>`).join('')}</div><p class="sk-nota">Produto independente, sem vínculo com as empresas de IA citadas.</p></section>`;
 
 const passos = (ligada, nome = 'Como funciona') => `<section class="lj-sec" id="como-funciona"><h2>${nome}</h2>${ligada
-  ? '<ol class="lj-passos"><li><b>Escolha o kit</b><span>Informe nome, e-mail e CPF ou CNPJ.</span></li><li><b>Pague por Pix</b><span>QR Code e copia e cola na página do pedido.</span></li><li><b>Baixe</b><span>O download aparece na mesma página quando o pagamento é confirmado.</span></li></ol>'
+  ? '<ol class="lj-passos"><li><b>Escolha o kit</b><span>Informe nome, e-mail e CPF ou CNPJ.</span></li>' + (comCartao ? '<li><b>Pague por Pix ou cartão</b><span>QR Code do Pix ou cartão de crédito à vista, sem sair do site.</span></li>' : '<li><b>Pague por Pix</b><span>QR Code e copia e cola na página do pedido.</span></li>') + '<li><b>Baixe</b><span>O download aparece na mesma página quando o pagamento é confirmado.</span></li></ol>'
   : `<p>${INDISPONIVEL} Você já pode ver o que vem em cada kit e os preços.</p>`}</section>`;
 
 const cartao = (k, ligada, extra = '') => `<li class="lj-card"><a href="/${k.slug}">
@@ -355,7 +360,7 @@ function paginaKit(k, kits, ligada) {
 ${e.soltos.map((x) => `<div class="lj-grupo" id="kit-${x.slug}"><h3>${esc(x.nome)} <small>${x.skills.length} skills · <a href="/${x.slug}">ver o kit</a></small></h3>${blocos(x, 4, true)}</div>`).join('\n')}`
     : blocos(k, 3, k.skills.length > 6); // acima de 6, miniaturas
   const botao = ligada
-    ? `<a class="btn btn-anil lj-comprar" id="comprar" href="/comprar/${k.slug}">Comprar agora</a><p class="sk-menor lj-pix">Pix · download na página do pedido</p>`
+    ? `<a class="btn btn-anil lj-comprar" id="comprar" href="/comprar/${k.slug}">Comprar agora</a><p class="sk-menor lj-pix">${pixOuCartao()} · download na página do pedido</p>`
     : `<p class="sk-aviso">${INDISPONIVEL}</p>`;
   const oferta = pacote
     ? `<p class="lj-economia">Um por um, os ${e.n} kits somam ${preco(e.soma)}. No pacote você paga ${preco(e.valor)} a menos (${e.pct}%), ${preco(e.porKit)} por kit.</p>`
@@ -367,7 +372,7 @@ ${e.soltos.map((x) => `<div class="lj-grupo" id="kit-${x.slug}"><h3>${esc(x.nome
     ['Skills', String(n)],
     ['Para que serve', esc(k.resumo)],
     ['Precisa de quê', 'Conta em uma IA de conversa, como ChatGPT, Gemini ou Claude (não incluída)'],
-    ['Entrega', 'Download na página do pedido, depois do Pix confirmado'],
+    ['Entrega', `Download na página do pedido, depois do ${comCartao ? 'pagamento' : 'Pix'} confirmado`],
   ];
   if (tem(k, 'animacao')) linhas.splice(-1, 0, ['Para gravar o vídeo', 'Chrome ou Edge no computador']);
   const outros = pacote ? e.soltos : avulsos(kits).filter((x) => x !== k);
@@ -417,28 +422,49 @@ ${migalhas([['Kits de skills', '/'], ['Condições']])}
 <h2>O que você compra</h2>
 <p>Um arquivo digital em PDF com instruções (“skills”) para usar em IAs de conversa, como ChatGPT, Gemini ou Claude, e um pacote .zip com as mesmas skills. Não há envio físico, curso nem assinatura.</p>
 <h2>Pagamento e entrega</h2>
-<p>${ligada ? 'Pagamento único por Pix.' : INDISPONIVEL + ' Quando abrir, o pagamento é único, por Pix.'} O download é liberado na página do pedido depois que o pagamento é confirmado.${email ? ' Depois do pagamento, enviamos por e-mail o recibo e o link do pedido.' : ''} Se perder o link, escreva para nós com o nome e o e-mail usados na compra.</p>
+<p>${ligada ? (comCartao ? 'Pagamento único, por Pix ou cartão de crédito à vista.' : 'Pagamento único por Pix.') : INDISPONIVEL + ' Quando abrir, o pagamento é único, por Pix.'} O download é liberado na página do pedido depois que o pagamento é confirmado.${email ? ' Depois do pagamento, enviamos por e-mail o recibo e o link do pedido.' : ''} Se perder o link, escreva para nós com o nome e o e-mail usados na compra.</p>
 <h2 id="garantia">Compra garantida: reembolso em até 7 dias</h2>
 <p>Você pode desistir da compra em até 7 dias corridos e receber o valor de volta, sem precisar explicar o motivo (artigo 49 do Código de Defesa do Consumidor). Escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a> com o link do pedido, ou com o nome e o e-mail usados na compra. Não envie o CPF nem o CNPJ por e-mail. Depois do reembolso, o download daquele pedido é desativado.</p>
 <h2>Uso do arquivo</h2>
 <p>Você pode usar as skills para você e no seu próprio negócio. Não pode revender nem distribuir o arquivo. Produto independente, sem vínculo com as empresas de IA citadas.</p>
 <h2 id="privacidade">Privacidade na compra</h2>
-<p>Pedimos nome (ou razão social), e-mail e CPF ou CNPJ. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança Pix em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF ou CNPJ não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF ou CNPJ. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>
+<p>Pedimos nome (ou razão social), e-mail e CPF ou CNPJ. Eles são enviados ao Asaas, instituição de pagamento, para emitir a cobrança${comCartao ? '' : ' Pix'} em seu nome e identificar o pagamento. ${email ? 'O e-mail também é usado para enviar o recibo e o link do pedido, pelo Resend, nosso serviço de envio.' : 'O e-mail também serve para localizar a sua compra e responder a você sobre ela.'} O CPF ou CNPJ não é guardado neste site, não aparece no endereço das páginas e não vai para ferramentas de estatística. Para não gerar duas cobranças iguais, guardamos por até 1 dia um código cifrado que não permite ler o e-mail nem o CPF ou CNPJ. O Asaas e a DC Solutions (na conta do Asaas) guardam os dados da cobrança pelo tempo que as obrigações fiscais e legais exigem. A base legal é a execução do contrato de compra (artigo 7º, inciso V, da LGPD).</p>${comCartao ? `
+<p>Para pagar com cartão, pedimos também o número, a validade, o código de segurança e o nome do titular, além do CEP, do número do endereço e do telefone dele. Esses dados passam pelo nosso servidor apenas para chegar ao Asaas, junto com o endereço IP de quem compra, e não são guardados nem registrados por nós. Para limitar tentativas repetidas, guardamos por até 1 hora um código cifrado do endereço IP.</p>` : ''}
 <p>As páginas da loja (início, kits, pacotes e esta) usam Microsoft Clarity, Google Analytics e Google Ads, que gravam cookies, para medir como as páginas e os anúncios funcionam. As páginas de compra e de pedido não usam cookies de estatística nem de anúncio. O site é servido pela Cloudflare, que trata o endereço IP e dados técnicos de cada acesso para entregar as páginas e evitar abuso.</p>
 <p>Para pedir acesso, correção ou exclusão dos seus dados, escreva para <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>. A <a href="${SITE}/privacy">política de privacidade do site</a> está em inglês.</p>
 </div>
 </main>`);
 }
 
-const SCRIPT_COMPRA = `<script>(function(){var f=document.getElementById('compra'),b=f.querySelector('button'),m=document.getElementById('erro');function erro(t,c){m.textContent=t;m.hidden=false;b.disabled=false;b.textContent=b.getAttribute('data-t');var i=c&&f.elements[c];if(i){i.parentNode.insertBefore(m,i.nextSibling);i.setAttribute('aria-invalid','true');i.focus()}else{f.insertBefore(m,b)}}f.addEventListener('input',function(ev){ev.target.removeAttribute('aria-invalid');m.hidden=true});f.addEventListener('submit',function(ev){ev.preventDefault();m.hidden=true;b.disabled=true;b.textContent='Gerando o Pix…';fetch('/api/skills/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kit:f.getAttribute('data-kit'),nome:f.nome.value,email:f.email.value,cpf:f.cpf.value})}).then(function(r){return r.json()}).then(function(j){if(j.url)location.assign(j.url);else erro(j.erro||'Não deu certo. Tente de novo em instantes.',j.campo)}).catch(function(){erro('Sem conexão. Confira a internet e tente de novo.')})});window.addEventListener('pageshow',function(e){if(e.persisted){b.disabled=false;b.textContent=b.getAttribute('data-t')}})})();</script>`;
+// o envio identifica esta tela (clique duplo ou volta): fica só na memória, nada vai para o armazenamento do navegador.
+// Os campos do cartão não têm name e são apagados ao sair da página; o código de segurança, também após qualquer erro.
+const SCRIPT_COMPRA = `<script>(function(){var f=document.getElementById('compra'),b=f.querySelector('button'),m=document.getElementById('erro'),cx=document.getElementById('dados-cartao'),ver=document.getElementById('ver-pedido');var envio=window.crypto&&crypto.randomUUID?crypto.randomUUID():'e'+Date.now()+Math.random().toString(36).slice(2,12);function v(id){var e=document.getElementById(id);return e?e.value:''}function cartao(){var r=f.querySelector('input[name=meio]:checked');return!!r&&r.value==='cartao'}function rotulo(){return b.getAttribute(cartao()?'data-c':'data-t')}function ajustar(){if(cx){cx.hidden=cx.disabled=!cartao()}b.textContent=rotulo()}function limpar(){if(cx)[].forEach.call(cx.querySelectorAll('input'),function(i){i.value=''})}function erro(t,c,p){m.textContent=t;m.hidden=false;b.disabled=false;b.textContent=rotulo();var i=c&&f.elements[c];if(i){i.parentNode.insertBefore(m,i.nextSibling);i.setAttribute('aria-invalid','true');i.focus()}else{f.insertBefore(m,b)}if(ver){ver.hidden=!p;if(p)ver.firstChild.setAttribute('href',p)}}f.addEventListener('input',function(ev){ev.target.removeAttribute('aria-invalid');m.hidden=true});f.addEventListener('change',function(ev){if(ev.target.name==='meio'){m.hidden=true;ajustar()}});f.addEventListener('submit',function(ev){ev.preventDefault();m.hidden=true;if(ver)ver.hidden=true;b.disabled=true;var c=cartao(),d={kit:f.getAttribute('data-kit'),nome:f.nome.value,email:f.email.value,cpf:f.cpf.value};if(cx){d.meio=c?'cartao':'pix';d.envio=envio}if(c){d.cartao={titular:v('cartao-titular'),numero:v('cartao-numero'),validade:v('cartao-validade'),cvv:v('cartao-cvv')};d.cep=v('cep');d.numeroEndereco=v('numero-endereco');d.telefone=v('telefone')}b.textContent=c?'Processando o pagamento…':'Gerando o Pix…';fetch('/api/skills/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){if(j.url){limpar();location.assign(j.url);return}var s=document.getElementById('cartao-cvv');if(s)s.value='';erro(j.erro||'Não deu certo. Tente de novo em instantes.',j.campo,j.pedido)}).catch(function(){erro(c?'Sem conexão. Antes de pagar de novo, confira o seu e-mail e aguarde alguns minutos.':'Sem conexão. Confira a internet e tente de novo.')})});window.addEventListener('pagehide',limpar);window.addEventListener('pageshow',function(e){if(e.persisted){b.disabled=false;ajustar()}});ajustar()})();</script>`;
+
+const campo = (id, rotulo, resto) => `<label for="${id}">${rotulo}</label>\n<input id="${id}" type="text" required ${resto}>`;
+const meiosDePagamento = () => `<fieldset class="sk-meios"><legend>Como você quer pagar?</legend>
+<label class="sk-meio"><input type="radio" name="meio" value="pix" checked> Pix</label>
+<label class="sk-meio"><input type="radio" name="meio" value="cartao"> Cartão de crédito à vista</label>
+</fieldset>
+<fieldset id="dados-cartao" class="sk-cartao" hidden disabled><legend>Dados do cartão</legend>
+${campo('cartao-numero', 'Número do cartão', 'inputmode="numeric" autocomplete="cc-number" maxlength="23"')}
+<div class="sk-par"><div>${campo('cartao-validade', 'Validade (mês/ano)', 'inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="7"')}</div>
+<div>${campo('cartao-cvv', 'Código (CVV)', 'inputmode="numeric" autocomplete="cc-csc" maxlength="4"')}</div></div>
+${campo('cartao-titular', 'Nome impresso no cartão', 'autocomplete="cc-name" maxlength="100"')}
+<p class="sk-menor">O banco pede os dados do titular: use o CPF ou CNPJ e o endereço de quem é dono do cartão.</p>
+<div class="sk-par"><div>${campo('cep', 'CEP do titular', 'inputmode="numeric" autocomplete="postal-code" maxlength="9"')}</div>
+<div>${campo('numero-endereco', 'Número do endereço', 'autocomplete="off" maxlength="10"')}</div></div>
+${campo('telefone', 'Telefone com DDD', 'inputmode="tel" autocomplete="tel-national" maxlength="16"')}
+<p class="sk-menor">Os dados do cartão vão para o Asaas, instituição de pagamento. Não guardamos.</p>
+</fieldset>
+`;
 
 function comprar(k) {
-  return pagina(cabeca({ titulo: `Comprar ${k.nome} · DC Solutions`, descricao: `Compra do ${k.nome} por Pix.`, noindex: true }), `<main id="content" class="doc sk-compra lj-checkout">
+  return pagina(cabeca({ titulo: `Comprar ${k.nome} · DC Solutions`, descricao: `Compra do ${k.nome} por ${pixOuCartao()}.`, noindex: true }), `<main id="content" class="doc sk-compra lj-checkout">
 <div class="wrap">
 ${migalhas([['Kits de skills', '/'], [k.nome, `/${k.slug}`], ['Compra']])}
 <h1>Finalizar compra</h1>
 <div class="lj-duas">
-<aside class="lj-pedido" aria-label="Resumo do pedido">${cardImg(k)}<div><b>${titulo(k.nome)}</b><span>${k.skills.length} skills · PDF e ZIP</span><strong>${preco(k.centavos)}</strong><span>Pix, pagamento único</span></div>${garantia()}</aside>
+<aside class="lj-pedido" aria-label="Resumo do pedido">${cardImg(k)}<div><b>${titulo(k.nome)}</b><span>${k.skills.length} skills · PDF e ZIP</span><strong>${preco(k.centavos)}</strong><span>${pixOuCartao()}, pagamento único</span></div>${garantia()}</aside>
 <div>
 <form id="compra" method="post" data-kit="${k.slug}">
 <label for="nome">Nome completo ou razão social</label>
@@ -447,10 +473,10 @@ ${migalhas([['Kits de skills', '/'], [k.nome, `/${k.slug}`], ['Compra']])}
 <input id="email" name="email" type="email" autocomplete="email" required maxlength="150">
 <label for="cpf">CPF ou CNPJ</label>
 <input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" required maxlength="18" aria-describedby="cpf-para">
-<p id="cpf-para" class="sk-menor">O Asaas exige o CPF ou CNPJ para emitir o Pix. Ele não fica guardado neste site.</p>
-<p id="erro" class="sk-erro" role="alert" hidden></p>
-<button class="btn btn-anil" type="submit" data-t="Gerar o Pix de ${reais(k.centavos)}">Gerar o Pix de ${reais(k.centavos)}</button>
-</form>
+<p id="cpf-para" class="sk-menor">O Asaas exige o CPF ou CNPJ para ${comCartao ? 'fazer a cobrança' : 'emitir o Pix'}. Ele não fica guardado neste site.</p>
+${comCartao ? meiosDePagamento() : ''}<p id="erro" class="sk-erro" role="alert" hidden></p>
+<button class="btn btn-anil" type="submit" data-t="Gerar o Pix de ${reais(k.centavos)}"${comCartao ? ` data-c="Pagar ${reais(k.centavos)} no cartão"` : ''}>Gerar o Pix de ${reais(k.centavos)}</button>
+${comCartao ? '<p id="ver-pedido" class="sk-ver" hidden><a class="btn btn-linha">Ver o meu pedido</a></p>\n' : ''}</form>
 <noscript><p class="sk-erro">Para comprar, ative o JavaScript do navegador.</p></noscript>
 <p class="sk-menor">Ao continuar, você concorda com as <a href="/condicoes">condições da compra</a>, com reembolso em até 7 dias, e com o <a href="/condicoes#privacidade">uso dos seus dados</a>.</p>
 </div>
@@ -460,7 +486,7 @@ ${migalhas([['Kits de skills', '/'], [k.nome, `/${k.slug}`], ['Compra']])}
 }
 
 // casca da página do pedido: o Worker troca [[CONTEUDO]] pelo estado consultado no Asaas
-const SCRIPT_PEDIDO = `<script>(function(){function copia(id,campo){var b=document.getElementById(id);if(!b)return;b.addEventListener('click',function(){var t=campo?document.getElementById(campo).value:location.href;navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado'},function(){if(campo)document.getElementById(campo).select()})})}copia('copiar-pix','pix');copia('copiar-link','link');var e=document.getElementById('estado');if(!e||e.getAttribute('data-e')!=='aguardando')return;var n=0,t;function conferir(){return fetch(location.pathname+'/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var mudou=j.estado&&j.estado!=='aguardando'&&j.estado!=='erro';if(mudou){history.scrollRestoration='manual';location.reload()}return mudou?'mudou':j.estado},function(){return'erro'})}function proxima(){clearTimeout(t);if(++n>70)return;t=setTimeout(function(){conferir().then(function(r){if(r!=='mudou')proxima()})},n<12?8000:30000)}function retomar(){n=0;proxima();return conferir()}document.addEventListener('visibilitychange',function(){if(!document.hidden)retomar()});var b=document.getElementById('conferir'),a=document.getElementById('conferido');if(b)b.addEventListener('click',function(){b.disabled=true;a.textContent='Conferindo…';retomar().then(function(r){if(r==='mudou')return;b.disabled=false;a.textContent=r==='aguardando'?'O pagamento ainda não foi confirmado. Tente de novo em instantes.':'Não foi possível conferir agora. Tente de novo em instantes.'})});proxima()})();</script>`;
+const SCRIPT_PEDIDO = `<script>(function(){function copia(id,campo){var b=document.getElementById(id);if(!b)return;b.addEventListener('click',function(){var t=campo?document.getElementById(campo).value:location.href;navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado'},function(){if(campo)document.getElementById(campo).select()})})}copia('copiar-pix','pix');copia('copiar-link','link');var e=document.getElementById('estado');var agora=e&&e.getAttribute('data-e');if(['aguardando','em_analise','conferindo'].indexOf(agora)<0)return;var n=0,t;function conferir(){return fetch(location.pathname+'/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var mudou=j.estado&&j.estado!==agora&&j.estado!=='erro';if(mudou){history.scrollRestoration='manual';location.reload()}return mudou?'mudou':j.estado},function(){return'erro'})}function proxima(){clearTimeout(t);if(++n>70)return;t=setTimeout(function(){conferir().then(function(r){if(r!=='mudou')proxima()})},n<12?8000:30000)}function retomar(){n=0;proxima();return conferir()}document.addEventListener('visibilitychange',function(){if(!document.hidden)retomar()});var b=document.getElementById('conferir'),a=document.getElementById('conferido');if(b)b.addEventListener('click',function(){b.disabled=true;a.textContent='Conferindo…';retomar().then(function(r){if(r==='mudou')return;b.disabled=false;a.textContent=r==='aguardando'?'O pagamento ainda não foi confirmado. Tente de novo em instantes.':'Não foi possível conferir agora. Tente de novo em instantes.'})});proxima()})();</script>`;
 
 const cascaPedido = () => pagina(cabeca({ titulo: 'Seu pedido · DC Solutions', descricao: 'Página do pedido.', noindex: true }), `<main id="content" class="doc sk-compra">
 <div class="wrap">
@@ -551,7 +577,7 @@ export function llmsLoja(kits, ligada) {
 
 > Loja da DC SOLUTIONS LTDA (Brasil) com skills em português: textos de instruções que ensinam uma IA de conversa a fazer uma tarefa sempre do mesmo jeito. São ${t.kits} kits e ${t.skills} skills, para usar no ChatGPT, no Claude, no Gemini e em outras IAs de conversa. Produto independente, sem vínculo com as empresas de IA citadas.
 
-${ligada ? 'Pagamento único por Pix, sem mensalidade.' : INDISPONIVEL} A conta na IA não está incluída.
+${ligada ? `Pagamento único${comCartao ? ', por Pix ou cartão de crédito à vista' : ' por Pix'}, sem mensalidade.` : INDISPONIVEL} A conta na IA não está incluída.
 
 ## Kits
 
@@ -567,7 +593,7 @@ ${kits.filter(ehPacote).map(item).join('')}
 ## Formato, entrega e garantia
 
 - Cada compra traz um PDF com guia de uso e um ZIP com as mesmas skills.
-- O download é liberado na página do pedido, depois do Pix confirmado.
+- O download é liberado na página do pedido, depois do ${comCartao ? 'pagamento' : 'Pix'} confirmado.
 - Desistência em até 7 dias corridos, com o valor de volta: ${LOJA}/condicoes#garantia
 - Contato: contato@dcsolutions.app
 
@@ -581,6 +607,6 @@ ${GUIAS.guias.map((g) => `- [${g.h1}](${LOJA}/guias/${g.slug}): ${g.descricao}\n
 `;
 }
 
-export const llmsSkills = (kits, ligada) => `\n## Guides about AI skills (in Portuguese)\n\n${GUIAS.guias.map((g) => `- [${g.h1}](${LOJA}/guias/${g.slug}): ${g.descricao}\n`).join('')}\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for any AI chat assistant (ChatGPT, Gemini, Claude and others), sold by DC Solutions at skills.dcsolutions.app. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with any AI company.\n\n- [All skill kits](${LOJA}/)\n` +
+export const llmsSkills = (kits, ligada) => `\n## Guides about AI skills (in Portuguese)\n\n${GUIAS.guias.map((g) => `- [${g.h1}](${LOJA}/guias/${g.slug}): ${g.descricao}\n`).join('')}\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for any AI chat assistant (ChatGPT, Gemini, Claude and others), sold by DC Solutions at skills.dcsolutions.app. ${ligada ? `Paid once by ${comCartao ? 'Pix or credit card' : 'Pix'}; refund within 7 days by email.` : 'Purchase on this website is not open yet.'} Independent product, not affiliated with any AI company.\n\n- [All skill kits](${LOJA}/)\n` +
   kits.map((k) => `- [${k.nome}](${endereco(k)}): ${reais(k.centavos)}. ${k.resumo}\n`).join('') +
   `- [Purchase terms, refund and privacy](${LOJA}/condicoes)\n`;

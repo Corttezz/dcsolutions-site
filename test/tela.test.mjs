@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
 import worker from '../worker/index.js';
-import { KITS } from '../worker/skills-dados.js';
+import { BUILD, KITS } from '../worker/skills-dados.js';
 import { mundo, RAIZ } from '../ferramentas/mock-skills.mjs';
 
 const O = 'https://dcsolutions.app';
@@ -22,7 +22,7 @@ async function abrir(navegador, m) {
     const u = new URL(q.url());
     if (u.protocol === 'data:') return q.continue();
     if (u.origin !== O && u.origin !== L) return q.abort();
-    const r = await worker.fetch(new Request(u, { method: q.method(), headers: { ...q.headers(), origin: u.origin }, body: q.postData() }), m.env);
+    const r = await worker.fetch(new Request(u, { method: q.method(), headers: { ...q.headers(), origin: u.origin, 'cf-connecting-ip': '192.0.2.1' }, body: q.postData() }), m.env);
     q.respond({ status: r.status, headers: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()) });
   });
   return p;
@@ -94,6 +94,35 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
       await p.keyboard.type('1');
       assert.ok(await p.$eval('#erro', (e) => e.hidden), 'o erro antigo continua na tela');
     }
+  });
+
+  await t.test('compra com cartão: campos aparecem, erro no campo, CVV apagado, nada no armazenamento e pedido pago', { skip: !(comCompra && BUILD.cartao) && 'build sem cartão' }, async () => {
+    const violacoes = [];
+    p.on('console', (msg) => { if (/Content Security Policy/i.test(msg.text())) violacoes.push(msg.text()); });
+    for (const width of [390, 1280]) {
+      await p.setViewport({ width, height: 844 });
+      await p.goto(L + '/comprar/vendedor');
+      assert.ok(await p.$eval('#dados-cartao', (e) => e.hidden && e.disabled));
+      assert.match(await p.$eval('#compra button', (e) => e.textContent), /Gerar o Pix/);
+      await p.click('input[value="cartao"]');
+      assert.match(await p.$eval('#compra button', (e) => e.textContent), /Pagar R\$ 29,90 no cartão/);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rolagem lateral ' + width);
+      await legiveis('cartão ' + width);
+    }
+    const dados = { nome: 'Maria de Teste', email: 'cartao@example.com', cpf: '52998224725', 'cartao-numero': '4539656048392220', 'cartao-validade': '12/35', 'cartao-cvv': '737', 'cartao-titular': 'CLIENTE RECUSADO', cep: '01310100', 'numero-endereco': '100', telefone: '11988887777' };
+    for (const [id, v] of Object.entries(dados)) await p.type('#' + id, v);
+    await p.click('#compra button');
+    await p.waitForSelector('#erro:not([hidden])');
+    assert.match(await p.$eval('#erro', (e) => e.textContent), /não foi aprovado/);
+    assert.equal(await p.$eval('#cartao-cvv', (e) => e.value), '');
+    await p.$eval('#cartao-titular', (e) => { e.value = 'MARIA DE TESTE'; });
+    await p.type('#cartao-cvv', '737');
+    await Promise.all([p.waitForNavigation(), p.click('#compra button')]);
+    assert.ok(await p.$('a[href$="/pdf"]'));
+    assert.deepEqual(await p.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
+    await p.goBack();
+    assert.equal(await p.$eval('#cartao-numero', (e) => e.value), '', 'voltar não traz o número');
+    assert.deepEqual(violacoes, []);
   });
 
   await t.test('loja no celular e no computador: botão na primeira tela, galeria, barra fixa e sem rolagem lateral', async () => {

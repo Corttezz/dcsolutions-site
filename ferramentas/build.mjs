@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { lerPosts, paginaPost, paginaIndice, INDEXNOW_KEY } from './blog.mjs';
-import { lerKits, totais, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills, llmsLoja, LOJA, GUIAS } from './skills.mjs';
+import { lerKits, totais, gravarDados, definirCartao, fatosCard, paginasSkills, urlsSkills, llmsSkills, llmsLoja, LOJA, GUIAS } from './skills.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = path.join(R, 'src');
@@ -85,6 +85,9 @@ const VARS = JSON.parse(fs.readFileSync(path.join(R, 'wrangler.jsonc'), 'utf8').
 const COMPRA = (process.env.COMPRA_SKILLS ?? VARS.COMPRA_SKILLS) === '1';
 // EMAIL_SKILLS desligado: nenhuma página promete recibo nem kit por e-mail
 const EMAIL = (process.env.EMAIL_SKILLS ?? VARS.EMAIL_SKILLS) === '1';
+// CARTAO_SKILLS: cartão na página de compra. Sem a compra ligada não existe.
+const CARTAO = (process.env.CARTAO_SKILLS ?? VARS.CARTAO_SKILLS) === '1' && COMPRA;
+definirCartao(CARTAO);
 const KITS = lerKits(R);
 gravarDados(R, KITS, COMPRA, EMAIL);
 PAGINAS.push(...paginasSkills(KITS, COMPRA, EMAIL));
@@ -94,17 +97,18 @@ const FATOS_SK = fatosCard(lerKits(R));
 const SK = totais(KITS);
 const QTD = `${SK.kits} kits, ${SK.skills} skills`;
 const FAQ_VENDA = COMPRA
-  ? 'Yes, one thing: skill kits (' + QTD + '), PDF files in Portuguese with ready-made instructions for any AI chat assistant, at skills.dcsolutions.app. Payment is by Pix, with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
+  ? 'Yes, one thing: skill kits (' + QTD + '), PDF files in Portuguese with ready-made instructions for any AI chat assistant, at skills.dcsolutions.app. Payment is by ' + (CARTAO ? 'Pix or credit card' : 'Pix') + ', with a refund within 7 days by email. The other products are sold on their own websites, with their own terms.'
   : 'Not at the moment. This site shows our skill kits (' + QTD + ', PDF files in Portuguese, at skills.dcsolutions.app), but purchase here is not open yet. The other products are sold on their own websites, with their own terms.';
 const TERMOS_VENDA = COMPRA
-  ? 'The skill kits are sold here: PDF files in Portuguese with instructions for any AI chat assistant, paid once by Pix and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
+  ? 'The skill kits are sold here: PDF files in Portuguese with instructions for any AI chat assistant, paid once by ' + (CARTAO ? 'Pix or credit card' : 'Pix') + ' and downloaded on the order page. You can cancel within 7 days and get your money back by writing to <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.'
   : 'The skill kits are shown here, and purchase is not open yet. When it opens, they are PDF files in Portuguese with instructions for any AI chat assistant, with a 7-day refund by email at <a href="mailto:contato@dcsolutions.app">contato@dcsolutions.app</a>.';
 const ABOUT_VENDA = 'It does not sell services. ' + (COMPRA
-  ? 'The only thing sold on this website is our <a href="' + LOJA + '/" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese paid by Pix.'
+  ? 'The only thing sold on this website is our <a href="' + LOJA + '/" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese paid by ' + (CARTAO ? 'Pix or credit card' : 'Pix') + '.'
   : 'This website also shows our <a href="' + LOJA + '/" hreflang="pt-BR">skill kits</a>, PDF files in Portuguese; purchase here is not open yet.') + ' The other products have their own websites, terms of use and privacy policies.';
 const PRIVACIDADE_EMAIL = EMAIL
   ? 'Your email address is also used to send you the receipt and the order link, through Resend, our email service.'
   : 'Your email address is also used to find your purchase and to answer you about it.';
+const PRIVACIDADE_CARTAO = 'If you pay by card, we also ask for the card number, expiry date, security code and name on the card, plus the cardholder’s postal code, address number and phone number. They pass through our server only to reach Asaas, together with your IP address, and we do not store or log them; to limit repeated attempts we keep a keyed code of the IP address for up to 1 hour. ';
 const RODAPE_KITS = KITS.map((k) => `<li><a href="${LOJA}/${k.slug}">${k.nome}</a></li>`).join('');
 // JSON-LD da v3: logo novo, as 5 marcas (PartiuGringa e Grimoire sem URL) e quem faz (só o nome, sem links)
 const jsonldV3 = JSON.stringify({
@@ -189,6 +193,8 @@ for (const [src, dst, rod, v3, legado] of PAGINAS) {
     .replaceAll('{{TERMOS_VENDA}}', TERMOS_VENDA)
     .replaceAll('{{ABOUT_VENDA}}', ABOUT_VENDA)
     .replaceAll('{{KITS_EMAIL}}', PRIVACIDADE_EMAIL)
+    .replaceAll('{{KITS_COBRANCA}}', CARTAO ? 'charge you by Pix or credit card' : 'issue the Pix charge')
+    .replaceAll('{{KITS_CARTAO}}', CARTAO ? PRIVACIDADE_CARTAO : '')
     .replaceAll('{{KITS_STATUS}}', COMPRA ? 'Live' : 'Not on sale yet')
     .replaceAll('{{CABECA_JS}}', cab)
     .replaceAll('{{CORPO_JS}}', corpo)
@@ -208,10 +214,11 @@ for (const [src, dst, rod, v3, legado] of PAGINAS) {
 // hashes da CSP a partir dos arquivos FINAIS
 const h = (s) => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";
 const scr = new Set();
+const scrCompra = new Set(); // só os scripts das páginas de compra e pedido ('priv')
 const sty = new Set();
-for (const [, f] of PAGINAS) {
+for (const [, f, , tipo] of PAGINAS) {
   const s = fs.readFileSync(path.join(D, f), 'utf8');
-  for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) scr.add(h(m[1]));
+  for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) { scr.add(h(m[1])); if (tipo === 'priv') scrCompra.add(h(m[1])); }
   for (const m of s.matchAll(/<style>([\s\S]*?)<\/style>/g)) sty.add(h(m[1]));
 }
 
@@ -282,6 +289,20 @@ const csp = [
   "frame-ancestors 'none'",
   'upgrade-insecure-requests',
 ].join('; ');
+// Compra e pedido (onde o cartão é digitado): nenhum script, imagem, conexão ou quadro de terceiros.
+const cspCompra = [
+  "default-src 'none'",
+  `script-src ${[...scrCompra].join(' ')}`,
+  `style-src ${[...sty].join(' ')}`,
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
 fs.mkdirSync(path.join(R, 'worker'), { recursive: true });
-fs.writeFileSync(path.join(R, 'worker', 'csp.js'), '// gerado por ferramentas/build.mjs\nexport const CSP = ' + JSON.stringify(csp) + ';\n');
+fs.writeFileSync(path.join(R, 'worker', 'csp.js'), '// gerado por ferramentas/build.mjs\nexport const CSP = ' + JSON.stringify(csp) + ';\nexport const CSP_COMPRA = ' + JSON.stringify(cspCompra) + ';\n');
 console.log('dist ok; scripts', scr.size, 'styles', sty.size);
