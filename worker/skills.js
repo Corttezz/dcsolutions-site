@@ -138,7 +138,8 @@ async function criarPedido(req, env, url) {
   const jaGerando = async (id, noCartao = meio === 'cartao') => json(409, { pedido: id ? await endereco(id) : undefined, erro: noCartao ? 'Este pagamento já está sendo processado. Aguarde alguns segundos.' : 'O seu Pix já está sendo gerado. Aguarde alguns segundos e tente de novo.' });
   const jaExiste = () => json(409, { erro: 'Já há um pagamento deste kit com esses dados. Não pague de novo: veja o seu e-mail ou escreva para contato@dcsolutions.app.' });
   const semResposta = async (id) => json(502, { pedido: id && (await endereco(id)), erro: 'Não recebemos a resposta do pagamento. Não pague de novo agora: aguarde alguns minutos e confira o pedido.' });
-  const reservar = (outro) => fila(env, 'reservar', { chave, kit, centavos, meio, envio, outro });
+  const vistos = []; // pedidos deste comprador já conferidos e sem nada a pagar por eles
+  const reservar = () => fila(env, 'reservar', { chave, kit, centavos, meio, envio, outros: vistos });
   let uuid;
   let cobrando = false;
   let cancelado = ''; // aviso para quando o Pix aberto foi cancelado e o cartão não passou
@@ -146,9 +147,13 @@ async function criarPedido(req, env, url) {
     if (cartao && !(await fila(env, 'tentarCartao', { ip: await hmac(env.PEDIDO_SEGREDO, 'ip|' + ip) })).ok) {
       return json(429, { erro: 'Muitas tentativas com cartão. Aguarde um pouco ou pague por Pix.' });
     }
-    let r = await reservar();
-    if (r.ocupado) return jaGerando(r.mesmo ? r.uuid : null, r.cartao || meio === 'cartao');
-    if (r.existente) {
+    let r;
+    // pode haver dois pedidos anteriores (um Pix pago há pouco e outro aberto depois): confere um de cada vez
+    for (;;) {
+      r = await reservar();
+      if (r.ocupado) return jaGerando(r.mesmo ? r.uuid : null, r.cartao || meio === 'cartao');
+      if (!r.existente) break;
+      if (vistos.length === 2) return jaGerando();
       const antes = await consultar(env, { uuid: r.uuid, centavos });
       // cartão sem resposta: confere no Asaas antes de deixar cobrar de novo
       if (r.incerto) {
@@ -179,10 +184,8 @@ async function criarPedido(req, env, url) {
         uuid = r.uuid;
         cancelado = ' O Pix que estava aberto foi cancelado: para pagar por Pix, gere um novo.';
       } else if (aberto) return r.mesmo ? irPara(r.uuid) : jaExiste();
-      if (!uuid) {
-        r = await reservar(r.uuid);
-        if (!r.uuid || r.existente) return jaGerando();
-      }
+      if (uuid) break;
+      vistos.push(r.uuid);
     }
     uuid ||= r.uuid;
     // cliente sempre novo: nunca se busca nem se reaproveita cliente por CPF ou e-mail na conta dividida
