@@ -236,10 +236,10 @@
 .lj-guia h2{margin-top:40px;font-family:var(--cond);font-weight:700;font-size:28px;line-height:1.1;color:var(--anil)}
 .lj-guia p{margin-top:14px}
 .lj-guia h1+p+p{font-size:clamp(18px,1.6vw,21px)}
-.lj-guia ol,.sk .lj-guia ul:not(.lj-guias){margin-top:14px;padding-left:22px}
-.lj-guia ol{list-style:decimal}
+.lj-guia :not(.migalhas)>ol,.sk .lj-guia ul:not(.lj-guias){margin-top:14px;padding-left:22px}
+.lj-guia :not(.migalhas)>ol{list-style:decimal}
 .sk .lj-guia ul:not(.lj-guias){list-style:disc}
-.lj-guia li{margin-top:8px}
+.lj-guia :not(.migalhas)>ol>li,.lj-guia ul>li{margin-top:8px}
 .lj-guia code{overflow-wrap:anywhere}
 .lj-exemplo{margin-top:14px;padding:16px;background:#fff;border:1.5px solid var(--linha);border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .lj-guia-kit{margin-top:40px;padding:4px 20px 20px;background:#fff;border:1.5px solid var(--anil);border-radius:16px}
