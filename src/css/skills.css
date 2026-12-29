@@ -69,12 +69,14 @@
 
 .lj-pag-produto .migalhas{margin-bottom:12px}
 .lj-produto{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,8fr) minmax(280px,6fr);grid-template-areas:"fotos cabeca caixa" "fotos resumo caixa";grid-template-rows:auto 1fr;gap:0 clamp(20px,2.6vw,40px);align-items:start}
-.lj-galeria{grid-area:fotos;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;min-width:0}
-.lj-miniaturas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.lj-miniaturas button{display:block;width:64px;height:64px;padding:2px;background:#fff;border:2px solid var(--linha);border-radius:10px;cursor:pointer}
+.lj-galeria{grid-area:fotos;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0}
+.lj-miniaturas{grid-row:2;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.lj-miniaturas:has(li:nth-child(9):last-child){grid-template-columns:repeat(9,minmax(0,1fr))}
+.lj-miniaturas li{margin:0;min-width:0}
+.lj-miniaturas button{display:block;width:100%;aspect-ratio:1;padding:2px;background:#fff;border:2px solid var(--linha);border-radius:10px;cursor:pointer}
 .lj-miniaturas button[aria-current]{border-color:var(--anil)}
-.lj-miniaturas img{width:100%;height:100%;object-fit:cover;border-radius:6px}
-.lj-palco{position:relative;grid-column:2;min-width:0}
+.lj-miniaturas img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px}
+.lj-palco{position:relative;grid-row:1;min-width:0}
 .lj-slides{list-style:none;margin:0;padding:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px;background:#fff;border:1.5px solid var(--linha)}
 .lj-slides::-webkit-scrollbar{display:none}
 .lj-slides li{flex:0 0 100%;margin:0;scroll-snap-align:start;overflow:hidden}
