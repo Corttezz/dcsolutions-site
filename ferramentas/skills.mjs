@@ -585,7 +585,7 @@ ${migalhas([['Kits de skills', '/'], ['Guias', '/guias'], ['Skill grátis de ata
 <p class="sk-menor">Em português, licença MIT, da DC Solutions</p>
 <p>Cole as anotações ou a transcrição de uma reunião e receba uma ata com decisões, tarefas, responsáveis, prazos e o que ficou em aberto, mais uma mensagem curta para o grupo.</p>
 <p>Copie o texto abaixo, cole numa conversa nova do ChatGPT, do Claude ou do Gemini e mande as anotações com a data da reunião. Para guardar na conta, veja <a href="/guias/como-instalar-skills">como instalar skills</a>.</p>
-<p><button class="btn btn-anil" id="copiar-skill" type="button">Copiar o texto</button> <a class="btn btn-linha" href="/${GRATIS}/SKILL.md" download="SKILL.md">Baixar o SKILL.md</a></p>
+<p class="lj-botoes"><button class="btn btn-anil" id="copiar-skill" type="button">Copiar o texto</button><a class="btn btn-linha" href="/${GRATIS}/SKILL.md" download="SKILL.md">Baixar o SKILL.md</a></p>
 <pre class="lj-exemplo" id="skill">${esc(ler(GRATIS_ARQUIVO))}</pre>
 <h2>Antes de usar</h2>
 <ul><li>A IA pode errar. Confira a ata e as datas antes de enviar.</li><li>Ela não grava nem transcreve a reunião: você precisa do texto.</li><li>Antes de colar, tire dados pessoais e veja se a sua empresa permite usar IA com esse conteúdo.</li></ul>
