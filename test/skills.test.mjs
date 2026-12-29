@@ -546,9 +546,9 @@ test('SEO da loja (#2338): título e descrição únicos, dados estruturados, ll
   assert.equal((await loja(m, '/8a85d1fa6de1961caec4e6d27adba135.txt')).status, 200);
 });
 
-test('guias (#2338): índice e 7 guias prontos, no sitemap e nos llms.txt, com links que existem', async () => {
+test('guias (#2338): índice e 8 guias prontos, no sitemap e nos llms.txt, com links que existem', async () => {
   const { GUIAS } = await import('../ferramentas/skills.mjs');
-  assert.equal(GUIAS.guias.length, 7);
+  assert.equal(GUIAS.guias.length, 8);
   const ler = (p) => fs.readFileSync(new URL('../dist/' + p, import.meta.url), 'utf8');
   const mapa = ler('skills/_sitemap.xml');
   const slugs = new Set(GUIAS.guias.map((g) => g.slug));
