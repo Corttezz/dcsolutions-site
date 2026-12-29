@@ -779,6 +779,20 @@ for (const [nome, comAviso] of [['com o recibo enviado', true], ['sem o aviso do
   });
 }
 
+test('Pix pago e estornado, outro Pix aberto e depois cartão: cancela o Pix e cobra o cartão, sem mensagem de "em andamento"', async () => {
+  const m = mundo();
+  const pix = await novo(m);
+  pix.cobranca.status = 'RECEIVED';
+  await aviso(m, pix.cobranca.externalReference);
+  const outro = await novo(m);
+  pix.cobranca.status = 'REFUNDED';
+  const r = await pagarCartao(m);
+  assert.equal(r.status, 200, r.erro);
+  assert.equal(r.url, outro.url);
+  assert.equal(outro.cobranca.deleted, true);
+  assert.equal(posts(m), 3);
+});
+
 test('Pix pago no instante da troca para cartão: avisa que pode já ter sido pago, sem culpar os dados', async () => {
   const m = mundo();
   await novo(m);

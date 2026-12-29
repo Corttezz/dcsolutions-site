@@ -42,16 +42,16 @@ export class Pedidos {
 
   // entre o get e o put não há chamada de rede: o Durable Object não intercala outro pedido no meio.
   // `envio` é um número sorteado pela página de compra: só quem mandou o primeiro recebe de volta o link de um pedido no cartão.
-  async reservar({ chave, kit, centavos, outro, meio, envio }) {
+  async reservar({ chave, kit, centavos, outros = [], meio, envio }) {
     const agora = Date.now();
     // Pix pago há pouco: o cartão não cobra a mesma compra, mesmo com o recibo já enviado ou outro Pix gerado depois
     const f = meio === 'cartao' ? await this.s.get('f:' + chave) : undefined;
-    if (f && agora - f.em < REPETIDO && f.uuid !== outro) {
+    if (f && agora - f.em < REPETIDO && !outros.includes(f.uuid)) {
       const p = await this.s.get('p:' + f.uuid);
       if (p) return { uuid: f.uuid, existente: true, cartao: false, mesmo: !!envio && p.envio === envio };
     }
     const d = await this.s.get('d:' + chave);
-    if (d && agora - d.criado < DIA && d.uuid !== outro) {
+    if (d && agora - d.criado < DIA && !outros.includes(d.uuid)) {
       const p = await this.s.get('p:' + d.uuid);
       if (p) {
         const cartao = p.meio === 'cartao';
