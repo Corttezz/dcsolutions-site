@@ -3,16 +3,16 @@
   "paginas": 20
  },
  "estilos": {
-  "paginas": 27
+  "paginas": 26
  },
  "equipe": {
   "paginas": 15
  },
  "personagem": {
-  "paginas": 20
+  "paginas": 16
  },
  "habito": {
-  "paginas": 20
+  "paginas": 17
  },
  "vendedor": {
   "paginas": 14
@@ -30,6 +30,6 @@
   "paginas": 69
  },
  "criacao": {
-  "paginas": 95
+  "paginas": 87
  }
 }
