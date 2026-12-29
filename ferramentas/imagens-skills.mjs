@@ -48,6 +48,8 @@ const soltos = catalogo.filter((k) => !k.kits);
 const banners = {
   a: tela(ANIL, '#ffffff', soltos.map((k, i) => livro(k, 864 + (i % 3) * 212, 87 + Math.floor(i / 3) * 202, 200, 190, 34)).join('')),
   b: tela(ANIL, '#ffffff', `<div class="a" style="left:0;top:0;zoom:.6">${recibo(1560, 384, 860, 2)}</div>`),
+  // os 5 kits do Pacote Criação, dentro da faixa que o corte do computador mostra
+  c: tela(ANIL, '#ffffff', soltos.filter((k) => catalogo.find((p) => p.id === 'criacao').kits.includes(k.id)).map((k, i) => livro(k, 864 + (i % 3) * 212, 200 + Math.floor(i / 3) * 190, 200, 178, 34)).join('')),
 };
 
 const navegador = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-gpu'] });
@@ -66,10 +68,12 @@ for (const [n, html] of Object.entries(banners)) {
   grava(`banner/banner-${n}.webp`, b);
   grava(`banner/banner-${n}.800.webp`, await reduzida(b, 800, 400));
 }
+// no celular o recibo tem imagem própria, em 4:3, para a letra ficar legível
+grava('banner/banner-b.fone.webp', await foto(tela(ANIL, '#ffffff', `<div class="a" style="left:0;top:0;zoom:.86">${recibo(35, 78, 860, 2)}</div>`), 800, 600));
 // as duas capas que aparecem na home em inglês
 for (const slug of ['vendedor', 'pacote']) {
   const capa = fs.readFileSync(path.join(SAIDA, `fotos/${slug}/1-capa.webp`));
   grava(`${slug}-capa.webp`, await reduzida(capa, 800, 800));
 }
 await navegador.close();
-console.log('2 banners e 2 capas');
+console.log('3 banners e 2 capas');
