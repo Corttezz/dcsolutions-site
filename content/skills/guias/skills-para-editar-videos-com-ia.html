@@ -1,0 +1,38 @@
+<p>Uma skill só de texto não corta o vídeo sozinha: ela organiza o roteiro, a ordem dos cortes e a legenda, e quem corta o arquivo é o seu editor. Para a IA mexer no arquivo, ela precisa de uma ferramenta que consiga rodar no seu computador, como um programa de linha de comando.</p>
+<h2>O que cada caminho faz</h2>
+<div class="lj-tabela"><table>
+<thead><tr><th scope="col">Caminho</th><th scope="col">Entrega</th><th scope="col">O que você precisa</th></tr></thead>
+<tbody>
+<tr><th scope="row">Skill de texto</th><td>Roteiro, tabela de cortes, legenda SRT, revisão</td><td>Uma IA de conversa e um editor de vídeo</td></tr>
+<tr><th scope="row">Skill com ferramenta</th><td>Um arquivo de vídeo cortado</td><td>Um agente que rode comandos no computador, como Claude Code ou Codex</td></tr>
+</tbody></table></div>
+<h2>Como editar com uma skill de texto</h2>
+<ol>
+<li>Grave o material e anote o que aparece em cada arquivo, com a duração.</li>
+<li>Cole a skill abaixo numa conversa com o ChatGPT, o Claude ou o Gemini.</li>
+<li>Envie a lista dos arquivos e o que o vídeo precisa dizer.</li>
+<li>Corte no seu editor seguindo a tabela, importe a legenda e assista tudo antes de postar.</li>
+</ol>
+<h2>Exemplo completo para copiar</h2>
+<pre class="lj-exemplo" tabindex="0">---
+name: mapa-de-cortes
+description: Transforma uma lista de gravações em um mapa de cortes com legenda. Use quando a pessoa gravou o material e quer saber o que cortar.
+---
+
+Peça a lista de arquivos, a duração de cada um, as falas e o tamanho final em segundos.
+Não invente cena que não está na lista.
+
+Entregue:
+1. Tabela: ordem, arquivo, começo, fim, o que aparece.
+2. Legenda em SRT, com no máximo duas linhas por bloco.
+3. O que ainda falta gravar, se faltar.
+
+A soma dos trechos precisa bater com o tamanho final.</pre>
+<h2>Alternativa grátis que corta o arquivo</h2>
+<p>O <a href="https://github.com/kajisho5/ffmpeg-skill/blob/main/README.pt-BR.md" rel="noopener">ffmpeg-skill</a> é um projeto aberto (licença MIT) que dá a um agente comandos para cortar, legendar e mudar o formato do vídeo com o FFmpeg, no próprio computador. Ele é de outra pessoa, não testamos e não temos vínculo. A conta do agente que você usar pode ser paga. Página consultada em 29/12/2026.</p>
+<h2>Antes de postar</h2>
+<ul>
+<li>Confira se a legenda bate com a fala.</li>
+<li>Use música que você tem permissão para usar.</li>
+<li>Assista no celular, do começo ao fim.</li>
+</ul>

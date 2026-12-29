@@ -308,6 +308,7 @@ ${secoes(kits, ligada)}
 ${quadroPacote(kits)}
 ${passos(ligada)}
 ${garantia()}
+<section class="lj-sec lj-estreita" id="guias"><h2>Guias grátis</h2>${listaGuias(GUIAS.guias)}</section>
 ${duvidas()}
 </div>
 </main>`);
@@ -395,6 +396,7 @@ ${garantia()}
 ${k.id === 'animacao' ? demo() : ''}
 ${exemploInteiro(k, kits)}
 <section class="lj-sec lj-estreita" id="caracteristicas"><h2>Características</h2><div class="lj-tabela lj-ficha"><table><tbody>${linhas.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div></section>
+${guiasDoKit(k)}
 <div class="lj-estreita">${duvidas()}</div>
 <section class="lj-sec" id="outros"><h2>${pacote ? 'Prefere um kit só?' : 'Veja também os outros kits'}</h2><ul class="lj-grade">${outros.map((x) => cartao(x, ligada)).join('')}</ul></section>
 ${pacotes.length ? faixaPacote(pacotes) : ''}
@@ -481,6 +483,8 @@ export function paginasSkills(kits, ligada, email) {
     P(indice(kits, ligada), 'skills.html'),
     ...kits.map((k) => P(paginaKit(k, kits, ligada), `skills/${k.slug}.html`)),
     P(condicoes(kits, ligada, email), 'skills/condicoes.html'),
+    P(indiceGuias(), 'skills/guias.html'),
+    ...GUIAS.guias.map((g) => P(paginaGuia(g, kits), `skills/guias/${g.slug}.html`)),
     ...(ligada ? kits.map((k) => P(comprar(k), `skills/comprar/${k.slug}.html`, 'priv')) : []),
     P(cascaPedido(), 'skills/_pedido.html', 'priv'),
     P(naoAchada(), 'skills/_404.html', 'priv'),
@@ -488,7 +492,55 @@ export function paginasSkills(kits, ligada, email) {
 }
 
 // caminhos dentro da loja ('' é a página inicial)
-export const urlsSkills = (kits) => ['', ...kits.map((k) => k.slug), 'condicoes'];
+export const urlsSkills = (kits) => ['', ...kits.map((k) => k.slug), 'condicoes', 'guias', ...GUIAS.guias.map((g) => `guias/${g.slug}`)];
+
+// Guias (#2338): metadados em content/skills/guias.json, o texto em content/skills/guias/<slug>.html
+export const GUIAS = conteudoJson('guias.json');
+const DATA_GUIAS = GUIAS.data.split('-').reverse().join('/');
+const corpoGuia = (slug) => fs.readFileSync(path.join(RAIZ, 'content/skills/guias', `${slug}.html`), 'utf8').replace(/\r\n/g, '\n');
+const guia = (slug) => GUIAS.guias.find((g) => g.slug === slug);
+const linkGuia = (g) => `<li><a href="/guias/${g.slug}">${esc(g.h1)}</a><span>${esc(g.descricao)}</span></li>`;
+const listaGuias = (lista) => `<ul class="lj-guias">${lista.map(linkGuia).join('')}</ul>`;
+
+// na página do kit: o guia do assunto (ou o que explica skills) e o índice. O guia de instalação fica de fora: a venda não promete instalação
+function guiasDoKit(kit) {
+  const doAssunto = GUIAS.guias.filter((g) => g.kit === kit.slug && g.slug !== 'como-instalar-skills');
+  const lista = doAssunto.length ? doAssunto : [guia('o-que-sao-skills-de-ia')];
+  return `<section class="lj-sec lj-estreita" id="guias"><h2>Para ler antes de comprar</h2>${listaGuias(lista)}<p><a href="/guias">Ver todos os guias</a></p></section>`;
+}
+
+function indiceGuias() {
+  const url = `${LOJA}/guias`;
+  const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Kits de skills', `${LOJA}/`], ['Guias', url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
+  return pagina(cabeca({ titulo: GUIAS.indice.titulo, descricao: GUIAS.indice.descricao, url, jsonld }), `<main id="content" class="sk"><div class="wrap lj-estreita">
+${migalhas([['Kits de skills', '/'], ['Guias']])}
+<h1>${esc(GUIAS.indice.h1)}</h1>
+<p class="sk-sub">Textos curtos, com exemplos para copiar. Servem para quem usa o ChatGPT, o Claude ou o Gemini, com ou sem kit.</p>
+${listaGuias(GUIAS.guias)}
+</div></main>`);
+}
+
+function paginaGuia(g, kits) {
+  const url = `${LOJA}/guias/${g.slug}`;
+  const k = g.kit ? kits.find((x) => x.slug === g.kit) : null;
+  const jsonld = [
+    { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.descricao, datePublished: GUIAS.data, dateModified: GUIAS.data, inLanguage: 'pt-BR', mainEntityOfPage: url, image: `${SITE}/assets/v4/og-20261113.jpg`, author: ORGANIZACAO, publisher: ORGANIZACAO },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Kits de skills', `${LOJA}/`], ['Guias', `${LOJA}/guias`], [g.h1, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+  ];
+  const oferta = k
+    ? `<aside class="lj-guia-kit"><h2>Quer isso pronto?</h2><p>O <a href="/${k.slug}">${esc(k.nome)}</a> traz ${k.skills.length} skills em português, por ${preco(k.centavos)} em pagamento único. A conta na IA não está incluída.</p></aside>`
+    : `<aside class="lj-guia-kit"><h2>Skills prontas</h2><p>Na <a href="/">loja de kits</a> há skills em português para vídeo, mascote, vendas, atendimento, currículo e aula.</p></aside>`;
+  return pagina(cabeca({ titulo: g.titulo, descricao: g.descricao, url, jsonld }), `<main id="content" class="sk"><article class="wrap lj-estreita lj-guia">
+${migalhas([['Kits de skills', '/'], ['Guias', '/guias'], [g.h1]])}
+<h1>${esc(g.h1)}</h1>
+<p class="sk-menor">Escrito pela DC Solutions em <time datetime="${GUIAS.data}">${DATA_GUIAS}</time></p>
+${corpoGuia(g.slug)}
+${oferta}
+<h2>Leia também</h2>
+${listaGuias(g.relacionados.map(guia))}
+<p class="sk-nota">Produto independente, sem vínculo com as empresas citadas.</p>
+</article></main>`);
+}
 
 // /llms.txt da loja (#2338), em português, todo tirado do catálogo
 export function llmsLoja(kits, ligada) {
@@ -519,6 +571,9 @@ ${kits.filter(ehPacote).map(item).join('')}
 - Desistência em até 7 dias corridos, com o valor de volta: ${LOJA}/condicoes#garantia
 - Contato: contato@dcsolutions.app
 
+## Guias
+
+${GUIAS.guias.map((g) => `- [${g.h1}](${LOJA}/guias/${g.slug}): ${g.descricao}\n`).join('')}
 ## Páginas
 
 - [Todos os kits](${LOJA}/)
@@ -526,6 +581,6 @@ ${kits.filter(ehPacote).map(item).join('')}
 `;
 }
 
-export const llmsSkills = (kits, ligada) => `\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for any AI chat assistant (ChatGPT, Gemini, Claude and others), sold by DC Solutions at skills.dcsolutions.app. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with any AI company.\n\n- [All skill kits](${LOJA}/)\n` +
+export const llmsSkills = (kits, ligada) => `\n## Guides about AI skills (in Portuguese)\n\n${GUIAS.guias.map((g) => `- [${g.h1}](${LOJA}/guias/${g.slug}): ${g.descricao}\n`).join('')}\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for any AI chat assistant (ChatGPT, Gemini, Claude and others), sold by DC Solutions at skills.dcsolutions.app. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with any AI company.\n\n- [All skill kits](${LOJA}/)\n` +
   kits.map((k) => `- [${k.nome}](${endereco(k)}): ${reais(k.centavos)}. ${k.resumo}\n`).join('') +
   `- [Purchase terms, refund and privacy](${LOJA}/condicoes)\n`;

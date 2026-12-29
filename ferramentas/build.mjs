@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { lerPosts, paginaPost, paginaIndice, INDEXNOW_KEY } from './blog.mjs';
-import { lerKits, totais, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills, llmsLoja, LOJA } from './skills.mjs';
+import { lerKits, totais, gravarDados, fatosCard, paginasSkills, urlsSkills, llmsSkills, llmsLoja, LOJA, GUIAS } from './skills.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = path.join(R, 'src');
@@ -240,7 +240,7 @@ const sitemap = (us, lm = {}) => '<?xml version="1.0" encoding="UTF-8"?>\n<urlse
 fs.writeFileSync(path.join(D, 'skills/_llms.txt'), llmsLoja(KITS, COMPRA));
 // a loja tem sitemap e robots próprios (o Worker serve no endereço dela)
 fs.writeFileSync(path.join(D, 'skills/_sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-  urlsSkills(KITS).map((u) => `<url><loc>${LOJA}/${u}</loc><lastmod>${u === 'condicoes' ? '2026-12-28' : '2026-12-29'}</lastmod></url>`).join('') + '</urlset>\n');
+  urlsSkills(KITS).map((u) => `<url><loc>${LOJA}/${u}</loc><lastmod>${u === 'condicoes' ? '2026-12-28' : u.startsWith('guias') ? GUIAS.data : '2026-12-29'}</lastmod></url>`).join('') + '</urlset>\n');
 fs.writeFileSync(path.join(D, 'skills/_robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${LOJA}/sitemap.xml\n`);
 // lastmod (SEO DC-11): data real da última mudança de cada página. ATUALIZE ao publicar mudança na página.
 const LASTMOD_V4 = { '': '2026-12-28', privacy: '2026-12-28', terms: '2026-12-28', about: '2026-12-28', press: '2026-11-13' };

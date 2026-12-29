@@ -23,7 +23,7 @@ const LOJA = 'https://' + HOST_LOJA;
 function paginaDaLoja(p) {
   const s = p.replace(/(\.html|\/)$/, '').slice(1);
   const m = /^(comprar\/)?([a-z]+)$/.exec(s);
-  if (s === '' || s === 'condicoes' || (m && Object.hasOwn(KITS, m[2]))) return s;
+  if (s === '' || s === 'condicoes' || /^guias(\/[a-z-]+)?$/.test(s) || (m && Object.hasOwn(KITS, m[2]))) return s;
   return null;
 }
 
