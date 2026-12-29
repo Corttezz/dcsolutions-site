@@ -1,0 +1,51 @@
+<p>Para usar uma skill em qualquer IA de conversa, cole o texto dela numa conversa nova e peça para seguir as instruções. Para guardar a skill na conta, o Claude, o ChatGPT e o Gemini têm telas próprias, e o que aparece depende do seu plano e do tipo de conta.</p>
+<p class="sk-nota">Os passos abaixo vêm das páginas oficiais de cada empresa, consultadas em 29/12/2026. Os menus mudam: se a sua tela for diferente, vale a página oficial. Não testamos o envio dos arquivos ZIP dos nossos kits nessas telas.</p>
+<h2>Resumo</h2>
+<div class="lj-tabela"><table>
+<thead><tr><th scope="col">IA</th><th scope="col">Quem tem skills</th><th scope="col">Como enviar um arquivo</th></tr></thead>
+<tbody>
+<tr><th scope="row">Claude</th><td>Planos Free, Pro, Max, Ultra, Team e Enterprise, com execução de código ligada</td><td>ZIP com a pasta da skill</td></tr>
+<tr><th scope="row">ChatGPT</th><td>Contas Business, Enterprise, Healthcare e Edu que tenham o recurso liberado</td><td>Envio pelo computador, na aba de skills</td></tr>
+<tr><th scope="row">Gemini</th><td>Contas com 18 anos ou mais; contas pessoais primeiro</td><td>SKILL.md, pasta ou ZIP, na web ou no app para Mac</td></tr>
+</tbody></table></div>
+<h2>Claude</h2>
+<ol>
+<li>Em <strong>Settings &gt; Capabilities</strong>, ligue <strong>Code execution and file creation</strong> (no layout novo aparece como <strong>Create and edit files</strong>).</li>
+<li>Deixe a skill numa pasta com o mesmo nome dela, com o SKILL.md dentro, e compacte a pasta em ZIP.</li>
+<li>Na barra lateral, clique em <strong>Plugins</strong>, depois <strong>Add</strong> e <strong>Upload plugin</strong>, e envie o ZIP.</li>
+<li>Se a sua barra lateral ainda mostra <strong>Customize</strong>: <strong>Customize &gt; Skills</strong>, botão <strong>+</strong>, <strong>Create skill</strong>, <strong>Upload a skill</strong>.</li>
+</ol>
+<p>Em contas de empresa, o administrador precisa liberar o recurso. A página oficial não traz o passo a passo de envio pelo celular. Fonte: <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" rel="noopener">Use skills in Claude</a>.</p>
+<h2>ChatGPT</h2>
+<ol>
+<li>Na barra lateral, abra <strong>Plugins</strong>.</li>
+<li>No diretório, escolha a aba <strong>Skills</strong>.</li>
+<li>Clique em <strong>Add</strong> e escolha <strong>Create with chat</strong>, <strong>Create with editor</strong> ou <strong>Upload from your computer</strong>.</li>
+</ol>
+<p>Se a opção não aparece, o seu plano ou o administrador não liberou. Nesse caso, use o texto direto na conversa. Fonte: <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt" rel="noopener">Skills in ChatGPT</a>.</p>
+<h2>Gemini</h2>
+<ol>
+<li>No computador, entre em <strong>gemini.google.com</strong>.</li>
+<li>Na barra lateral, clique em <strong>Customize</strong> (se não aparecer, clique antes em <strong>More</strong>) e depois em <strong>Skills</strong>.</li>
+<li>Clique em <strong>Create</strong> e em <strong>Upload</strong>.</li>
+<li>Escolha o SKILL.md, ou uma pasta ou ZIP que tenha o SKILL.md na pasta principal, confira e clique em <strong>Create</strong>.</li>
+</ol>
+<p>Também dá para escolher <strong>Create manually</strong> e colar nome, descrição e instruções. Fontes: <a href="https://support.google.com/gemini/answer/17094296" rel="noopener">Create &amp; manage skills</a> e <a href="https://support.google.com/gemini/answer/18560919" rel="noopener">a mudança de Gems para skills</a>.</p>
+<h2>A saída que serve em todas: colar o texto</h2>
+<ol>
+<li>Abra o SKILL.md ou o PDF e copie o texto da skill.</li>
+<li>Cole numa conversa nova e escreva: <em>siga estas instruções</em>.</li>
+<li>Responda as perguntas que a IA fizer sobre o seu caso.</li>
+</ol>
+<p>Vale no celular e no computador, em plano grátis também. A diferença é que você cola de novo em cada conversa nova.</p>
+<h2>Exemplo de ponta a ponta</h2>
+<pre class="lj-exemplo" tabindex="0">---
+name: lista-de-compras
+description: Monta a lista de compras da semana a partir do que a pessoa vai cozinhar. Use quando ela citar as refeições e quiser saber o que comprar.
+---
+
+Pergunte quantas pessoas comem e o que já tem em casa.
+Junte os ingredientes repetidos e separe por setor do mercado.
+Não inclua o que a pessoa disse que já tem.
+Entregue só a lista.</pre>
+<p>Para instalar este exemplo, salve como <code>SKILL.md</code> dentro de uma pasta chamada <code>lista-de-compras</code> e siga os passos da sua IA. Para só experimentar, cole o texto na conversa.</p>

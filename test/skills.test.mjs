@@ -544,3 +544,26 @@ test('SEO da loja (#2338): título e descrição únicos, dados estruturados, ll
   assert.doesNotMatch(txt, /crian[çc]a|infantil/i);
   assert.equal((await loja(m, '/8a85d1fa6de1961caec4e6d27adba135.txt')).status, 200);
 });
+
+test('guias (#2338): índice e 7 guias prontos, no sitemap e nos llms.txt, com links que existem', async () => {
+  const { GUIAS } = await import('../ferramentas/skills.mjs');
+  assert.equal(GUIAS.guias.length, 7);
+  const ler = (p) => fs.readFileSync(new URL('../dist/' + p, import.meta.url), 'utf8');
+  const mapa = ler('skills/_sitemap.xml');
+  const slugs = new Set(GUIAS.guias.map((g) => g.slug));
+  const paginas = [['guias', ler('skills/guias.html')], ...GUIAS.guias.map((g) => [`guias/${g.slug}`, ler(`skills/guias/${g.slug}.html`)])];
+  for (const [url, html] of paginas) {
+    assert.ok(mapa.includes(`/${url}</loc>`), url);
+    assert.ok(ler('skills/_llms.txt').includes('/guias/'));
+    assert.equal((html.match(/<h1>/g) || []).length, 1, url);
+    assert.doesNotMatch(html, /infantil|crian[çc]a/i, url);
+    assert.doesNotMatch(html, /AggregateRating|"Review"/, url);
+    for (const [, s] of html.matchAll(/href="\/guias\/([a-z-]+)"/g)) assert.ok(slugs.has(s), `${url} -> ${s}`);
+    for (const [, j] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(j);
+  }
+  for (const g of GUIAS.guias) {
+    assert.ok(ler('llms.txt').includes(`/guias/${g.slug}`), g.slug);
+    assert.equal(g.relacionados.length, 2, g.slug);
+    assert.ok(g.relacionados.every((r) => slugs.has(r) && r !== g.slug), g.slug);
+  }
+});

@@ -1,0 +1,42 @@
+<p>Uma skill de IA é um arquivo de texto com as instruções para a IA fazer uma tarefa sempre do mesmo jeito. Ela tem um nome, uma descrição que diz quando usar e o passo a passo; você escreve uma vez e reaproveita.</p>
+<h2>Skill, prompt e Gem ou GPT: qual a diferença</h2>
+<div class="lj-tabela"><table>
+<thead><tr><th scope="col">O que é</th><th scope="col">Onde fica</th><th scope="col">Quando serve</th></tr></thead>
+<tbody>
+<tr><th scope="row">Prompt</th><td>Na mensagem que você digita</td><td>Um pedido que você faz uma vez</td></tr>
+<tr><th scope="row">Skill</th><td>Num arquivo, em geral chamado SKILL.md, que pode vir com outros arquivos</td><td>Uma tarefa que se repete e tem um jeito certo de fazer</td></tr>
+<tr><th scope="row">GPT ou Gem</th><td>Num assistente separado, dentro de um serviço</td><td>Uma conversa que já começa com as instruções carregadas</td></tr>
+</tbody></table></div>
+<p>O Google anunciou que os Gems das contas pessoais passam a ser skills no Gemini (<a href="https://support.google.com/gemini/answer/18560919" rel="noopener">página oficial</a>, consultada em 29/12/2026).</p>
+<h2>O que é o SKILL.md</h2>
+<p>É o arquivo principal da skill, escrito em texto simples. No começo, entre duas linhas com três traços, ficam o <code>name</code> (nome curto, em minúsculas e com hífens) e o <code>description</code> (o que a skill faz e quando usar). Abaixo vêm as instruções, em português mesmo.</p>
+<h2>Um exemplo completo para copiar</h2>
+<p>Esta skill foi escrita para este guia. Copie, troque o que quiser e use de graça.</p>
+<pre class="lj-exemplo" tabindex="0">---
+name: recado-de-atraso
+description: Escreve o aviso a um cliente quando um prazo vai atrasar. Use quando a pessoa disser que não vai conseguir entregar na data combinada.
+---
+
+# Recado de atraso
+
+Pergunte antes, se faltar:
+1. O que foi combinado e para quando.
+2. A nova data que dá para cumprir de verdade.
+3. O motivo, em uma frase.
+
+Depois escreva a mensagem:
+- Comece pelo fato: o que vai atrasar e a nova data.
+- Diga o motivo sem culpar o cliente e sem inventar.
+- Ofereça uma saída: esperar, receber uma parte ou cancelar.
+- No máximo 6 linhas, no tom de conversa do WhatsApp.
+
+Não prometa desconto nem brinde que a pessoa não citou.
+Termine com a mensagem pronta para copiar, sem explicação depois.</pre>
+<h2>Como usar agora</h2>
+<ol>
+<li>Copie o texto acima.</li>
+<li>Cole numa conversa nova do ChatGPT, do Claude ou do Gemini e escreva: <em>siga estas instruções</em>.</li>
+<li>Conte o seu caso. Exemplo: <em>o bolo de sábado só vai ficar pronto domingo de manhã, meu forno quebrou</em>.</li>
+<li>Confira a mensagem antes de enviar.</li>
+</ol>
+<p>Para deixar a skill guardada na sua conta, veja <a href="/guias/como-instalar-skills">como instalar skills</a>.</p>
