@@ -130,7 +130,7 @@ test('telas dos kits no navegador', { timeout: 120000 }, async (t) => {
     p.on('pageerror', (e) => erros.push(e.message));
     for (const [width, height] of [[390, 844], [1280, 800]]) {
       await p.setViewport({ width, height });
-      for (const c of ['', 'condicoes', ...Object.keys(KITS), ...(comCompra ? ['comprar/pacote', 'comprar/criacao'] : [])]) {
+      for (const c of ['', 'condicoes', 'guias/melhores-skills', 'gratis/ata-de-reuniao', ...Object.keys(KITS), ...(comCompra ? ['comprar/pacote', 'comprar/criacao'] : [])]) {
         await p.goto(`${L}/${c}`);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `rolagem lateral: ${c} ${width}`);
         if (comCompra && KITS[c]) assert.ok(await p.$eval('#comprar', (a) => a.getBoundingClientRect().bottom <= innerHeight), `botão fora da primeira tela: ${c} ${width}`);

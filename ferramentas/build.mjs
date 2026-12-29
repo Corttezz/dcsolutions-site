@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { lerPosts, paginaPost, paginaIndice, INDEXNOW_KEY } from './blog.mjs';
-import { lerKits, totais, gravarDados, definirCartao, fatosCard, paginasSkills, urlsSkills, llmsSkills, llmsLoja, LOJA, GUIAS } from './skills.mjs';
+import { lerKits, totais, gravarDados, definirCartao, fatosCard, paginasSkills, urlsSkills, llmsSkills, llmsLoja, LOJA, GUIAS, GRATIS, GRATIS_ARQUIVO } from './skills.mjs';
 
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = path.join(R, 'src');
@@ -245,6 +245,8 @@ fs.writeFileSync(path.join(D, 'app-ads.txt'), fs.readFileSync(path.join(S, 'app-
 const sitemap = (us, lm = {}) => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   us.map((u) => `<url><loc>https://dcsolutions.app/${u}</loc>${lm[u] ? `<lastmod>${lm[u]}</lastmod>` : ''}</url>`).join('') + '</urlset>\n';
 fs.writeFileSync(path.join(D, 'skills/_llms.txt'), llmsLoja(KITS, COMPRA));
+fs.mkdirSync(path.join(D, 'skills', GRATIS), { recursive: true });
+fs.copyFileSync(path.join(R, GRATIS_ARQUIVO), path.join(D, 'skills', GRATIS, 'SKILL.md'));
 // a loja tem sitemap e robots próprios (o Worker serve no endereço dela)
 fs.writeFileSync(path.join(D, 'skills/_sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   urlsSkills(KITS).map((u) => `<url><loc>${LOJA}/${u}</loc><lastmod>${u === 'condicoes' ? '2026-12-28' : u.startsWith('guias') ? GUIAS.data : '2026-12-29'}</lastmod></url>`).join('') + '</urlset>\n');

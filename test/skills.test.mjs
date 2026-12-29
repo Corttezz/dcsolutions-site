@@ -569,6 +569,23 @@ test('guias (#2338): índice e 8 guias prontos, no sitemap e nos llms.txt, com l
   }
 });
 
+test('skill grátis (#2338): página, download igual ao arquivo, e nenhum link interno do guia dá 404', async () => {
+  const m = mundo();
+  const fonte = fs.readFileSync(new URL('../content/skills/gratis/ata-de-reuniao/SKILL.md', import.meta.url));
+  const pagina = await loja(m, '/gratis/ata-de-reuniao');
+  assert.equal(pagina.status, 200);
+  assert.match(await pagina.text(), /MIT License/);
+  const arq = await loja(m, '/gratis/ata-de-reuniao/SKILL.md');
+  assert.equal(arq.status, 200);
+  assert.match(arq.headers.get('Content-Disposition'), /attachment; filename="SKILL.md"/);
+  assert.deepEqual(Buffer.from(await arq.arrayBuffer()), fonte);
+  const guia = await (await loja(m, '/guias/melhores-skills')).text();
+  assert.doesNotMatch(guia, /github\.com\/Corttezz/);
+  assert.match(guia, /href="\/gratis\/ata-de-reuniao"/);
+  for (const [, h] of guia.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) assert.equal((await loja(m, h)).status, 200, h);
+  assert.ok(fs.readFileSync(new URL('../dist/skills/_sitemap.xml', import.meta.url), 'utf8').includes('/gratis/ata-de-reuniao</loc>'));
+});
+
 // ---- cartão de crédito (#2163, critério 8) ----
 
 const CARTAO = { titular: 'MARIA DE TESTE', numero: '4539 6560 4839 2220', validade: '12/35', cvv: '737' };
