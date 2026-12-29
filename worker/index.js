@@ -107,11 +107,13 @@ export default {
         const s = paginaDaLoja(p.replace(/^\/skills/, '') || '/');
         if (s !== null) return redir(LOJA + '/' + s + url.search);
       }
-      const arquivo = p.startsWith('/assets/') || /^\/[\w.-]+\.(ico|png|svg|webmanifest)$/.test(p);
+      // o .txt de 32 letras é a chave pública do IndexNow
+      const arquivo = p.startsWith('/assets/') || /^\/([\w.-]+\.(ico|png|svg|webmanifest)|[a-f0-9]{32}\.txt)$/.test(p);
       const s = paginaDaLoja(p);
       let alvo = null;
       if (arquivo) alvo = p;
       else if (p === '/robots.txt') alvo = '/skills/_robots.txt';
+      else if (p === '/llms.txt') alvo = '/skills/_llms.txt';
       else if (p === '/sitemap.xml') alvo = '/skills/_sitemap.xml';
       else if (s !== null) {
         if (p !== '/' + s) return redir(LOJA + '/' + s + url.search);

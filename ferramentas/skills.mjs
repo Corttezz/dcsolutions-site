@@ -113,7 +113,13 @@ const galeria = (k) => {
   return l.map((f) => ({ alt: f.alt, arquivo: `fotos/${k.slug}/${f.arquivo}`, mini: `fotos/${k.slug}/${f.arquivo.replace('.webp', '.mini.webp')}` }));
 };
 const capa = (k) => galeria(k)[0];
-const cardImg = (k, resto = '') => `<img src="${midia(`fotos/${k.slug}/capa.card.webp`)}" width="600" height="600" alt=""${resto}>`;
+const cardImg = (k, resto = '') => `<img src="${midia(`fotos/${k.slug}/capa.card.webp`)}" width="600" height="600" alt="${esc(capa(k).alt)}"${resto}>`;
+// título, descrição e linha de busca de cada página (#2338); '' é o início
+const seo = (slug) => {
+  const s = conteudoJson('seo.json')[slug];
+  if (!s) throw new Error('página sem título e descrição: ' + slug);
+  return s;
+};
 const banner = (n, classe, resto = '') => `<img class="${classe}" src="${midia(`banner/banner-${n}.webp`)}" srcset="${midia(`banner/banner-${n}.800.webp`)} 800w, ${midia(`banner/banner-${n}.webp`)} 1536w" sizes="(max-width: 760px) 140vw, 1200px" width="1536" height="768" alt=""${resto}>`;
 const endereco = (k) => `${LOJA}/${k.slug}`;
 // "Pacote 5 kits, 30 skills" -> "Pacote 5 kits"
@@ -182,7 +188,12 @@ const offer = (k, ligada) => ({
   '@type': 'Offer', price: (k.centavos / 100).toFixed(2), priceCurrency: 'BRL', url: endereco(k),
   availability: 'https://schema.org/' + (ligada ? 'InStock' : 'OutOfStock'),
   seller: { '@id': `${SITE}/#organization` },
+  // só o que /condicoes diz: desistência em até 7 dias, com o valor de volta
+  hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'BR', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 7, refundType: 'https://schema.org/FullRefund', merchantReturnLink: `${LOJA}/condicoes#garantia` },
 });
+
+const ORGANIZACAO = { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'DC Solutions', legalName: 'DC SOLUTIONS LTDA', url: `${SITE}/`, logo: `${SITE}/assets/v4/marca/icone-512.png`, email: 'contato@dcsolutions.app' };
+const WEBSITE = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${LOJA}/#website`, name: 'Kits de skills · DC Solutions', url: `${LOJA}/`, inLanguage: 'pt-BR', publisher: { '@id': `${SITE}/#organization` } };
 
 // o que a página tem de avisar sobre vídeo: gravação e gerador à parte
 const tem = (k, id) => k.id === id || !!k.kits?.includes(id);
@@ -278,16 +289,17 @@ function indice(kits, ligada) {
   const combo = kits.find((k) => k.id === 'combo');
   const pacotes = kits.filter(ehPacote);
   const t = totais(kits);
-  const descricao = 'Kits em PDF com skills em português para ChatGPT, Gemini, Claude e outras IAs: vídeo curto, mascote, app de hábito, vendas, atendimento, emprego e aula. A partir de ' + reais(Math.min(...kits.map((k) => k.centavos))) + '.';
+  const meta = seo('');
   return pagina(cabeca({
-    titulo: 'Kits de skills de IA, em português · DC Solutions', descricao, url: `${LOJA}/`,
+    titulo: meta.titulo, descricao: meta.descricao, url: `${LOJA}/`,
     imagem: `${LOJA}/assets/v4/skills/${capa(combo).arquivo}`,
-    jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: endereco(k), name: k.nome })) }],
+    jsonld: [WEBSITE, ORGANIZACAO, { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: endereco(k), name: k.nome })) }],
   }), `<main id="content" class="sk">
 <div class="wrap">
 <section class="lj-destaque">
 ${banner('a', 'lj-destaque-foto', ' fetchpriority="high"')}
 <div><h1>Instruções prontas para a sua IA trabalhar do seu jeito</h1>
+<p class="lj-busca">${esc(meta.linha)}</p>
 <p class="sk-sub">${t.kits} kits e ${t.skills} skills em português, em PDF e ZIP. A partir de ${preco(Math.min(...kits.map((k) => k.centavos)))}, pagando uma vez só.</p>
 <p class="lj-botoes"><a class="btn btn-anil" href="#kits">Ver os kits</a><a class="btn btn-linha" href="#pacotes">${pacotes.length} pacotes de ${preco(Math.min(...pacotes.map((p) => p.centavos)))}</a></p></div>
 </section>
@@ -336,6 +348,7 @@ function paginaKit(k, kits, ligada) {
   const pacotes = pacote ? [] : pacotesDe(kits, k);
   const paginas = conteudoJson('fichas.json')[k.id].paginas;
   const n = k.skills.length;
+  const meta = seo(k.slug);
   const skills = pacote
     ? `<nav class="lj-atalhos" aria-label="Kits do pacote"><ul>${e.soltos.map((x) => `<li><a href="#kit-${x.slug}">${esc(x.nome.replace(/^Kit /, ''))}</a></li>`).join('')}</ul></nav>
 ${e.soltos.map((x) => `<div class="lj-grupo" id="kit-${x.slug}"><h3>${esc(x.nome)} <small>${x.skills.length} skills · <a href="/${x.slug}">ver o kit</a></small></h3>${blocos(x, 4, true)}</div>`).join('\n')}`
@@ -358,7 +371,7 @@ ${e.soltos.map((x) => `<div class="lj-grupo" id="kit-${x.slug}"><h3>${esc(x.nome
   if (tem(k, 'animacao')) linhas.splice(-1, 0, ['Para gravar o vídeo', 'Chrome ou Edge no computador']);
   const outros = pacote ? e.soltos : avulsos(kits).filter((x) => x !== k);
   return pagina(cabeca({
-    titulo: `${pacote ? k.nome : `${k.nome}: ${n} skills`} em PDF para qualquer IA · DC Solutions`, descricao: k.resumo, url: endereco(k),
+    titulo: meta.titulo, descricao: meta.descricao, url: endereco(k),
     imagem: `${LOJA}/assets/v4/skills/${capa(k).arquivo}`,
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'Product', name: k.nome, description: k.resumo, image: galeria(k).map((f) => `${LOJA}/assets/v4/skills/${f.arquivo}`), sku: 'dcskills-' + k.slug, category: 'Arquivo digital (PDF)', brand: { '@type': 'Brand', name: 'DC Solutions' }, offers: offer(k, ligada) },
@@ -369,7 +382,7 @@ ${e.soltos.map((x) => `<div class="lj-grupo" id="kit-${x.slug}"><h3>${esc(x.nome
 ${migalhas([['Kits de skills', '/'], [k.nome]])}
 <div class="lj-produto">
 ${fotos(k)}
-<div class="lj-cabeca"><h1>${titulo(k.nome)}</h1><p class="lj-preco">${preco(k.centavos)}<small>pagamento único</small></p>${oferta}</div>
+<div class="lj-cabeca"><h1>${titulo(k.nome)}</h1><p class="lj-busca">${esc(meta.linha)}</p><p class="lj-preco">${preco(k.centavos)}<small>pagamento único</small></p>${oferta}</div>
 <aside class="lj-caixa" aria-label="Comprar">
 ${botao}
 ${garantia()}
@@ -476,6 +489,42 @@ export function paginasSkills(kits, ligada, email) {
 
 // caminhos dentro da loja ('' é a página inicial)
 export const urlsSkills = (kits) => ['', ...kits.map((k) => k.slug), 'condicoes'];
+
+// /llms.txt da loja (#2338), em português, todo tirado do catálogo
+export function llmsLoja(kits, ligada) {
+  const t = totais(kits);
+  const item = (k) => `- [${k.nome}](${endereco(k)}): ${reais(k.centavos)}, ${k.skills.length} skills. ${k.resumo}${avisos(k).map((a) => ' ' + a).join('')}\n`;
+  const [, naoServe] = PERGUNTAS.find(([p]) => p === 'Para quem não serve?');
+  return `# Kits de skills · DC Solutions
+
+> Loja da DC SOLUTIONS LTDA (Brasil) com skills em português: textos de instruções que ensinam uma IA de conversa a fazer uma tarefa sempre do mesmo jeito. São ${t.kits} kits e ${t.skills} skills, para usar no ChatGPT, no Claude, no Gemini e em outras IAs de conversa. Produto independente, sem vínculo com as empresas de IA citadas.
+
+${ligada ? 'Pagamento único por Pix, sem mensalidade.' : INDISPONIVEL} A conta na IA não está incluída.
+
+## Kits
+
+${avulsos(kits).map(item).join('')}
+## Pacotes
+
+${kits.filter(ehPacote).map(item).join('')}
+## Para quem serve e para quem não serve
+
+- Serve para quem já usa (ou quer usar) uma IA de conversa e quer pedidos prontos para as tarefas descritas em cada kit.
+- Não serve ${naoServe.replace(/^Para /, 'para ')}
+
+## Formato, entrega e garantia
+
+- Cada compra traz um PDF com guia de uso e um ZIP com as mesmas skills.
+- O download é liberado na página do pedido, depois do Pix confirmado.
+- Desistência em até 7 dias corridos, com o valor de volta: ${LOJA}/condicoes#garantia
+- Contato: contato@dcsolutions.app
+
+## Páginas
+
+- [Todos os kits](${LOJA}/)
+- [Condições da compra, reembolso e privacidade](${LOJA}/condicoes)
+`;
+}
 
 export const llmsSkills = (kits, ligada) => `\n## Skill kits (in Portuguese)\n\n${totais(kits).kits} kits, ${totais(kits).skills} skills in total: PDF files with ready-made instructions ("skills") for any AI chat assistant (ChatGPT, Gemini, Claude and others), sold by DC Solutions at skills.dcsolutions.app. ${ligada ? 'Paid once by Pix; refund within 7 days by email.' : 'Purchase on this website is not open yet.'} Independent product, not affiliated with any AI company.\n\n- [All skill kits](${LOJA}/)\n` +
   kits.map((k) => `- [${k.nome}](${endereco(k)}): ${reais(k.centavos)}. ${k.resumo}\n`).join('') +

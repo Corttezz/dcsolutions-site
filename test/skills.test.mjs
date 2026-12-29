@@ -7,7 +7,7 @@ import worker from '../worker/index.js';
 import { BUILD, KITS } from '../worker/skills-dados.js';
 import { montarRecibo } from '../worker/email.js';
 import { mundo, RAIZ } from '../ferramentas/mock-skills.mjs';
-import { porSecao, lerKits, totais } from '../ferramentas/skills.mjs';
+import { porSecao, lerKits, totais, reais } from '../ferramentas/skills.mjs';
 
 const O = 'https://dcsolutions.app';
 const L = 'https://skills.dcsolutions.app';
@@ -454,7 +454,7 @@ test('loja no endereço próprio: caminhos curtos, endereços antigos redirecion
     }
   }
   assert.equal((await loja(m, '/vendedor/')).headers.get('Location'), L + '/vendedor');
-  for (const p of ['/nao-existe', '/skills/_pedido', '/_pedido', '/vendedor.pdf', '/blog/', '/llms.txt', '/worker/skills-dados.js', '/constructor']) assert.equal((await loja(m, p)).status, 404, p);
+  for (const p of ['/nao-existe', '/skills/_pedido', '/_pedido', '/vendedor.pdf', '/blog/', '/worker/skills-dados.js', '/constructor']) assert.equal((await loja(m, p)).status, 404, p);
   assert.equal((await ir(m, '/skills/_404')).status, 404);
   assert.match(await (await loja(m, '/robots.txt')).text(), /Sitemap: https:\/\/skills\.dcsolutions\.app\/sitemap\.xml/);
   const mapa = await (await loja(m, '/sitemap.xml')).text();
@@ -520,4 +520,27 @@ test('faixa do pacote: a imagem acompanha os pacotes oferecidos, com versão pr�
     assert.match(faixa, new RegExp(`<source media="\\(max-width: 760px\\)" srcset="[^"]*banner-${n}\\.fone\\.webp`), slug);
     assert.match(faixa, new RegExp(`src="[^"]*banner-${n}\\.webp`), slug);
   }
+});
+
+test('SEO da loja (#2338): título e descrição únicos, dados estruturados, llms.txt e chave do IndexNow', async () => {
+  const seo = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/skills/seo.json'), 'utf8'));
+  assert.deepEqual(Object.keys(seo).sort(), ['', ...Object.keys(KITS)].sort());
+  const m = mundo();
+  const attr = (s) => s.replace(/&/g, '&amp;');
+  for (const [p, s] of Object.entries(seo)) {
+    const html = await (await loja(m, '/' + p)).text();
+    for (const t of [`<title>${attr(s.titulo)}</title>`, `name="description" content="${attr(s.descricao)}"`, `property="og:title" content="${attr(s.titulo)}"`, `property="og:description" content="${attr(s.descricao)}"`, `<p class="lj-busca">${s.linha}</p>`]) assert.ok(html.includes(t), p + ': ' + t);
+    if (p) assert.ok(s.descricao.includes(reais(KITS[p].centavos)), 'preço da descrição: ' + p);
+    const dados = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((x) => JSON.parse(x[1]));
+    assert.deepEqual(dados.map((d) => d['@type']), p ? ['Product', 'BreadcrumbList'] : ['WebSite', 'Organization', 'ItemList'], p);
+    if (p) assert.equal(dados[0].offers.hasMerchantReturnPolicy.merchantReturnDays, 7);
+    assert.doesNotMatch(JSON.stringify(dados), /aggregateRating|review/i);
+  }
+  const r = await loja(m, '/llms.txt');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('Content-Type'), /^text\/plain; charset=utf-8/);
+  const txt = await r.text();
+  for (const k of Object.keys(KITS)) assert.ok(txt.includes(`(${L}/${k}): ${reais(KITS[k].centavos)}`), k);
+  assert.doesNotMatch(txt, /crian[çc]a|infantil/i);
+  assert.equal((await loja(m, '/8a85d1fa6de1961caec4e6d27adba135.txt')).status, 200);
 });
