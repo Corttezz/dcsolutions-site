@@ -104,10 +104,17 @@ export function produto(db, P, p) {
   const lojas = has(db, 'h2h_lojas_dia') && p === 'h2h' ? q(db, 'select dia, loja, instalacoes, instalacoes_ativas, avaliacao_media from h2h_lojas_dia where dia between ? and ? order by dia', P.de, P.ate) : [];
   const utm = q(db, `select utm_source origem, utm_medium meio, utm_campaign campanha, sum(novos_pagantes) novos, sum(pedidos_pagos) pedidos, round(sum(receita_brl),2) receita, sum(cadastros) cadastros from v_utm where produto=? and dia between ? and ? group by 1,2,3 order by receita desc, cadastros desc limit 15`, p, P.de, P.ate);
   let site = [];
+  let siteInfo = null;
   if (p === 'runemoire' && has(db, 'runemoire_site_diario')) site = q(db, 'select dia, visitas, cadastros from runemoire_site_diario where dia between ? and ? order by dia', P.de, P.ate);
+  // #1616: visitas humanas do PartiuGringa (aberturas de página HTML sem robôs nem checagens nossas, analytics da Cloudflare, dia de Brasília); requisições HTTP ficam só no uptime, como dado técnico
+  if (p === 'partiugringa' && has(db, 'partiugringa_site_visitas_dia')) {
+    site = q(db, `select v.dia, v.paginas_humanas visitas, v.visitantes_humanos visitantes, v.paginas_robos robos, coalesce(f.pessoas, 0) cadastros
+      from partiugringa_site_visitas_dia v left join partiugringa_funil_dia f on f.dia = v.dia and f.etapa = 'cadastro' where v.dia between ? and ? order by v.dia`, P.de, P.ate);
+    siteInfo = { titulo: 'Visitas humanas e cadastros no site', fonte: 'partiugringa.com · Cloudflare (páginas HTML sem robôs e sem checagens nossas, dia de Brasília)' };
+  }
   let ab = [];
   if (p === 'partiugringa') ab = q(db, 'select experimento, variante, evento, tela, sum(pessoas) pessoas, sum(eventos) eventos from partiugringa_ab where dia between ? and ? group by 1,2,3,4 order by 1,2,3', P.de, P.ate);
-  return { periodo: P, produto: p, kpi: K, prev: KP, serie: serieDia(db, P.de, P.ate, p), funil, recorrencia: rec, origem, ga, seo, lojas, utm, site, ab, status: statusProduto(db, p), base: ultimoDia(db) };
+  return { periodo: P, produto: p, kpi: K, prev: KP, serie: serieDia(db, P.de, P.ate, p), funil, recorrencia: rec, origem, ga, seo, lojas, utm, site, siteInfo, ab, status: statusProduto(db, p), base: ultimoDia(db) };
 }
 
 export function ads(db, P) {
@@ -176,11 +183,12 @@ export const FONTES = [
   ['Vendas detalhe Fytform', 'fytform_vendas_detalhe_dia', 'dia', 'atualizado_em', null, 40],
   ['Pix Fytform', 'fytform_pix_dia', 'dia', 'atualizado_em', null, 1],
   ['E-mail Fytform', 'fytform_email_dia', 'dia', 'atualizado_em', null, 1],
-  ['Uptime Fytform', 'fytform_uptime_dia', 'dia', 'atualizado_em', null, 1],
+  ['Uptime Fytform', 'fytform_api_uptime_dia', 'dia', 'atualizado_em', null, 1],
   ['Churn e LTV Fytform', 'fytform_churn_ltv', 'dia', 'atualizado_em', null, 1],
   ['Pix PartiuGringa', 'partiugringa_pix_dia', 'dia', 'atualizado_em', null, 1],
   ['Uso PartiuGringa', 'partiugringa_uso_dia', 'dia', 'atualizado_em', null, 7],
-  ['Uptime PartiuGringa', 'partiugringa_uptime_dia', 'dia', 'atualizado_em', null, 1],
+  ['Uptime PartiuGringa', 'partiugringa_site_uptime_dia', 'dia', 'atualizado_em', null, 1],
+  ['Visitas humanas PartiuGringa', 'partiugringa_site_visitas_dia', 'dia', 'atualizado_em', null, 1],
   ['Vendas detalhe H2H', 'h2h_vendas_detalhe_dia', 'dia', 'atualizado_em', null, 3],
   ['Pix H2H', 'h2h_pix_dia', 'dia', 'atualizado_em', null, 1],
   ['Reembolsos H2H', 'h2h_reembolsos_dia', 'dia', 'atualizado_em', null, 1],
@@ -197,7 +205,7 @@ export const FONTES = [
   ['Páginas IQNorth', 'iqnorth_paginas_dia', 'dia', 'atualizado_em', null, 2],
   ['Coortes IQNorth', 'iqnorth_coortes', 'semana_cadastro', 'atualizado_em', null, 14],
   ['Churn e LTV IQNorth', 'iqnorth_churn_ltv', 'dia', 'atualizado_em', null, 1],
-  ['Uptime IQNorth', 'iqnorth_uptime_dia', 'dia', 'atualizado_em', null, 1],
+  ['Uptime IQNorth', 'iqnorth_site_uptime_dia', 'dia', 'atualizado_em', null, 1],
   ['Gasto Meta por posicionamento', 'midia_meta_posicionamento_dia', 'dia', 'atualizado_em', null, 1],
   ['Meta por idade e gênero', 'midia_meta_demografia_dia', 'dia', 'atualizado_em', null, 1],
   ['Meta por hora', 'midia_meta_hora_dia', 'dia', 'atualizado_em', null, 1],
@@ -299,7 +307,7 @@ export function alertas(db, ate) {
   if (tab(db, 'status_produtos')) for (const s of statusProduto(db, 'todos')) if (s.estado === 'bloqueado' || s.estado === 'pendente') add(s.estado === 'bloqueado' ? 'medio' : 'baixo', 'status', s.produto, `${nome[s.produto] || s.produto}: ${s.item.replace(/_/g, ' ')} ${s.estado}`, s.detalhe);
   try {
     const op = operacao(db, { de: ini7, ate: fim, p: 'todos' });
-    for (const u of op.uptime) if (u.total >= 6 && u.pct < 99) add(u.pct < 95 && u.total - u.ok >= 2 ? 'alto' : 'medio', 'uptime', u.produto, `${nome[u.produto]}: ${u.alvo} fora do ar às vezes`, `Disponibilidade ${u.pct}% nos últimos 7 dias (${u.ok} de ${u.total} checagens ok).`);
+    for (const u of op.uptime) if (u.total >= 6 && u.pct < 99) add(u.pct < 95 && u.total - u.ok >= 2 ? 'alto' : 'medio', 'uptime', u.produto, `${nome[u.produto]}: ${u.alvo} fora do ar às vezes`, `Disponibilidade ${u.pct}% nos últimos 7 dias (${u.ok} de ${u.total} ok).`);
     for (const e of op.email) if (e.enviados >= 10 && e.taxa_entrega != null && e.taxa_entrega < 95) add('medio', 'email', e.produto, `${nome[e.produto]}: e-mails não chegando`, `Entrega de ${e.taxa_entrega}% em 7 dias (${e.bounces} bounces).`);
     for (const x of op.pix) if (x.gerados >= 5 && x.taxa != null && x.taxa < 25) add('baixo', 'pix_taxa', x.produto, `${nome[x.produto]}: poucos Pix pagos`, `${x.pagos} pagos de ${x.gerados} gerados (${x.taxa}%) em 7 dias.`);
   } catch {}
@@ -319,12 +327,17 @@ export function operacao(db, P) {
   if (tab(db, 'partiugringa_email_dia') && (P.p === 'todos' || P.p === 'partiugringa')) for (const x of lista(`select sum(enviados) enviados, sum(erros) bounces from partiugringa_email_dia where ${W}`, de, ate)) email.push({ produto: 'partiugringa', ...x, entregues: null, abertos: null, cliques: null, taxa_entrega: null });
   if (tab(db, 'iqnorth_email_dia') && (P.p === 'todos' || P.p === 'iqnorth')) for (const x of lista(`select sum(enviados) enviados, sum(bounces) bounces, sum(abertos) abertos, sum(cliques) cliques from iqnorth_email_dia where ${W}`, de, ate)) if (x.enviados != null) email.push({ produto: 'iqnorth', ...x, entregues: null, taxa_entrega: null });
   const uptime = [];
-  if (tab(db, 'iqnorth_uptime_dia') && (P.p === 'todos' || P.p === 'iqnorth')) for (const x of lista(`select 'api' alvo, sum(checagens_ok) ok, sum(checagens_total) total, sum(latencia_media_ms*checagens_total) lat from iqnorth_uptime_dia where ${W}`, de, ate)) if (x.total) uptime.push({ produto: 'iqnorth', alvo: x.alvo, ok: x.ok, total: x.total, pct: r2(x.ok * 100 / x.total), ms: Math.round(x.lat / x.total) });
+  // #1017: uptime do IQNorth pelo analytics de Workers da Cloudflare (sem checagem periódica no site; iqnorth_uptime_dia ficou só com o histórico até 30/11)
+  if (tab(db, 'iqnorth_site_uptime_dia') && (P.p === 'todos' || P.p === 'iqnorth')) for (const x of lista(`select 'site' alvo, sum(sucesso + desconexoes) ok, sum(requisicoes) total, null ms, max(dia) ultimo from iqnorth_site_uptime_dia where ${W}`, de, ate)) if (x.total) uptime.push({ produto: 'iqnorth', ...x, pct: r2(div(x.ok * 100, x.total)) });
   const incl = (p) => P.p === 'todos' || P.p === p;
   if (tab(db, 'h2h_email_dia') && incl('h2h')) for (const x of lista(`select sum(enviados) enviados, sum(entregues) entregues, sum(abertos) abertos, sum(cliques) cliques, sum(bounces) bounces from h2h_email_dia where ${W}`, de, ate)) if (x.enviados != null) email.push({ produto: 'h2h', ...x, taxa_entrega: r2(div((x.entregues || 0) * 100, x.enviados)) });
   if (tab(db, 'h2h_uptime_dia') && incl('h2h')) for (const x of lista(`select rota alvo, sum(checagens - falhas) ok, sum(checagens) total, round(sum(latencia_media_ms * (checagens - falhas)) / nullif(sum(case when latencia_media_ms is not null then checagens - falhas end), 0)) ms, max(dia) ultimo from h2h_uptime_dia where ${W} group by rota`, de, ate)) if (x.total) uptime.push({ produto: 'h2h', ...x, pct: r2(div(x.ok * 100, x.total)) });
-  if (tab(db, 'fytform_uptime_dia') && incl('fytform')) for (const x of lista(`select 'API' alvo, sum(checagens_ok) ok, sum(checagens_total) total, round(avg(latencia_media_ms)) ms, max(dia) ultimo from fytform_uptime_dia where ${W}`, de, ate)) if (x.total) uptime.push({ produto: 'fytform', ...x, pct: r2(div(x.ok * 100, x.total)) });
-  if (tab(db, 'partiugringa_uptime_dia') && incl('partiugringa')) for (const x of lista(`select alvo, sum(ok) ok, sum(checagens) total, round(avg(latencia_media_ms)) ms, max(dia) ultimo from partiugringa_uptime_dia where ${W} group by alvo`, de, ate)) if (x.total) uptime.push({ produto: 'partiugringa', ...x, pct: r2(div(x.ok * 100, x.total)) });
+  // #1042: uptime da API do Fytform pelo analytics HTTP da Cloudflare (api.fytform.com, respostas sem 5xx), lido 1x por dia na rotina das 08:00, em fytform_api_uptime_dia;
+  // sem a tabela ou sem linha no período, o Fytform fica sem dado. fytform_uptime_dia (checagem de 5 min, #898) ficou só com o histórico até 30/11.
+  if (tab(db, 'fytform_uptime_dia') && incl('fytform')) for (const x of lista(`select 'API (checagem até 30/11)' alvo, sum(checagens_ok) ok, sum(checagens_total) total, round(avg(latencia_media_ms)) ms, max(dia) ultimo from fytform_uptime_dia where ${W} and dia <= '2026-11-30'`, de, ate)) if (x.total) uptime.push({ produto: 'fytform', ...x, pct: r2(div(x.ok * 100, x.total)) });
+  if (tab(db, 'fytform_api_uptime_dia') && incl('fytform')) for (const x of lista(`select 'API' alvo, sum(respostas_ok) ok, sum(requisicoes) total, null ms, max(dia) ultimo from fytform_api_uptime_dia where ${W} and dia >= '2026-12-01'`, de, ate)) if (x.total) uptime.push({ produto: 'fytform', ...x, pct: r2(div(x.ok * 100, x.total)) });
+  // #1039: uptime do PartiuGringa (site e API) pelo analytics HTTP da Cloudflare, lido 1x por dia na rotina das 06:00; desconexões de bots não contam como falha (partiugringa_uptime_dia ficou só com o histórico até 30/11)
+  if (tab(db, 'partiugringa_site_uptime_dia') && incl('partiugringa')) for (const x of lista(`select alvo || ' (requisições HTTP, dado técnico, não são visitas)' alvo, sum(requisicoes - erros) ok, sum(requisicoes) total, null ms, max(dia) ultimo from partiugringa_site_uptime_dia where ${W} group by 1`, de, ate)) if (x.total) uptime.push({ produto: 'partiugringa', ...x, pct: r2(div(x.ok * 100, x.total)) });
   if (tab(db, 'runemoire_site_uptime_dia') && incl('runemoire')) for (const x of lista(`select 'site' alvo, sum(sucesso) ok, sum(requisicoes) total, round(avg(checagem_ms)) ms, max(dia) ultimo from runemoire_site_uptime_dia where ${W}`, de, ate)) if (x.total) uptime.push({ produto: 'runemoire', ...x, pct: r2(div(x.ok * 100, x.total)) });
   const coortes = [];
   if (tab(db, 'fytform_coortes') && incl('fytform')) for (const x of lista('select semana_cadastro semana, cadastros, retidos, pagantes from fytform_coortes where semana_n=0 order by semana_cadastro desc limit 12')) coortes.push({ produto: 'fytform', semana: x.semana, cadastros: x.cadastros, pagantes: x.pagantes, conversao: r2(div(x.pagantes * 100, x.cadastros)), ltv_pagante: null, dias_1a_compra: null, churn: null });
