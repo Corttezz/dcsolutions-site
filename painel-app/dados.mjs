@@ -316,6 +316,29 @@ export function alertas(db, ate) {
 }
 
 // ---------- v3: operação (Pix, e-mail, uptime, coortes, lojas, uso) vinda dos Leads ----------
+// #1042: só há porcentagem se todos os dias encerrados (Brasília) do período, desde 01/12, estiverem completos.
+// Dia completo = linha gravada depois que o dia acabou (atualizado_em >= 03:00Z do dia seguinte). Hoje fica fora;
+// ontem só é exigido a partir das 08:00 de Brasília (hora da leitura diária), antes disso conta se já estiver completo.
+// Devolve null quando o período termina antes de 01/12.
+function uptimeApiFytform(db, de, ate) {
+  const INICIO = '2026-12-01';
+  if (ate < INICIO) return null;
+  const br = new Date(Date.now() - 3 * 3600e3).toISOString();
+  const ontem = addDias(br.slice(0, 10), -1), antesDas8 = br.slice(11, 13) < '08';
+  const primeiro = de > INICIO ? de : INICIO, ultimo = ate < ontem ? ate : ontem;
+  let linhas = [];
+  try { linhas = q(db, 'select dia, requisicoes, respostas_ok, atualizado_em from fytform_api_uptime_dia where dia between ? and ?', primeiro, ultimo); } catch {}
+  const completos = new Map(linhas.filter((l) => Date.parse(l.atualizado_em) >= Date.parse(`${addDias(l.dia, 1)}T03:00:00Z`)).map((l) => [l.dia, l]));
+  let ok = 0, total = 0, falta = false;
+  for (let d = primeiro; d <= ultimo; d = addDias(d, 1)) {
+    const l = completos.get(d);
+    if (l) { ok += l.respostas_ok; total += l.requisicoes; } else if (d !== ontem || !antesDas8) falta = true;
+  }
+  const base = { produto: 'fytform', alvo: 'API' };
+  if (falta || !total) return { ...base, ok: null, total: null, ms: null, ultimo: null, pct: null };
+  return { ...base, ok, total, ms: null, ultimo: [...completos.keys()].sort().pop(), pct: r2(div(ok * 100, total)) };
+}
+
 export function operacao(db, P) {
   const de = P.de, ate = P.ate, W = 'dia between ? and ?';
   const lista = (sql, ...p) => { try { return q(db, sql, ...p); } catch { return []; } };
@@ -333,9 +356,9 @@ export function operacao(db, P) {
   if (tab(db, 'h2h_email_dia') && incl('h2h')) for (const x of lista(`select sum(enviados) enviados, sum(entregues) entregues, sum(abertos) abertos, sum(cliques) cliques, sum(bounces) bounces from h2h_email_dia where ${W}`, de, ate)) if (x.enviados != null) email.push({ produto: 'h2h', ...x, taxa_entrega: r2(div((x.entregues || 0) * 100, x.enviados)) });
   if (tab(db, 'h2h_uptime_dia') && incl('h2h')) for (const x of lista(`select rota alvo, sum(checagens - falhas) ok, sum(checagens) total, round(sum(latencia_media_ms * (checagens - falhas)) / nullif(sum(case when latencia_media_ms is not null then checagens - falhas end), 0)) ms, max(dia) ultimo from h2h_uptime_dia where ${W} group by rota`, de, ate)) if (x.total) uptime.push({ produto: 'h2h', ...x, pct: r2(div(x.ok * 100, x.total)) });
   // #1042: uptime da API do Fytform pelo analytics HTTP da Cloudflare (api.fytform.com, respostas sem 5xx), lido 1x por dia na rotina das 08:00, em fytform_api_uptime_dia;
-  // sem a tabela ou sem linha no período, o Fytform fica sem dado. fytform_uptime_dia (checagem de 5 min, #898) ficou só com o histórico até 30/11.
+  // período com dia faltando ou parcial fica "sem dado" (ok, total e pct nulos; ver uptimeApiFytform). fytform_uptime_dia (checagem de 5 min, #898) ficou só com o histórico até 30/11.
   if (tab(db, 'fytform_uptime_dia') && incl('fytform')) for (const x of lista(`select 'API (checagem até 30/11)' alvo, sum(checagens_ok) ok, sum(checagens_total) total, round(avg(latencia_media_ms)) ms, max(dia) ultimo from fytform_uptime_dia where ${W} and dia <= '2026-11-30'`, de, ate)) if (x.total) uptime.push({ produto: 'fytform', ...x, pct: r2(div(x.ok * 100, x.total)) });
-  if (tab(db, 'fytform_api_uptime_dia') && incl('fytform')) for (const x of lista(`select 'API' alvo, sum(respostas_ok) ok, sum(requisicoes) total, null ms, max(dia) ultimo from fytform_api_uptime_dia where ${W} and dia >= '2026-12-01'`, de, ate)) if (x.total) uptime.push({ produto: 'fytform', ...x, pct: r2(div(x.ok * 100, x.total)) });
+  if (incl('fytform')) { const x = uptimeApiFytform(db, de, ate); if (x) uptime.push(x); }
   // #1039: uptime do PartiuGringa (site e API) pelo analytics HTTP da Cloudflare, lido 1x por dia na rotina das 06:00; desconexões de bots não contam como falha (partiugringa_uptime_dia ficou só com o histórico até 30/11)
   if (tab(db, 'partiugringa_site_uptime_dia') && incl('partiugringa')) for (const x of lista(`select alvo || ' (requisições HTTP, dado técnico, não são visitas)' alvo, sum(requisicoes - erros) ok, sum(requisicoes) total, null ms, max(dia) ultimo from partiugringa_site_uptime_dia where ${W} group by 1`, de, ate)) if (x.total) uptime.push({ produto: 'partiugringa', ...x, pct: r2(div(x.ok * 100, x.total)) });
   if (tab(db, 'runemoire_site_uptime_dia') && incl('runemoire')) for (const x of lista(`select 'site' alvo, sum(sucesso) ok, sum(requisicoes) total, round(avg(checagem_ms)) ms, max(dia) ultimo from runemoire_site_uptime_dia where ${W}`, de, ate)) if (x.total) uptime.push({ produto: 'runemoire', ...x, pct: r2(div(x.ok * 100, x.total)) });
