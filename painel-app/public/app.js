@@ -380,8 +380,8 @@ async function paginaOperacao() {
   const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   return h('div', { class: 'conteudo' },
     h('div', { class: 'nota' }, `Dados que cada produto grava por dia no banco: ${dBRfull(d.periodo.de)} a ${dBRfull(d.periodo.ate)}. Onde falta dado, o motivo aparece escrito.`),
-    sec('Disponibilidade (uptime)', 'H2H e IQNorth de hora em hora; Fytform, PartiuGringa e Runemoire pela Cloudflare (requisições HTTP: dado técnico, não são visitas)'),
-    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Alvo', v: (r) => r.alvo }, { t: 'Disponibilidade', v: (r) => r.pct, f: (r) => h('span', { class: `pill ${r.pct >= 99 ? 'ok' : r.pct >= 95 ? 'warn' : 'bad'}` }, pct(r.pct, 2)) }, { t: 'Checagens / requisições', v: (r) => r.total, f: (r) => `${num(r.ok)} de ${num(r.total)}` }, { t: 'Latência média', v: (r) => r.ms, f: (r) => (r.ms == null ? '—' : `${num(r.ms)} ms`) }], d.uptime, 'Sem checagens no período.'),
+    sec('Disponibilidade (uptime)', 'IQNorth, Fytform, PartiuGringa e Runemoire pela Cloudflare, lida 1 vez por dia (requisições HTTP: dado técnico, não são visitas); H2H sem checagem desde 30/11, só o histórico'),
+    T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Alvo', v: (r) => r.alvo }, { t: 'Disponibilidade', v: (r) => r.pct, f: (r) => h('span', { class: `pill ${r.pct >= 99 ? 'ok' : r.pct >= 95 ? 'warn' : 'bad'}` }, pct(r.pct, 2)) }, { t: 'Checagens / requisições', v: (r) => r.total, f: (r) => `${num(r.ok)} de ${num(r.total)}` }, { t: 'Latência média', v: (r) => r.ms, f: (r) => (r.ms == null ? '—' : `${num(r.ms)} ms`) }], d.uptime, 'Sem dado de uptime no período.'),
     sec('Pix', 'gerado contra pago'),
     T([{ t: 'Produto', v: (r) => r.produto, f: (r) => prodTag(r.produto) }, { t: 'Gerados', v: (r) => r.gerados, f: (r) => num(r.gerados) }, { t: 'Pagos', v: (r) => r.pagos, f: (r) => num(r.pagos) }, { t: 'Expirados', v: (r) => r.expirados, f: (r) => num(r.expirados) }, { t: 'Taxa de pagamento', v: (r) => r.taxa, f: (r) => pct(r.taxa) }], d.pix, 'Sem Pix no período.'),
     sec('E-mail transacional'),
